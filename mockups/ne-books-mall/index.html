@@ -374,6 +374,10 @@
   .m2-qtop.show{display:flex;}
   .m2-qfab.open .m2-qtop{display:none;}
 }
+  /* ===== 공지사항 '더보기' 우측 링크 분리 (제목 좌 / 더보기 우) ===== */
+  .notice-col .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+  .notice-more{flex:none;font-family:var(--sans);font-size:14px;font-weight:500;line-height:1;color:var(--muted);text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
+  .notice-more:hover{color:var(--ink);}
 </style>
 </head>
 <body class="page-index page-main2">
@@ -488,7 +492,7 @@
     <div class="container">
       <div class="nt-inner">
         <div class="notice-col">
-          <div class="sec-title">공지사항<a class="notice-more" href="고객센터.html#notice">더보기</a></div>
+          <div class="sec-title">공지사항<a class="notice-more" href="고객센터.html#notice">더보기+</a></div>
           <div class="notice-list">
             <a class="item" href="공지사항상세.html"><span class="t">[필독] NE능률 개인정보 처리방침 개정 안내 (6/23 시행)</span><span class="d">2026. 07. 13</span></a>
             <a class="item" href="공지사항상세.html"><span class="t">[중요] NE능률-클래스카드 콘텐츠 제휴 지속 안내</span><span class="d">2026. 07. 13</span></a>
