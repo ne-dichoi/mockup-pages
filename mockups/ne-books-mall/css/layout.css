@@ -2084,23 +2084,26 @@ body.bsheet-lock{overflow:hidden;}
 .oh-pager .arw svg{width:14px;height:14px;display:block;}
 /* 상태 안내 */
 .oh-guide{margin-inline:calc(50% - 50vw);background:#f7f7f7;padding:56px 0;margin-top:40px;}
-.oh-guide-in{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;align-items:stretch;justify-content:center;}
-.og-col{width:312px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 16px;}
+.oh-guide-in{max-width:var(--maxw);margin:0 auto;padding:0 40px;display:flex;align-items:stretch;justify-content:center;}/* 위 콘텐츠(.container)와 폭·여백 일치 */
+.og-col{flex:1 1 0;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 12px;}/* 5단계가 폭에 맞게 균등 분포(고정폭→유연폭) */
 .og-ic{width:45px;height:45px;display:flex;align-items:center;justify-content:center;}
 .og-ic img{height:34px;width:auto;max-width:100%;display:block;}
 .og-t{font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink);text-align:center;}
 .og-d{font-size:14px;color:var(--muted);text-align:center;line-height:22px;}
+.oh-guide .og-d br.only-pc{display:none;}/* 유연폭 컬럼: 고정 줄바꿈 제거 → 컬럼폭에 맞춰 자연 줄바꿈 */
 .og-sep{width:48px;flex:none;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;}
 .og-sep::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);}
 .og-sep .chev{position:relative;z-index:1;width:32px;height:32px;border-radius:16px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;}
 /* 주문 상태 안내 — 회색박스 하단 불릿 텍스트 2단 */
-.oh-guide-notes{width:100%;max-width:1440px;box-sizing:border-box;margin:40px auto 0;padding:0 24px;display:flex;}
-.ogn-col{width:50%;box-sizing:border-box;padding:0 16px;}
+.oh-guide-notes{width:100%;max-width:var(--maxw);box-sizing:border-box;margin:40px auto 0;padding:0 40px;display:flex;}/* 위 콘텐츠(.container)와 폭·여백 일치 */
+.ogn-col{flex:1 1 0;min-width:0;box-sizing:border-box;padding:0 12px;}
+.oh-guide-notes .ogn-col:first-child{flex:3 1 0;}/* 왼쪽 문구 = 입금대기(맨 왼쪽) 아래 정렬 */
+.oh-guide-notes .ogn-col:last-child{flex:2 1 0;}/* 오른쪽 문구 = 배송중 아래 정렬 */
 .ogn-col p{position:relative;margin:0;padding-left:16px;font-size:14px;line-height:26.6px;color:var(--weak);}
 .ogn-col p::before{content:"";position:absolute;left:3px;top:12px;width:3px;height:3px;border-radius:50%;background:var(--weak);}
 /* 좁은 폭 PC(1024-1439): 주문상태 안내 플로우가 고정폭(~1392px)이라 화면을 넘쳐 잘림 → 컬럼을 유연하게 축소해 화면에 맞춤 */
 @media (min-width:1024px) and (max-width:1439px){
-  .oh-guide-in{max-width:none;padding:0 24px;}
+  .oh-guide-in{padding:0 40px;}
   .og-col{width:auto;flex:1 1 0;min-width:0;padding:0 8px;gap:14px;}
   .og-sep{width:28px;}
   .og-sep .chev{width:28px;height:28px;}
