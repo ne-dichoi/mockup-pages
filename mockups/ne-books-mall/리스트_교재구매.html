@@ -13,6 +13,15 @@
 <link rel="stylesheet" href="css/layout.css?v=20260815gz">
 <script src="js/layout.js?v=20260815gy" defer></script>
 <script src="js/search.js?v=20260815gy" defer></script>
+<style>
+  /* [검토] 교재목록 시리즈 알약: 박스 크기 고정 + 첫 알약 좌측은 콘텐츠(제목/사이드바)에 정렬 + 오른쪽은 화면 끝까지, 넘치면 가로스크롤 — 데스크톱만, 모바일 스크롤 유지 */
+  @media (min-width:768px){
+    /* 밴드/컨테이너는 뷰포트 풀폭(좌우 클립 없음). 초기 좌측 오프셋은 cat-row 안쪽 패딩으로 → 처음엔 타이틀 아래 정렬, 밀면 알약이 좌우 화면 끝까지 끊김 없이 스크롤 */
+    .page-buy .catband > .container{max-width:none; padding-left:0; padding-right:0;}
+    .page-buy .catband .cat-row{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-left:max(40px, calc((100% - var(--maxw))/2 + 40px));padding-right:max(40px, calc((100% - var(--maxw))/2 + 40px));}
+    .page-buy .catband .cat-row::-webkit-scrollbar{display:none;}
+  }
+</style>
 </head>
 <body class="page-buy">
 
