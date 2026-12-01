@@ -753,7 +753,9 @@ a:hover .mega-new{text-decoration:none;}
 .page-cart .step, .page-order .step{display:flex;align-items:center;gap:10px;color:var(--weak);font-size:16px;font-weight:700;}
 .step:last-child{margin-bottom:0;}
 .step h4{font-size:16px;font-weight:700;margin-bottom:8px;}
-.step ul{list-style:disc;padding-left:22px;color:#666;font-size:14px;line-height:1.85;}
+.step ul,.step ol{padding-left:22px;color:#666;font-size:14px;line-height:1.85;} /* ul·ol 모두 들여쓰기 → 번호/불릿 마커가 본문 왼쪽으로 삐져나오지 않도록 */
+.step ul{list-style:disc;}
+.step ol{list-style:decimal;}
 .rel-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding-bottom:8px; scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;}
 .rel-row::-webkit-scrollbar{display:none;}
 .rel-row.dragging{cursor:grabbing;scroll-behavior:auto;}
