@@ -2186,6 +2186,7 @@ body.bsheet-lock{overflow:hidden;}
 .md-q{flex:1 1 0;min-width:0;max-width:80px;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;}
 .md-q-ic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:999px;background:#f3f3f3;}
 .md-q-ic img{width:30px;height:30px;object-fit:contain;display:block;max-width:none;max-height:none;}
+.md-q-ic img[src*="heart_mnav"]{width:42px;height:42px;} /* 찜 하트(Figma): 박스가 다른 아이콘의 1.4배(45 vs 32)라 42px로 렌더해야 글리프·선두께가 일치 */
 .md-q-t{font-size:12px;font-weight:500;color:var(--ink);font-family:var(--sans);white-space:nowrap;}
 /* 본문: 좌 카테고리 / 우 하위목록 */
 .md-body{flex:1;display:flex;min-height:0;overflow:hidden;}
