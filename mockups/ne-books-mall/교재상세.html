@@ -11,6 +11,30 @@
 <link rel="stylesheet" href="css/layout.css?v=20260815hc">
 <script src="js/layout.js?v=20260815hc" defer></script>
 <script src="js/search.js?v=20260815hc" defer></script>
+<script>
+/* 교재상세 상단: 휠 스크롤을 오른쪽 정보 박스(.dh-info)로 전달.
+   페이지가 맨 위(상단 영역)일 때는 화면 '어디서' 휠을 돌려도 — 표지·텍스트는 물론
+   좌우 여백·빈 공간까지 — 먼저 오른쪽 박스가 내부 스크롤되고, 끝까지 가면
+   페이지가 상세정보로 이어진다(위로도 동일). document 위임이라 재렌더에도 견고. */
+(function(){
+  var mq = window.matchMedia('(min-width:1024px)');   /* 내부 스크롤 모드(데스크톱)에서만 */
+  document.addEventListener('wheel', function(e){
+    if(!mq.matches || e.ctrlKey) return;
+    if(window.scrollY >= 1) return;                    /* 페이지가 맨 위일 때만(상단 영역) */
+    var info = document.querySelector('.dh-info');
+    if(!info) return;
+    var max = info.scrollHeight - info.clientHeight;
+    if(max <= 1) return;                               /* 넘칠 내용 없으면 평소대로 */
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    var atTop = info.scrollTop <= 0;
+    var atBottom = info.scrollTop >= max - 1;
+    if((dy > 0 && !atBottom) || (dy < 0 && !atTop)){
+      info.scrollTop += dy;                            /* 오른쪽 박스를 스크롤 */
+      e.preventDefault();                              /* 페이지로는 안 넘김 */
+    }
+  }, { passive: false });
+})();
+</script>
 </head>
 <body class="page-detail">
 
