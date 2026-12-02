@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/layout.css?v=20260815hd">
-<script src="js/layout.js?v=20260815hd" defer></script>
-<script src="js/search.js?v=20260815hd" defer></script>
+<link rel="stylesheet" href="css/layout.css?v=20260815he">
+<script src="js/layout.js?v=20260815he" defer></script>
+<script src="js/search.js?v=20260815he" defer></script>
 </head>
 <body class="page-search">
 
@@ -86,7 +86,7 @@
       var was=p.was?'<s>'+esc(p.was)+'</s>':'';
       return '<article class="sr-card" data-title="'+esc(p.title)+'" data-price="'+esc(p.now)+'" data-was="'+esc(p.was||'')+'" data-cat="'+esc(p.cat)+'" data-img="assets/'+p.img+'">'
         +'<div class="sr-cover'+dim+'">'+corner
-        +'<button type="button" class="sr-wish" aria-label="찜하기"><img src="assets/ic_heart.svg" alt=""></button>'
+        +'<div class="sr-top"><span class="sr-jjim">찜 '+(p.jjim||128)+'</span><button type="button" class="sr-wish" aria-label="찜하기"><img src="assets/ic_heart.svg" alt=""></button></div>'
         +'<a class="sr-book" href="교재상세.html"><img src="assets/'+p.img+'" alt="'+esc(p.title)+'"></a>'
         +'</div>'
         +'<div class="sr-info">'
