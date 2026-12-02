@@ -442,6 +442,17 @@
     /* item(객체) 전달 시 추가목록에 담고, 항상 카운트 +1 */
     window.neCartAdd=function(item){ var n=readCount()+1; if(item&&typeof item==='object'){ var a=added(); a.push(item); saveAdded(a); } try{ localStorage.setItem(CKEY,n); }catch(e){} paint(n); return n; };
     window.neCartPaint=function(){ paint(readCount()); };
+    /* 공용 장바구니 담기 토스트(빨간 원형) — 검색결과와 동일 스타일(.sr-toast). alert 대체 통일 */
+    var NE_BAG='<svg viewBox="0 0 28 28" fill="none"><path d="M2 9H26L24.7475 23.1888C24.6798 23.9568 24.3359 24.6709 23.7833 25.191C23.2307 25.7112 22.5094 25.9997 21.761 26H6.239C5.49056 25.9997 4.76925 25.7112 4.2167 25.191C3.66414 24.6709 3.32023 23.9568 3.2525 23.1888L2 9Z" stroke="white" stroke-width="2" stroke-linejoin="round"/><path d="M8 12V7.71429C8 6.19876 8.63214 4.74531 9.75736 3.67368C10.8826 2.60204 12.4087 2 14 2C15.5913 2 17.1174 2.60204 18.2426 3.67368C19.3679 4.74531 20 6.19876 20 7.71429V12" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>';
+    window.neCartToast=function(msg){
+      var el=document.getElementById('neCartToast');
+      if(!el){ el=document.createElement('div'); el.className='sr-toast'; el.id='neCartToast'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
+      el.innerHTML='<span class="st-ic">'+NE_BAG+'</span><span class="st-msg">'+(msg||'장바구니에 상품이<br>담겼어요.')+'</span>';
+      void el.offsetWidth;
+      el.classList.add('show');
+      clearTimeout(window.__neCartToastT);
+      window.__neCartToastT=setTimeout(function(){ el.classList.remove('show'); }, 1100);
+    };
     paint(readCount());
   })();
 

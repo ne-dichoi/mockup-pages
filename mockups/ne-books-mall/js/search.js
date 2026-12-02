@@ -86,7 +86,7 @@
         cartBtn.addEventListener('click',function(e){
           e.preventDefault(); e.stopPropagation();
           if(window.neCartAdd) neCartAdd({title:curBook.title, now:'13,500원', img:curBook.img});
-          alert('장바구니에 상품을 담았습니다.');
+          window.neCartToast && window.neCartToast();
         });
       }
     }

@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Pretendard (design font) via CDN, with Noto Sans KR fallback -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/layout.css?v=20260815hc">
-<script src="js/layout.js?v=20260815hc" defer></script>
-<script src="js/search.js?v=20260815hc" defer></script>
+<link rel="stylesheet" href="css/layout.css?v=20260815hd">
+<script src="js/layout.js?v=20260815hd" defer></script>
+<script src="js/search.js?v=20260815hd" defer></script>
 <link rel="stylesheet" href="css/main-b.css?v=20260815gt">
 </head>
 <body class="page-index page-main2">
@@ -646,7 +646,7 @@
       var tab=e.target.closest('.m2-tab');
       if(tab){ tab.closest('.m2-tabs').querySelectorAll('.m2-tab').forEach(function(x){x.classList.remove('on');}); tab.classList.add('on'); return; }
       var cart=e.target.closest('.cart');
-      if(cart){ e.preventDefault(); var c=cart.closest('.m2-card'); if(window.neCartAdd) neCartAdd({title:c.querySelector('.name').textContent, now:'13,500원', img:c.querySelector('.box img').getAttribute('src')}); alert('장바구니에 상품을 담았습니다.'); return; }
+      if(cart){ e.preventDefault(); var c=cart.closest('.m2-card'); if(window.neCartAdd) neCartAdd({title:c.querySelector('.name').textContent, now:'13,500원', img:c.querySelector('.box img').getAttribute('src')}); window.neCartToast && window.neCartToast(); return; }
       var card=e.target.closest('.m2-card');
       if(card && !e.target.closest('a')){ location.href='교재상세.html'; }
     });
@@ -710,7 +710,7 @@
     /* 요청2: 교재명 텍스트는 클릭→상세(a href), 옆 장바구니 아이콘은 담기 */
     setsEl.addEventListener('click',function(e){
       var bc=e.target.closest('.bcart');
-      if(bc){ e.preventDefault(); var nm=bc.closest('.m2-set-book').querySelector('.nm').textContent; if(window.neCartAdd) neCartAdd({title:nm, now:'', img:'assets/best_1.png'}); alert('장바구니에 상품을 담았습니다.'); }
+      if(bc){ e.preventDefault(); var nm=bc.closest('.m2-set-book').querySelector('.nm').textContent; if(window.neCartAdd) neCartAdd({title:nm, now:'', img:'assets/best_1.png'}); window.neCartToast && window.neCartToast(); }
     });
   }
 
@@ -921,7 +921,7 @@
       /* 클릭 위임: 담기(alert)·시리즈 탭(표지 교체)·표지 카드(교재상세). 드래그였으면 무시 */
       track.addEventListener('click',function(e){
         if(dgMoved){ e.preventDefault(); e.stopPropagation(); dgMoved=false; return; }
-        if(e.target.closest('.cart')){ e.preventDefault(); e.stopPropagation(); alert('장바구니에 상품을 담았습니다.'); return; }
+        if(e.target.closest('.cart')){ e.preventDefault(); e.stopPropagation(); window.neCartToast && window.neCartToast(); return; }
         var b=e.target.closest('.mb-tab');
         if(b){ var art=b.closest('.mb-bn'); if(!art) return; var ci=+art.getAttribute('data-ci'); var si=+b.getAttribute('data-si'); if(isNaN(ci)||isNaN(si)) return; art.querySelectorAll('.mb-tab').forEach(function(t){ t.classList.remove('on'); }); b.classList.add('on'); var bw=art.querySelector('.mb-bn-books'); if(bw) bw.innerHTML=seriesBooks(CATS[ci],si); return; }
         if(e.target.closest('.mb-bn-book')){ location.href='교재상세.html'; return; }
@@ -976,7 +976,7 @@
     track.addEventListener('pointerup',endDrag); track.addEventListener('pointercancel',endDrag);
     /* 카드 클릭 → 상세 (드래그 중이면 무시) */
     track.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();return;}
-      if(e.target.closest('.cart')){ e.preventDefault(); alert('장바구니에 상품을 담았습니다.'); return; }
+      if(e.target.closest('.cart')){ e.preventDefault(); window.neCartToast && window.neCartToast(); return; }
       var c=e.target.closest('.m2-card'); if(c && !e.target.closest('a')) location.href='교재상세.html';
     },true);
   })();
@@ -1011,7 +1011,7 @@
     sEl.addEventListener('click',function(e){
       var p=e.target.closest('.bm-pill');
       if(p){ sEl.querySelectorAll('.bm-pill').forEach(function(x){x.classList.remove('on');}); p.classList.add('on'); document.getElementById('bmBooks').innerHTML=books(SERIES[curCat].pills[+p.getAttribute('data-s')]); playCat(); return; }
-      if(e.target.closest('.cart')){ e.preventDefault(); alert('장바구니에 상품을 담았습니다.'); return; }
+      if(e.target.closest('.cart')){ e.preventDefault(); window.neCartToast && window.neCartToast(); return; }
       if(e.target.closest('.bm-book')){ location.href='교재상세.html'; }
     });
     /* 시리즈 배너를 터치/스와이프/스크롤하는 동안 서브탭 자동 롤링 정지.
