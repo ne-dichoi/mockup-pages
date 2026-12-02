@@ -240,6 +240,36 @@
     </div>
   </div>
 
+  <!-- ===== 결제 실패 팝업 (결제취소 팝업과 동일 스타일) — 샘플 ===== -->
+  <style>
+    /* Figma node 678-8022 실측 반영: cx-box 기본(p41·gap24·radius16) + 좌측정렬 + 상단 X */
+    .pay-fail .pf-desc{font-size:14px;line-height:22px;color:#666;margin-top:-6px;}/* 타이틀 글자↔안내 24px 보정(cx-head 32px-글자26px) */
+    .pay-fail .cx-head .cx-x{background-size:26px;}
+  </style>
+  <div class="cx-modal pay-fail" id="payFailModal" hidden>
+    <div class="cx-modal-dim"></div>
+    <div class="cx-box" role="dialog" aria-modal="true" aria-label="결제 실패">
+      <div class="cx-head"><h3>결제에 실패했습니다.</h3><button type="button" class="cx-x pf-close" aria-label="닫기"></button></div>
+      <p class="pf-desc">결제가 정상적으로 처리되지 않았어요.<br>장바구니와 입력하신 정보는 그대로 유지됩니다.</p>
+      <div class="cx-btns">
+        <button type="button" class="cx-btn line pf-close">고객센터 문의</button>
+        <button type="button" class="cx-btn red pf-close">다시 시도</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  /* 결제 실패 팝업 샘플: ?payfail=1 로 자동 노출, window.openPayFail()로도 호출 가능 */
+  (function(){
+    var m=document.getElementById('payFailModal'); if(!m) return;
+    function open(){ m.hidden=false; requestAnimationFrame(function(){ m.classList.add('open'); }); document.body.style.overflow='hidden'; }
+    function close(){ m.classList.remove('open'); setTimeout(function(){ m.hidden=true; },250); document.body.style.overflow=''; }
+    [].forEach.call(m.querySelectorAll('.pf-close'), function(b){ b.addEventListener('click', close); });
+    m.querySelector('.cx-modal-dim').addEventListener('click', close);
+    window.openPayFail=open;
+    if(/[?&]payfail=1/.test(location.search)) open();
+  })();
+  </script>
+
   <script>
   (function(){
     var gnb=document.querySelector('.gnb'); if(!gnb) return;
