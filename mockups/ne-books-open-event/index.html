@@ -37,8 +37,8 @@
     · 동작 줄이기(prefers-reduced-motion) 설정이면 연출 없이 정지 화면
 
   카운트다운 알약 — 히어로 오른쪽 위 얇은 테두리 알약 '● NE Books 오픈까지 D-n일 00:00:00' (모바일은 설명 아래 가운데)
-    · 시기별 : ~12/12 00:00 NE Books 오픈까지(오픈 알림 마감일은 신청 바·참여 영역에 표시) → 12/12~12/21 오픈 축하 이벤트 마감까지 → 종료 후 숨김
-    · 기준 2026-12-12 00:00(한국 시간) — 오픈 시간 미정, 확정되면 <head> 의 window.NBO_OPEN_AT 한 줄만 수정
+    · 시기별 : ~12/15 09:00 NE Books 오픈까지(오픈 알림 마감일은 신청 바·참여 영역에 표시) → 12/15~12/21 오픈 축하 이벤트 마감까지 → 종료 후 숨김
+    · 기준 2026-12-15 09:00(한국 시간, 12/2 확정) — <head> 의 window.NBO_OPEN_AT (사이트 오픈) · window.NBO_EVENT2_AT (2차 시작)
 
   이렇게 달라져요 (히어로 아래) — 빨간 선이 01 → 04로 흐르며 도착한 카드만 켜짐 (반복)
     · 꺼진 카드는 흐리게 + 14px 아래, 선이 도착하면 톡 올라오며 손가락 연출. 지나간 카드는 켜진 채 유지
@@ -65,7 +65,7 @@
     · 몸통 : '신청하면 / 즉석 당첨' + 빨간 원형 '오픈 알림 신청하기'(점선 링 회전 · 몇 초마다 톡 · 종 딸랑) / 아래 '공유하면 추첨 +1회'(공유 기능은 개발 연결)
     · 페이지를 열면 0.6초 뒤 오른쪽에서 들어옴, 참여 영역이 보이면 숨김. 신청 버튼은 하단 바 버튼과 같은 동작
 
-  하단 신청 바 (모바일 ≤1023 만) — 피그마 134:854. 화면 아래 가운데 고정, '즉석 당첨 · 신청하면 바로 당첨 확인! · 12.10(목) 마감' + 오픈 알림 신청하기(종 아이콘이 몇 초마다 딸랑)
+  하단 신청 바 (모바일 ≤1023 만) — 피그마 134:854. 화면 아래 가운데 고정, '즉석 당첨 · 신청하면 바로 당첨 확인! · 12.13(일) 마감' + 오픈 알림 신청하기(종 아이콘이 몇 초마다 딸랑)
     · 페이지를 열면 0.6초 뒤 아래에서 올라옴 (히어로부터 바로 보임)
     · 참여 영역의 신청 카드(.nbo-apply)가 화면에 보이는 동안은 내려가고, 버튼을 누르면 신청 카드가 화면 가운데 오도록 이동
     · 모바일은 화면 폭에 꽉 차게, '즉석 당첨' 배지와 마감일은 숨김
@@ -155,9 +155,11 @@
 })();
 </script>
 <script>
-// ★ NE Books 오픈 시각 (한국 시간) — 11/27 기획 : 12/12 오후 7시 (변경될 수 있음 · 바뀌면 이 한 줄만 고치면 됨)
+// ★ NE Books 오픈 시각 (한국 시간) — 12/2 확정 : 사이트 오픈 12/15(화) 09:00 (기존 19:00 → 09:00) · 화면에는 시각을 게재하지 않음 (변경될 수 있음 · 바뀌면 이 한 줄만 고치면 됨)
 //   이 시각에 함께 바뀜 : 히어로 카운트다운 · 2차 이벤트 버튼(열어 둔 화면에서도 바로) · 실시간 티커 · 하단 바 / 도크
-window.NBO_OPEN_AT = Date.parse('2026-12-12T19:00:00+09:00');
+window.NBO_OPEN_AT = Date.parse('2026-12-15T09:00:00+09:00');   // 사이트 오픈 (히어로 'NE Books 오픈까지' 카운트다운 기준)
+// ★ 2차 오픈 축하 이벤트 시작 = 사이트 오픈과 동시 (12/2 확정 : 12/15(화) 09:00 ~ 12/21(월)) — 2차 버튼 잠금 해제 · 도크 · 티커 · 후기 리스트 기준
+window.NBO_EVENT2_AT = window.NBO_OPEN_AT;
 </script>
 <!-- Google Tag Manager (NE Books 와 동일 : GTM-MW2TF672) — 페이지 링크 스크립트 아래 (11/26) -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -227,7 +229,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .nbo-hero__logo { position: absolute; left: clamp(20px, 3.125vw, 60px); top: clamp(16px, 2.0833vw, 40px); z-index: 10; }
   .nbo-hero__logo img { width: clamp(90px, 8.0208vw, 154px); height: auto; }
   .nbo-hero__br-m { display: none; }
-  /* 타이틀 (11/24) : 콘셉트 문구(형광펜) → 큰 타이틀 '12월 12일(토), / NE Books에서 교재 구매가 시작돼요.' */
+  /* 타이틀 (11/24) : 콘셉트 문구(형광펜) → 큰 타이틀 '12월 15일(월), / NE Books에서 교재 구매가 시작돼요.' */
   .nbo-hero__title--buy { font-size: clamp(32px, 4.1667vw, 80px); font-weight: 800; line-height: 1.15; }   /* 아래 섹션 제목(56)보다 확실히 크게 — 원래 타이틀과 같은 80 */
   .nbo-hero__title--buy em { font-style: normal; color: var(--c-red); }
   /* 타이틀 등장 (처음 한 번만) : 날짜가 바로 달력 넘기듯 뒤집혀 나타나고 → 둘째 줄이 쓱 올라옴 (빈자리 없게 바로 시작, 11/24 · 노란 밑줄은 11/25 삭제) → 노란 밑줄 쫙 → 잠깐 뒤 지워짐. 콘셉트 문구 움직임은 그대로 */
@@ -397,12 +399,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   @keyframes nbo-bag-in { from { transform: translateY(140px); } }
 
   @media (max-width: 1023px) {
-    .nbo-hero__br-m { display: inline; }   /* 모바일 3줄 : '12월 12일' / 'NE Books' / '교재몰 오픈!' — 아래 섹션 제목보다 확실히 크게 (11/27) */
+    .nbo-hero__br-m { display: inline; }   /* 모바일 3줄 : '12월 15일' / 'NE Books' / '교재몰 오픈!' — 아래 섹션 제목보다 확실히 크게 (11/27) */
     .nbo-hero__title--buy { font-size: min(44px, 11.7vw); line-height: 1.12; }
     .nbo-hero__head { padding-top: 108px; }   /* 로고와 타이틀 사이 여백 — 11/27 (68→88→108) */
     .nbo-hero__logo { top: 36px; }   /* 11/27 히어로 전체 20px 내림 (16→36) */
     .nbo-hero__scene { margin-top: calc(18px * var(--scale, 1) + 20px); }   /* 모바일 : 타이틀 · 문구와 교재 띠 사이 20px 더 (11/27) */
-    .nbo-hero__stamp { left: min(calc(50% + 100px), calc(100% - 78px)); top: 64px; width: 70px; }   /* 모바일 : '12월 12일' 줄 오른쪽 위 (11/27) */
+    .nbo-hero__stamp { left: min(calc(50% + 100px), calc(100% - 78px)); top: 64px; width: 70px; }   /* 모바일 : '12월 15일' 줄 오른쪽 위 (11/27) */
     .nbo-hero__stamp-s { font-size: 9px; }
     .nbo-hero__stamp-n { font-size: 19px; }
     .nbo-hero__stamp-big { font-size: 18px; }
@@ -410,7 +412,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .nbo-hero__stamp-u { font-size: 10px; }
     .nbo-hero__stamp-u--top { font-size: 17px; }
   }
-  @media (min-width: 600px) and (max-width: 1023px) {   /* 태블릿 : 타이틀 2줄 '12월 12일' / 'NE Books 교재몰 오픈!' (11/27) */
+  @media (min-width: 600px) and (max-width: 1023px) {   /* 태블릿 : 타이틀 2줄 '12월 15일' / 'NE Books 교재몰 오픈!' (11/27) */
     .nbo-hero__br-m { display: none; }
     .nbo-hero__l2 { white-space: nowrap; }
     .nbo-hero__title--buy { font-size: min(56px, 8.8vw); }   /* 600px 근처에서도 한 줄에 들어가게 */
@@ -674,8 +676,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .nbo-apply__div img { position: absolute; left: 0; top: 0; width: 208px; height: 1px; transform: rotate(90deg); transform-origin: 0 0; }
 
   /* ================= 2차 예고 (.nbo-next) — Figma 187-172
-     선 라벨 + 폭죽 배지 → 제목 50 → 오픈까지 남은시간(D-n · 시간/분/초) → 진열장(1360, 윗선에 자물쇠 + '12.12 OPEN') 안에 경품 3개
-     12/12 00:00 (한국 시간) 이 지나면 카운트다운·자물쇠를 숨기고 .is-open
+     선 라벨 + 폭죽 배지 → 제목 50 → 오픈까지 남은시간(D-n · 시간/분/초) → 진열장(1360, 윗선에 자물쇠 + '12.15 OPEN') 안에 경품 3개
+     2차 시작(NBO_EVENT2_AT) 이 지나면 카운트다운·자물쇠를 숨기고 .is-open
      ※ 편의점 상품권 카드는 시안대로 CSS 로 그린 카드 ================= */
   .nbo-next { margin-top: clamp(100px, 8.3333vw, 160px); text-align: center; }
   /* 폭죽 배지 : 흰 원 32 · 선 라벨 위 28 — 몇 초마다 톡 터지듯 들썩 */
@@ -729,7 +731,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .nbo-next__plist { display: none; }
   /* 후기 리스트 : '지금까지 n개의 후기' + 카드가 옆으로 천천히 흘러감 (화면 끝까지) */
   .nbo-next__rv { margin-top: 80px; }
-  .nbo-next:not(.is-open) .nbo-next__rv { display: none; }   /* 오픈(12/12) 전엔 댓글이 없으니 후기 리스트 숨김 (11/24) */
+  .nbo-next:not(.is-open) .nbo-next__rv { display: none; }   /* 2차(12/15) 전엔 댓글이 없으니 후기 리스트 숨김 (11/24) */
   .nbo-next__rv-h { display: flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--font-ui); font-weight: 500; font-size: 16px; color: #fff; }
   .nbo-next__rv-h::before { content: ""; margin-right: 4px; width: 8px; height: 8px; border-radius: 4px; background: #ffe98a; box-shadow: 0 0 0 7.6px rgba(212, 46, 31, .02); }
   .nbo-next__rv-h b { font-weight: 900; color: #ffe98a; }
@@ -1187,7 +1189,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 (function () {
   var track = document.querySelector('[data-tick]'); if (!track) return;
   var q = (location.search.match(/[?&]nbo_now=([\d-]+)/) || [])[1], now = q ? Date.parse(q + 'T12:00:00+09:00') : Date.now();
-  if (now < window.NBO_OPEN_AT || now > Date.parse('2026-12-21T23:59:59+09:00')) { track.closest('.nbo-tick').hidden = true; return; }   // 2차(댓글) 기간 12/12~12/21 에만 — 1차 기간 · 이벤트 끝나면 숨김
+  if (now < window.NBO_EVENT2_AT || now > Date.parse('2026-12-21T23:59:59+09:00')) { track.closest('.nbo-tick').hidden = true; return; }   // 2차(댓글) 기간 12/15~12/21 에만 — 1차 기간 · 이벤트 끝나면 숨김
   var list = window.NBO_TICKER || [   // 목업 예시 — 개발 : 최근 댓글 목록 [{ id: 'abc1****', text: '…' }]
     ['abc1****', '새롭게 바뀐 사이트 너무 편리해졌어요.'], ['kkim****', '이제 바로 구매할 수 있어서 좋네요. 자료도 빨리 찾을 수 있어요!'], ['dej2****', '오픈 너무 너무 축하합니다~'],
     ['mim0****', '교재 찾기가 훨씬 쉬워졌어요'], ['eun7****', '리뉴얼 축하드려요! 자주 들를게요'], ['tjd3****', '장바구니 기능 최고예요 👍'],
@@ -1219,9 +1221,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </span>
       <i class="nbo-hero__stamp-dot" aria-hidden="true"></i><i class="nbo-hero__stamp-dot" aria-hidden="true"></i><i class="nbo-hero__stamp-dot" aria-hidden="true"></i><i class="nbo-hero__stamp-dot" aria-hidden="true"></i><i class="nbo-hero__stamp-dot" aria-hidden="true"></i><i class="nbo-hero__stamp-dot" aria-hidden="true"></i><i class="nbo-hero__stamp-dot" aria-hidden="true"></i><i class="nbo-hero__stamp-dot" aria-hidden="true"></i>
     </p>
-    <!-- 11/24 실장님 의견 : '보고, 고르고, 바로 담는 NE Books' 는 콘셉트 문구로, 타이틀은 '12월 12일 / NE Books 교재몰 오픈!' -->
+    <!-- 11/24 실장님 의견 : '보고, 고르고, 바로 담는 NE Books' 는 콘셉트 문구로, 타이틀은 '12월 15일 / NE Books 교재몰 오픈!' -->
     <div class="nbo-hero__head">
-      <h1 class="nbo-hero__title nbo-hero__title--buy" id="nbo-hero-title"><span class="nbo-hero__l1"><em class="nbo-hero__date">12월 12일</em></span><br><span class="nbo-hero__l2">NE Books<br class="nbo-hero__br-m"> 교재몰 오픈!</span></h1>
+      <h1 class="nbo-hero__title nbo-hero__title--buy" id="nbo-hero-title"><span class="nbo-hero__l1"><em class="nbo-hero__date">12월 15일</em></span><br><span class="nbo-hero__l2">NE Books<br class="nbo-hero__br-m"> 교재몰 오픈!</span></h1>
       <p class="nbo-hero__concept"><span class="nbo-hero__phrase" data-step="1">보고,</span> <span class="nbo-hero__phrase" data-step="2">고르고,</span> <span class="nbo-hero__phrase" data-step="3">바로 담는</span> <span class="nbo-hero__phrase nbo-hero__brand" data-step="4">NE Books</span></p>
     </div>
     <p class="nbo-cd"><i class="nbo-cd__dot" aria-hidden="true"></i><span class="nbo-cd__label">NE Books 오픈까지</span><b class="nbo-cd__time">D-<span class="nbo-cd__d">-</span>일 <span class="nbo-cd__hms">00:00:00</span></b></p>
@@ -1383,7 +1385,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="nbo-join__tit">
           <h2 class="nbo-join__title" id="nbo-join-title">오픈 소식,<br class="nbo-chg__br-m"> <em>가장 먼저</em> 받아보세요</h2>
           <p class="nbo-join__desc">알림 신청을 하면 총 2,000명에게 선물을 드려요.</p>
-          <p class="nbo-period"><b>이벤트 기간</b>2026. 12. 1(화) ~ 12. 10(목)</p><!-- 기간 확인 필요 (README 13장 : 1~14일차 표기와 불일치) -->
+          <p class="nbo-period"><b>이벤트 기간</b>2026. 12. 4(금) ~ 12. 13(일)</p><!-- 12/2 확정 (하루 200명 × 10일) -->
         </div>
       </div>
 
@@ -1428,15 +1430,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
 
-      <!-- 2차 예고 : 오픈 축하 카카오톡 공유 이벤트 (12/12 오픈일부터) — 샘플 A-1 '유리 진열장' -->
+      <!-- 2차 예고 : 오픈 축하 카카오톡 공유 이벤트 (12/15부터) — 샘플 A-1 '유리 진열장' -->
       <div class="nbo-next" id="openEntry" aria-labelledby="nbo-next-title" data-ga-event="section_view" data-ga-section-id="event_open">
         <div class="nbo-next__head">
           <span class="nbo-next__badge" aria-hidden="true"><img class="nbo-next__badge-ic" src="images/icon-party-red.svg" alt="" width="18" height="18"><i class="nbo-next__cf" style="--x:14px;--y:-22px;--r:160deg;--c:#ffd640"></i><i class="nbo-next__cf" style="--x:24px;--y:-12px;--r:-120deg;--c:#e83828"></i><i class="nbo-next__cf nbo-next__cf--dot" style="--x:6px;--y:-26px;--r:0deg;--c:#4f7fd6"></i><i class="nbo-next__cf" style="--x:26px;--y:2px;--r:200deg;--c:#2fbf71"></i><i class="nbo-next__cf nbo-next__cf--dot" style="--x:20px;--y:-24px;--r:0deg;--c:#7c5cff"></i><i class="nbo-next__cf" style="--x:-4px;--y:-20px;--r:-200deg;--c:#ff8fb1"></i><b class="nbo-next__badge-n">2</b></span>
           <p class="nbo-next__eyebrow">오픈 축하 이벤트</p>
         </div>
         <h3 class="nbo-next__title" id="nbo-next-title">오픈 축하<br class="nbo-chg__br-m"> <em>댓글 남기고 공유</em>하기</h3>
-        <p class="nbo-next__desc">12/12 오픈일부터! 공유하고 응모하면 추첨을 통해 100명에게 <b>더 큰 경품</b>을 드려요.</p>
-        <p class="nbo-period"><b>이벤트 기간</b>2026. 12. 12(토) ~ 12. 21(월)</p>
+        <p class="nbo-next__desc">12/15 오픈일부터! 공유하고 응모하면 추첨을 통해 100명에게 <b>더 큰 경품</b>을 드려요.</p>
+        <p class="nbo-period"><b>이벤트 기간</b>2026. 12. 15(화) ~ 12. 21(월)</p>
         <!-- 2차 경품 (Figma 201:53) — 수량 미정 -->
         <div class="nbo-next__prizes">
           <div class="nbo-next__stage" role="img" aria-label="2차 경품 : 신세계 상품권 50,000원 · 30,000원, 배달의 민족 상품권 10,000원, CU 편의점 상품권 10,000원, 뚜레쥬르 케이크, NE Point 5,000P">
@@ -1449,7 +1451,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
         <ul class="nbo-next__plist" aria-hidden="true"><li>신세계 상품권 50,000원</li><li>신세계 상품권 30,000원</li><li>배달의 민족 상품권 10,000원</li><li>CU 편의점 상품권 10,000원</li><li>뚜레쥬르 케이크</li><li>NE Point 5,000P</li></ul>
-        <button class="nbo-apply__btn nbo-apply__share nbo-next__btn" data-role="share-btn" type="button" aria-disabled="true" data-ga-event="apply_click" data-ga-link-area="promotion_apply"><img src="images/icon-kakao.svg" alt="" width="20" height="20"><span class="nbo-apply__btn-t">12월 12일(토) 오픈 후 응모할 수 있어요</span></button><!-- 오픈 전 문구 → 오픈되면 스크립트가 '카카오톡 공유로 응모하기'로 바꿈 -->
+        <button class="nbo-apply__btn nbo-apply__share nbo-next__btn" data-role="share-btn" type="button" aria-disabled="true" data-ga-event="apply_click" data-ga-link-area="promotion_apply"><img src="images/icon-kakao.svg" alt="" width="20" height="20"><span class="nbo-apply__btn-t">12월 15일(화) 오픈 후 응모할 수 있어요</span></button><!-- 오픈 전 문구 → 오픈되면 스크립트가 '카카오톡 공유로 응모하기'로 바꿈 -->
         <!-- 후기(댓글) 리스트 — 개발 : 남겨진 댓글 수 · 최근 댓글 목록 (아이디 일부 가림). 아래는 목업 예시 -->
         <div class="nbo-next__rv" id="commentBoard">
           <p class="nbo-next__rv-h">지금까지<b data-rv-n>1,234개</b>의 후기가 남겨졌어요</p>
@@ -1642,13 +1644,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <li>오픈 알림 신청과 카카오톡 공유 추가 추첨은 아이디 · 휴대폰 번호 기준으로 각 1회만 참여할 수 있습니다.</li><!-- 11/27 : 1차만 아이디 · 휴대폰 중복 제한 (2차는 제한 없음 · 당첨 1인 1회) -->
           <!-- 11/27 : "네이버페이 · 아메리카노 당첨 시 공유 추가 추첨은 NE Point 100P 또는 꽝" 은 유의사항에 안내하지 않고 개발 로직만 (nboDraw opt.only) -->
           <!-- 11/27 : 공유 인정 기준(공유 창을 연 시점) 은 유의사항에 안내하지 않고 개발 로직만 -->
+          <li>광고성 정보 문자 수신에 동의하지 않으면 경품은 NE Point 100P로만 추첨됩니다. (통합회원 마케팅 · 문자 수신에 이미 동의한 회원은 전체 경품 추첨)</li><!-- 12/1 : 개발 임시 문구 그대로 (102961) — 기획 확정 문구로 교체 -->
           <li>네이버페이 포인트 · 아메리카노(HOT)는 참여할 때 입력한 휴대폰 번호로 1월 중 문자 발송됩니다.</li>
           <li>아메리카노(HOT) 경품은 메가커피 아메리카노(HOT)입니다.</li>
           <li>모바일 상품권은 유효기간이 정해져 있으며 기간 연장 · 환불되지 않습니다. 상품권의 상세 내용은 경품이 발송될 때 안내됩니다.</li><!-- 11/27 : 1차 네이버페이 · 아메리카노도 2차와 같은 문장 --><!-- 임시 문구 : 기획 확정 문구로 교체 -->
         </ul>
         <h4 class="nbo-notice__sub">2차 · 오픈 축하 이벤트</h4>
         <ul class="nbo-notice__list">
-          <li>12/12~12/21 기간에 오픈 축하 댓글을 남기고 카카오톡으로 공유하면 응모되며, 이벤트 종료 후 추첨을 통해 당첨자를 1월 중 공지사항에 발표합니다. (이름 · 휴대폰 번호 일부 가림)</li>
+          <li>12/15~12/21 기간에 오픈 축하 댓글을 남기고 카카오톡으로 공유하면 응모되며, 이벤트 종료 후 추첨을 통해 당첨자를 1월 중 공지사항에 발표합니다. (이름 · 아이디 일부 가림)</li><!-- 12/2 : 발표는 공지사항 · 이름 · 아이디 마스킹 · 2차만 (1차는 즉석이라 발표 없음 · 당첨 안내 문자 없음) -->
           <li>오픈 축하 댓글은 여러 번 남길 수 있으나, 경품은 1인 1회만 당첨됩니다.</li><!-- 11/27 확정 : 댓글 개수 제한 없음 · 2차 중복 당첨 없음 -->
           <li>오픈 축하 댓글을 남기고 카카오톡 공유하기까지 해야 이벤트 응모가 완료됩니다.</li><!-- 11/27 : 화면 안내는 '공유까지 해야 응모', 실제 처리는 댓글 저장 = 응모 (공유 완료 확인 불가) -->
           <li>남긴 댓글은 이벤트 페이지에 아이디 일부를 가려 공개되며, 부적절한 댓글은 예고 없이 비노출 처리되고 당첨에서 제외될 수 있습니다.</li><!-- 11/27 : 댓글은 바로 공개 · 관리자에서 비노출 -->
@@ -1661,9 +1664,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <li>당첨 문자는 이벤트 참여 때 입력하신 번호로 발송되며, 입력하신 연락처는 회원정보에 반영되지 않습니다.</li>
           <li>휴대폰 번호를 잘못 입력해 경품을 받지 못한 경우 재발송되지 않으니, 참여 시 번호를 정확히 입력해 주세요.</li>
           <li>경품 발송 전 회원 탈퇴한 경우 회원 정보가 없어 경품이 발송되지 않습니다.</li><!-- 11/27 추가 -->
-          <li>경품 문자를 받지 못한 경우 <a href="https://www.nebooks.co.kr/pages/customer/qna/default.asp" target="_blank" rel="noopener">NE Books 1:1 문의</a>로 문의해 주세요.</li><!-- 11/27 추가 --><!-- 11/26 추가 (비즈콘 약관 : 오입력 오발송 · 미수신 책임 없음) -->
+          <li>경품 문자를 받지 못한 경우 <a href="https://www.nebooks.co.kr/pages/customer/qna/default.asp" target="_blank" rel="noopener">NE Books 1:1 문의</a>로 문의해 주세요.</li><!-- 11/27 추가 --><!-- 11/26 추가 (기프티쇼 비즈 약관 : 오입력 오발송 · 미수신 책임 없음) -->
           <li>NE Point는 1월 초 NE Books 계정으로 지급되며, 100P부터 1P = 1원으로 교재 구매 시 사용할 수 있습니다. NE Point 유효기간은 3개월입니다.</li><!-- 11/27 유효기간 3개월 확정 -->
-          <li>경품 지급을 위해 통합회원 정보(이름·아이디·휴대폰 번호)를 이용하며, 이벤트 종료 후 3개월 보유 후 파기합니다.</li>
+          <li>경품 지급을 위해 회원 정보(이름·아이디)와 입력한 휴대폰 번호를 이용하며, 이벤트 종료 후 3개월 보유 후 파기합니다.</li><!-- 12/1 (102961) -->
           <li>경품은 당사 사정에 따라 변경될 수 있습니다.</li><!-- 11/27 추가 -->
           <li>부정 참여(중복·허위 정보 등)로 확인될 경우 당첨이 취소될 수 있습니다.</li>
           <li>개인정보 수집 및 이용 안내는 신청 폼에서 확인하실 수 있습니다.</li>
@@ -1674,7 +1677,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </main>
 
 <div class="nbo-cta" role="region" aria-label="오픈 알림 신청">
-  <p class="nbo-cta__info"><span class="nbo-cta__badge">즉석 당첨</span><span class="nbo-cta__txt">신청하면 <em class="nbo-cta__em">바로 당첨</em> 확인!</span><span class="nbo-cta__date">12.10(목) 마감</span></p>
+  <p class="nbo-cta__info"><span class="nbo-cta__badge">즉석 당첨</span><span class="nbo-cta__txt">신청하면 <em class="nbo-cta__em">바로 당첨</em> 확인!</span><span class="nbo-cta__date">12.13(일) 마감</span></p>
   <button class="nbo-cta__btn" type="button" data-ga-event="apply_click" data-ga-link-area="landing_sticky"><svg class="nbo-cta__bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>오픈 알림 신청하기</button>
 </div>
 
@@ -1705,41 +1708,40 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="nbo-pop__fields nbo-pop__fields--stack">
         <p class="nbo-pop__field"><label class="nbo-pop__label" for="nbo-pop-name">이름</label><span class="nbo-pop__ctrl"><input class="nbo-pop__input" id="nbo-pop-name" name="name" type="text" data-field="name" readonly></span></p>
         <p class="nbo-pop__field"><label class="nbo-pop__label" for="nbo-pop-id">아이디</label><span class="nbo-pop__ctrl"><input class="nbo-pop__input" id="nbo-pop-id" name="userid" type="text" data-field="memberLoginId" readonly></span></p>
-        <input type="hidden" data-field="memberId"><input type="hidden" data-field="ageEligible"><!-- 개발 : 통합회원 식별자 · 만 14세 이상 여부 (14세 미만은 참여 차단, 11/27) -->
+        <input type="hidden" data-field="memberId"><input type="hidden" data-field="ageEligible"><!-- 개발 : 통합회원 식별자 · 만 14세 이상 여부 (14세 미만은 참여 차단, 11/27). 생년월일 없는 회원 (12/2) : confirm 「생년월일이 등록되어 있지 않아요. 회원정보 수정에서 생년월일을 등록한 뒤 참여할 수 있어요. 회원정보 수정 페이지로 이동할까요?」 → [확인] 회원정보 수정 → 수정 완료 후 이벤트 페이지로 복귀 / [취소] 닫기 (문구 제안) -->
         <p class="nbo-pop__field"><label class="nbo-pop__label" for="nbo-pop-tel">휴대폰 번호<span class="nbo-pop__req" aria-hidden="true">*</span></label><span class="nbo-pop__ctrl"><input class="nbo-pop__input" id="nbo-pop-tel" name="tel" type="tel" data-field="phone" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="휴대폰 번호를 입력해 주세요." required aria-describedby="nbo-pop-tel-note"><button class="nbo-pop__clear" type="button" aria-label="휴대폰 번호 지우기" hidden><img src="images/icon-clear.svg" alt="" width="14" height="14"></button></span></p>
         <!-- 휴대폰 번호 : 회원정보에서 불러오지 않고 직접 입력 (11/24 — 개인정보보호). 입력해도 회원정보는 바뀌지 않음 · 문구 임시 -->
         <p class="nbo-pop__note" id="nbo-pop-tel-note">※ 당첨 문자는 입력하신 번호로 발송돼요. 정확히 입력해 주세요.<br>※ 입력하신 연락처는 회원정보에 반영되지 않습니다.</p>
       </div>
       <div class="nbo-pop__go">
         <button class="nbo-apply__btn nbo-apply__submit" type="submit"><img class="nbo-pop__gift" src="images/icon-gift-white-full.svg" alt="" width="22" height="22">오픈 알림 신청하고 즉석 추첨하기</button>
-        <!-- 동의 2가지 : [필수] 수집 · 이용(consentPrivacy) / [선택] 광고성(consentAd) — 오픈 알림 · 이벤트 안내 문자는 [필수] 목적에 포함 (11/27). 처리 위탁(비즈콘 발송)은 동의 대상이 아니라 자세히보기에 안내만 (11/26) — 개인정보 담당 확인 후 확정 -->
+        <!-- 동의 2가지 : [필수] 수집 · 이용(consentPrivacy) / [선택] 광고성(consentAd) — 오픈 알림 · 이벤트 안내 문자는 [필수] 목적에 포함 (11/27). 처리 위탁(기프티쇼 비즈 발송)은 동의 대상이 아니라 자세히보기에 안내만 (11/26) — 개인정보 담당 확인 후 확정 -->
         <div class="nbo-pop__agrees">
           <div class="nbo-apply__agree" data-role="consent-item"><input class="nbo-apply__check" id="nbo-pop-agree" type="checkbox" name="agree" data-field="consentPrivacy"><p><label for="nbo-pop-agree">[필수] 만 14세 이상이며, 이벤트 참여 및 경품 발송을 위한 개인정보 수집 · 이용에 동의합니다.</label> <button class="nbo-pop__more" type="button" aria-expanded="false" aria-controls="nbo-pop-terms">자세히보기</button></p></div>
-          <div class="nbo-apply__agree" data-role="consent-item"><input class="nbo-apply__check" id="nbo-pop-agree3" type="checkbox" name="agreeAd" data-field="consentAd"><p><label for="nbo-pop-agree3">[선택] NE Books 소식 · 혜택 등 광고성 정보 수신에 동의합니다.</label> <button class="nbo-pop__more" type="button" aria-expanded="false" aria-controls="nbo-pop-adterms">자세히보기</button></p></div>
+          <div class="nbo-apply__agree" data-role="consent-item"><input class="nbo-apply__check" id="nbo-pop-agree3" type="checkbox" name="agreeAd" data-field="consentAd"><p><label for="nbo-pop-agree3">[선택] NE Books 오픈 및 오픈 이벤트 안내 등 광고성 정보 문자 수신에 동의합니다.</label> <button class="nbo-pop__more" type="button" aria-expanded="false" aria-controls="nbo-pop-adterms">자세히보기</button></p></div>
         </div>
-        <!-- 1차 개인정보 안내 (11/26) — 네이버페이 · 아메리카노는 비즈콘에서 구매해 문자 발송 = 처리 위탁(안내만). NE Point 는 아이디로 지급. 수탁자 상호는 계약서 · 세금계산서로 확인 (사이트 하단 SK플래닛㈜ / 약관 십일번가 주식회사). 개인정보 담당 확인 후 확정 -->
+        <!-- 1차 개인정보 안내 (11/26) — 네이버페이 · 아메리카노는 기프티쇼 비즈에서 구매해 문자 발송 = 처리 위탁(안내만). NE Point 는 아이디로 지급. 수탁자 상호는 계약서 · 세금계산서로 확인 (사이트 하단 상호㈜ / 약관 십일번가 주식회사). 개인정보 담당 확인 후 확정 -->
         <div class="nbo-pop__terms" id="nbo-pop-terms" hidden>
           <p class="nbo-pop__terms-t">개인정보 수집 및 이용 안내</p>
           <ul class="nbo-pop__terms-list">
-            <li>수집 목적 : 오픈 알림 신청 및 즉석 추첨 참여 확인, 오픈 알림 및 2차 이벤트 진행 안내 문자 발송, 경품 발송, 중복 · 부정 참여 확인</li><!-- 11/27 : 오픈 알림 · 2차 이벤트 안내 문자는 신청한 알림이라 필수 목적에 포함 (법무 확인) -->
+            <li>수집 목적 : 오픈 알림 신청 및 즉석 추첨 참여 확인, 경품 발송, 중복 · 부정 참여 확인</li><!-- 12/1 : 안내 문자 발송은 필수 목적에서 빼고 [선택] 광고 수신 동의로 받음 (102958) -->
             <li>수집 항목 : (회원 정보) 이름, 아이디 / (직접 입력) 휴대폰 번호</li>
             <li>보유 · 이용 기간 : 이벤트 종료 후 3개월 보유 후 지체 없이 파기</li>
             <li>동의를 거부할 수 있으며, 거부 시 이벤트 참여가 제한됩니다.</li>
           </ul>
           <p class="nbo-pop__terms-t">개인정보 처리 위탁 안내</p>
           <ul class="nbo-pop__terms-list">
-            <li>수탁자 : SK플래닛㈜ (비즈콘)</li><!-- 11/27 기획 확정 : SK플래닛㈜ -->
-            <li>위탁 업무 : 모바일 상품권 발송</li>
-            <li>보유 기간 : 위탁 업무 완료 시까지</li>
+            <li>수탁자 · 위탁 업무 : ㈜케이티알파(기프티쇼 비즈) – 모바일 상품권 발송 / 세종텔레콤㈜ – 문자 발송</li><!-- 12/1 : 11/30 개인정보 검토 확정 (IT-8417 102958 · 6번) -->
+            <li>보유 기간 : 각 발송완료일로부터 90일</li>
           </ul>
         </div>
-        <!-- [선택] 광고성 정보 수신 안내 (11/27) -->
+        <!-- [선택] 광고성 정보 수신 안내 (12/1 · 102958/102961) — 개발 : 통합회원 마케팅 · 문자 수신 동의 Y 회원에게는 이 항목을 보이지 않음 (기존 동의 활용 · 전체 경품 대상). N 회원만 표시, 미동의 시 즉석 추첨은 NE Point 100P 또는 꽝 · 3차 오픈 안내 문자 제외 -->
         <div class="nbo-pop__terms" id="nbo-pop-adterms" hidden>
           <p class="nbo-pop__terms-t">광고성 정보 수신 안내</p>
           <ul class="nbo-pop__terms-list">
-            <li>목적 : NE Books 소식 · 혜택 등 광고성 정보 문자 발송</li>
-            <li>항목 : 이름, 아이디, 연락처</li>
-            <li>보유 · 이용 기간 : 신청일로부터 3개월</li>
+            <li>목적 : NE Books 오픈 및 오픈 이벤트 안내 문자 발송</li>
+            <li>항목 : 휴대폰 번호</li>
+            <li>보유 · 이용 기간 : 이벤트 종료 후 3개월</li>
             <li>동의하지 않아도 이벤트에 참여할 수 있습니다.</li>
           </ul>
         </div>
@@ -1755,7 +1757,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- 기획 확정 (11/24) : 아이디 · 이름 비활성화 / 연락처 직접 입력 / 축하 댓글 100자 이내 -->
       <div class="nbo-pop__fields nbo-pop__fields--stack" data-cmt-tel>
         <p class="nbo-pop__field"><label class="nbo-pop__label" for="nbo-pop-cid">아이디</label><span class="nbo-pop__ctrl"><input class="nbo-pop__input" id="nbo-pop-cid" type="text" data-field="memberLoginId" readonly></span></p>
-        <input type="hidden" data-field="memberId"><input type="hidden" data-field="ageEligible"><!-- 개발 : 통합회원 식별자 · 만 14세 이상 여부 (14세 미만은 참여 차단, 11/27) -->
+        <input type="hidden" data-field="memberId"><input type="hidden" data-field="ageEligible"><!-- 개발 : 통합회원 식별자 · 만 14세 이상 여부 (14세 미만은 참여 차단, 11/27). 생년월일 없는 회원 (12/2) : confirm 「생년월일이 등록되어 있지 않아요. 회원정보 수정에서 생년월일을 등록한 뒤 참여할 수 있어요. 회원정보 수정 페이지로 이동할까요?」 → [확인] 회원정보 수정 → 수정 완료 후 이벤트 페이지로 복귀 / [취소] 닫기 (문구 제안) -->
         <p class="nbo-pop__field"><label class="nbo-pop__label" for="nbo-pop-cname">이름</label><span class="nbo-pop__ctrl"><input class="nbo-pop__input" id="nbo-pop-cname" type="text" data-field="name" readonly></span></p>
         <p class="nbo-pop__field"><label class="nbo-pop__label" for="nbo-pop-ctel">휴대폰 번호<span class="nbo-pop__req" aria-hidden="true">*</span></label><span class="nbo-pop__ctrl"><input class="nbo-pop__input" id="nbo-pop-ctel" type="tel" data-field="phone" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="휴대폰 번호를 입력해 주세요." aria-describedby="nbo-pop-ctel-note" required><button class="nbo-pop__clear" type="button" aria-label="휴대폰 번호 지우기" data-ctel-clear hidden><img src="images/icon-clear.svg" alt="" width="14" height="14"></button></span></p>
         <p class="nbo-pop__note" id="nbo-pop-ctel-note">※ 당첨 문자는 입력하신 번호로 발송돼요. 정확히 입력해 주세요.<br>※ 입력하신 연락처는 회원정보에 반영되지 않습니다.</p>
@@ -1773,7 +1775,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="nbo-apply__agree" data-role="consent-item"><input class="nbo-apply__check" id="nbo-pop-cagree" type="checkbox" data-field="consentPrivacy"><p><label for="nbo-pop-cagree">[필수] 만 14세 이상이며, 이벤트 응모 및 경품 발송을 위한 개인정보 수집 · 이용에 동의합니다.</label> <button class="nbo-pop__more" type="button" aria-expanded="false" aria-controls="nbo-pop-cterms">자세히보기</button></p></div>
           <div class="nbo-apply__agree" data-role="consent-item"><input class="nbo-apply__check" id="nbo-pop-cagree2" type="checkbox" data-field="consentAd"><p><label for="nbo-pop-cagree2">[선택] NE Books 소식 · 혜택 등 광고성 정보 수신에 동의합니다.</label> <button class="nbo-pop__more" type="button" aria-expanded="false" aria-controls="nbo-pop-cadterms">자세히보기</button></p></div>
         </div>
-        <!-- 2차 개인정보 안내 (11/26) — 경품은 비즈콘에서 구매해 문자 발송 = 처리 위탁(동의 대상 아님, 안내만). 수탁자 상호는 계약서 · 세금계산서로 확인 (사이트 하단 SK플래닛㈜ / 약관 십일번가 주식회사). 개인정보 담당 확인 후 확정 -->
+        <!-- 2차 개인정보 안내 (11/26) — 경품은 기프티쇼 비즈에서 구매해 문자 발송 = 처리 위탁(동의 대상 아님, 안내만). 수탁자 상호는 계약서 · 세금계산서로 확인 (사이트 하단 상호㈜ / 약관 십일번가 주식회사). 개인정보 담당 확인 후 확정 -->
         <div class="nbo-pop__terms" id="nbo-pop-cterms" hidden>
           <p class="nbo-pop__terms-t">개인정보 수집 및 이용 안내</p>
           <ul class="nbo-pop__terms-list">
@@ -1784,9 +1786,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </ul>
           <p class="nbo-pop__terms-t">개인정보 처리 위탁 안내</p>
           <ul class="nbo-pop__terms-list">
-            <li>수탁자 : SK플래닛㈜ (비즈콘)</li><!-- 11/27 기획 확정 : SK플래닛㈜ -->
-            <li>위탁 업무 : 모바일 상품권 발송</li>
-            <li>보유 기간 : 위탁 업무 완료 시까지</li>
+            <li>수탁자 · 위탁 업무 : ㈜케이티알파(기프티쇼 비즈) – 모바일 상품권 발송 / 세종텔레콤㈜ – 문자 발송</li><!-- 12/1 : 11/30 개인정보 검토 확정 (IT-8417 102958 · 6번) -->
+            <li>보유 기간 : 각 발송완료일로부터 90일</li>
           </ul>
         </div>
         <!-- [선택] 광고성 정보 수신 안내 (11/27) -->
@@ -2557,14 +2558,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </script>
 <script>
 /* ===== 하단 신청 바(모바일) · 오른쪽 도크(PC) : 처음부터 표시. 해당 참여 영역이 보이는 동안은 숨김
-   시기별 (한국 시간) : ~12/10 1차 '오픈 알림 신청하기'(→ 1차 신청 카드) / 12/11 숨김 / 12/12~12/21 2차 '공유로 응모하기'(→ 2차 영역) / 12/22~ 숨김
+   시기별 (한국 시간) : ~12/13 1차 '오픈 알림 신청하기'(→ 1차 신청 카드) / 12/14 ~ 12/15 09:00 숨김 (1차 끝 ~ 사이트 오픈) / 12/15 09:00~12/21 2차 '공유로 응모하기'(→ 2차 영역) / 12/22~ 숨김
    목업 : ?nbo_now=2026-12-15 처럼 날짜를 주면 그날로 봄 ===== */
 (function () {
   var bar = document.querySelector('.nbo-cta');
   if (!bar) return;
   var dock = document.querySelector('.nbo-dock');
   var q = (location.search.match(/[?&]nbo_now=([\d-]+)/) || [])[1], now = q ? Date.parse(q + 'T12:00:00+09:00') : Date.now();
-  var PRE_END = Date.parse('2026-12-10T23:59:59+09:00'), OPEN_START = window.NBO_OPEN_AT, OPEN_END = Date.parse('2026-12-21T23:59:59+09:00');
+  var PRE_END = Date.parse('2026-12-13T23:59:59+09:00'), OPEN_START = window.NBO_EVENT2_AT, OPEN_END = Date.parse('2026-12-21T23:59:59+09:00');
   if ((now > PRE_END && now < OPEN_START) || now > OPEN_END) { bar.style.display = 'none'; if (dock) dock.style.display = 'none'; return; }   // 1차 끝 ~ 2차 전 · 2차 끝 : 숨김
   var two = now >= OPEN_START;
   var join = two ? document.querySelector('.nbo-next__btn') || document.querySelector('.nbo-next') : document.querySelector('.nbo-apply') || document.querySelector('.nbo-join');   // 바로가기 대상
@@ -2605,10 +2606,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 /* ===== 참여 영역 : 경품 묶음이 화면에 들어오면 하나씩 등장 / 신청 폼은 개발 연결 전이라 제출만 막아 둠 ===== */
 (function () {
-  /* 2차 예고 : 오픈(12/12 00:00 한국 시간)까지 D-n · 시·분·초. 지나면 카운트다운·자물쇠 숨김 (.is-open) */
+  /* 2차 예고 : 오픈(12/15 09:00 한국 시간)까지 D-n · 시·분·초. 지나면 카운트다운·자물쇠 숨김 (.is-open) */
   /* 목업 날짜 미리보기 : ?nbo_now=2026-12-15 처럼 날짜를 주면 그날 낮 12시로 봄 */
   window.nboNow = function () { var q = (location.search.match(/[?&]nbo_now=([\d-]+)/) || [])[1]; return q ? Date.parse(q + 'T12:00:00+09:00') : Date.now(); };
-  var next = document.querySelector('.nbo-next'), nextCount = next && next.querySelector('[data-next-count]'), OPEN_AT = window.NBO_OPEN_AT;
+  var next = document.querySelector('.nbo-next'), nextCount = next && next.querySelector('[data-next-count]'), OPEN_AT = window.NBO_EVENT2_AT;   // 2차 시작 (12/15)
   function pad(n) { return ('0' + n).slice(-2); }
   function tickNext() {
     var ms = /[?&]nbo_open=1/.test(location.search) ? 0 : OPEN_AT - window.nboNow();   // 목업 : ?nbo_open=1 이면 오픈 뒤 화면
@@ -2642,7 +2643,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     hStamp.style.left = ((tr.right - hr.left) / k + f * .11) + 'px';
     hStamp.style.top = ((tr.top - hr.top) / k - f * .31) + 'px';
   }
-  /* 콘셉트 문구 '보고, 고르고, 바로 담는 NE Books' 폭 = 타이틀 첫 줄 '12월 12일(토),' 폭 (양끝 맞춤, 11/24) — 글자 크기를 비율로 맞춤 */
+  /* 콘셉트 문구 '보고, 고르고, 바로 담는 NE Books' 폭 = 타이틀 첫 줄 '12월 15일(월),' 폭 (양끝 맞춤, 11/24) — 글자 크기를 비율로 맞춤 */
   var hConcept = hero && hero.querySelector('.nbo-hero__concept'), hL1 = hero && hero.querySelector('.nbo-hero__l1');
   function fitConcept() {
     placeStamp(); return;   // 11/25 : 콘셉트 문구가 타이틀 아래로 옮겨져 폭 맞춤 안 함 (CSS 크기)
@@ -2681,10 +2682,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
      · window.NBO_USER : 로그인 회원 { name, id, tel, shared: 공유 여부, draws: [{ win: true/false, prize: { name, img, type } }] } / 비로그인 null
      · nboDraw(tel) : 즉석 추첨 요청 → { win, prize } 를 돌려주면 결과 화면이 그려짐 (지금은 목업 : 첫 추첨 당첨 · 추가 추첨 꽝)
      · nboShare() : 카카오톡 공유 → 공유가 끝나면 shared = true
-     · 2차 [카카오톡 공유로 응모하기] : 즉석 아님. 12/12 전엔 회색 잠김(누르면 안내) → 오픈 뒤 로그인 → (동의 전이면 응모 정보 확인) → nboShare() → nboEnter2() 응모 저장 → '응모 완료'. 종료 후 일괄 추첨 · 공지 발표
+     · 2차 [카카오톡 공유로 응모하기] : 즉석 아님. 12/15 09:00 전엔 회색 잠김(누르면 안내) → 오픈 뒤 로그인 → (동의 전이면 응모 정보 확인) → nboShare() → nboEnter2() 응모 저장 → '응모 완료'. 종료 후 일괄 추첨 · 공지 발표
        NBO_USER.entered2 = 2차 응모 여부, NBO_USER.agreed = 필수 동의 완료 여부 (로그인 복귀 ?nbo_apply=next)
      · 1차 공유 추가 추첨 : 첫 추첨이 네이버페이 · 커피 당첨이면 nboDraw opt.only = ['nep'] → NE Point 100P 또는 꽝
-     · 기간 : 1차 12/10 23:59:59 · 2차 12/21 23:59:59 지나면 '종료된 이벤트입니다.' (얼럿 ⑦)
+     · 기간 : 1차 12/13 23:59:59 · 2차 12/21 23:59:59 지나면 '종료된 이벤트입니다.' (얼럿 ⑦)
        목업 : ?nbo_open=1 (2차 오픈 뒤 화면) · ?nbo_now=2026-12-15 (그 날짜로 보기) · ?nbo_mock= / nbo_mock2= (1차 추첨 결과 고르기)
      ※ 목업은 NBO_LOGIN_URL 이 비어 있어 버튼을 누르면 예시 회원(홍길동)으로 로그인된 것처럼 동작하고, 새로고침하면 처음 상태로 돌아감 */
   var NBO_MYPAGE_URL = 'https://www.nebooks.co.kr/pages/my/Default.asp';   // 마이페이지 (11/23 확인) — 회원정보 수정 화면으로 바로 갈 주소가 따로 있으면 교체
@@ -2718,7 +2719,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function fmtTel(v) { v = v.replace(/\D/g, '').slice(0, 11); return v.length < 4 ? v : v.length < 8 ? v.slice(0, 3) + '-' + v.slice(3) : v.slice(0, 3) + '-' + v.slice(3, v.length - 4) + '-' + v.slice(-4); }
   function maskTel(v) { v = fmtTel(v || ''); return v.replace(/^(\d{3})-(\d{3,4})-/, '$1-****-'); }
   function canExtra() { return me && me.shared && me.draws.length === 1; }
-  var PRE_END = Date.parse('2026-12-10T23:59:59+09:00'), OPEN_START = window.NBO_OPEN_AT, OPEN_END = Date.parse('2026-12-21T23:59:59+09:00');   // 1차 12/1~12/10 (11/26 변경) · 2차 12/12~12/21 (README 1장, 실제 날짜 확인 필요)
+  var PRE_END = Date.parse('2026-12-13T23:59:59+09:00'), OPEN_START = window.NBO_EVENT2_AT, OPEN_END = Date.parse('2026-12-21T23:59:59+09:00');   // 1차 12/4~12/13 · 2차 12/15~12/21 (12/2 확정) (README 1장, 실제 날짜 확인 필요)
   function preClosed() { return window.nboNow() > PRE_END; }
   var MSG_CLOSED = '종료된 이벤트입니다.';   // 얼럿 ⑦
   function roundName(i) { return i === 0 ? '1회차' : '추가 1회'; }
@@ -2745,7 +2746,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     setBtn(btn1, done ? '내 추첨 결과 보기' : '오픈 알림 신청', done ? 'images/icon-gift-white.svg' : 'images/icon-bell-white.svg');
     btn2.classList.toggle('is-extra', !!canExtra());
     setBtn(btn2, canExtra() ? '추가 추첨하기' : '카카오톡 공유하기', canExtra() ? 'images/icon-gift-white.svg' : 'images/icon-kakao.svg');
-    /* 1차 기간 종료(12/10 뒤) : 추첨 안 한 사람의 [오픈 알림 신청] · 공유 버튼은 회색 '이벤트가 종료되었어요' (추첨한 사람의 '내 추첨 결과 보기'는 그대로) */
+    /* 1차 기간 종료(12/13 뒤) : 추첨 안 한 사람의 [오픈 알림 신청] · 공유 버튼은 회색 '이벤트가 종료되었어요' (추첨한 사람의 '내 추첨 결과 보기'는 그대로) */
     var closed = preClosed();
     closeBtn(btn1, closed && !done); closeBtn(btn2, closed);
     if (closed && !done) setBtn(btn1, MSG_END); if (closed) setBtn(btn2, MSG_END);
@@ -2794,7 +2795,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function cardType(d) { return !d.win ? 'lose' : /^(npay|coffee|nep)$/.test(d.prize.type) ? d.prize.type : 'etc'; }
   function cardInner(d) {   // 경품 카드 안쪽 (결과 · 내 추첨 결과 공통)
     var P = d.prize || {};
-    return !d.win ? '<i class="nbo-pop__lose-cf" style="left:28px;background:#d98b3a;animation-delay:0.0s"></i><i class="nbo-pop__lose-cf" style="left:96px;background:#c4622d;animation-delay:2.2s"></i><i class="nbo-pop__lose-cf" style="left:178px;background:#e0a84a;animation-delay:1.1s"></i><i class="nbo-pop__lose-cf" style="left:246px;background:#a3542a;animation-delay:3.4s"></i><i class="nbo-pop__lose-cf" style="left:140px;background:#cf7a35;animation-delay:4.5s"></i><i class="nbo-pop__lose-tag">꽝</i><b>앗, 아쉬워요!</b><span class="nbo-pop__lose-t"><em>12.12 오픈 축하 이벤트</em>에서<br>더 큰 경품이 기다리고 있어요!</span>'
+    return !d.win ? '<i class="nbo-pop__lose-cf" style="left:28px;background:#d98b3a;animation-delay:0.0s"></i><i class="nbo-pop__lose-cf" style="left:96px;background:#c4622d;animation-delay:2.2s"></i><i class="nbo-pop__lose-cf" style="left:178px;background:#e0a84a;animation-delay:1.1s"></i><i class="nbo-pop__lose-cf" style="left:246px;background:#a3542a;animation-delay:3.4s"></i><i class="nbo-pop__lose-cf" style="left:140px;background:#cf7a35;animation-delay:4.5s"></i><i class="nbo-pop__lose-tag">꽝</i><b>앗, 아쉬워요!</b><span class="nbo-pop__lose-t"><em>12.15 오픈 축하 이벤트</em>에서<br>더 큰 경품이 기다리고 있어요!</span>'
       : P.type === 'npay' ? '<img src="' + P.img + '" alt=""><span class="nbo-pop__card-t"><span>네이버페이</span><span>모바일 금액권</span></span><b class="nbo-pop__card-v">' + (P.amount || '') + '</b>'
       : P.type === 'coffee' ? '<img src="' + P.img + '" alt=""><b class="nbo-pop__card-big">아메리카노<small>(HOT)</small></b><span class="nbo-pop__card-t"><span>모바일</span><span>교환권</span></span>'
       : P.type === 'nep' ? '<img src="' + P.img + '" alt=""><span class="nbo-pop__card-t"><span>NE Books</span><span>NE Point</span></span><b class="nbo-pop__card-v">' + (P.amount || '') + '</b>'
@@ -2910,7 +2911,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function onApply() { if (!me || !me.draws.length) { if (preClosed()) { toast(MSG_CLOSED); return; } } if (!login('apply')) return; me.draws.length ? openHistory() : preClosed() ? toast(MSG_CLOSED) : openForm(); }
   function onExtra() { if (!login('extra')) return; canExtra() && !preClosed() ? draw() : openHistory(); }
 
-  /* 2차 : 카카오톡 공유로 응모하기 (12/12~12/21 · 회원 1인 1회 · 즉석 아님 — 종료 후 추첨 100명 (11/26 확정) : 신세계 5만 2 · 신세계 3만 3 · 뚜레쥬르 케이크 3 · CU 1만 28 · 배민 1만 24 · NE Point 5,000P 40 — NE Point 외는 비즈콘 문자 발송)
+  /* 2차 : 카카오톡 공유로 응모하기 (12/15~12/21 · 회원 1인 1회 · 즉석 아님 — 종료 후 추첨 100명 (11/26 확정) : 신세계 5만 2 · 신세계 3만 3 · 뚜레쥬르 케이크 3 · CU 1만 28 · 배민 1만 24 · NE Point 5,000P 40 — NE Point 외는 기프티쇼 비즈 문자 발송)
      오픈 전 → 안내 / 마감 뒤 → 얼럿 ⑦ / 로그인 → (동의 안 했으면 응모 정보 확인 팝업) → 카카오톡 공유 → 응모 저장 → 버튼 '응모 완료' */
   var btnNext = document.querySelector('.nbo-next__btn');
   window.nboEnter2 = window.nboEnter2 || function (comment, cb) { cb(); };   // 개발 : 2차 응모(댓글) 저장 후 cb() — 욕설 · 개인정보 등 걸러내기는 서버에서
@@ -2976,7 +2977,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
   }
   function onNext() {
-    if (window.nboNow() < OPEN_START && !/[?&]nbo_open=1/.test(location.search)) { toast('12월 12일 오픈과 함께 참여할 수 있어요!'); return; }   // 안내 문구 임시
+    if (window.nboNow() < OPEN_START && !/[?&]nbo_open=1/.test(location.search)) { toast('12월 15일 오픈과 함께 참여할 수 있어요!'); return; }   // 안내 문구 임시
     if (window.nboNow() > OPEN_END) { toast(MSG_CLOSED); return; }
     if (!login('next')) return;
     openComment(me.entered2);   // 11/27 : 응모한 뒤에도 축하 댓글은 계속 남길 수 있음 (응모 · 당첨은 1인 1회)
@@ -3067,7 +3068,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </script>
 <script>
 /* ===== 카운트다운 알약 : 시기에 따라 문구·기준이 바뀜 (한국 시간) — 오픈 시간 확정되면 OPEN 수정
-   ~ 12/12 00:00 NE Books 오픈까지 / ~ 12/21 23:59:59 오픈 축하 이벤트 마감까지 / 이후 숨김 ===== */
+   ~ 12/15 09:00 NE Books 오픈까지 (D-n 만) / ~ 12/21 23:59:59 오픈 축하 이벤트 마감까지 / 이후 숨김 ===== */
 (function () {
   var band = document.querySelector('.nbo-cd');
   if (!band) return;
@@ -3079,9 +3080,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function tick() {
     var now = window.nboNow ? window.nboNow() : Date.now(), st = STEPS.filter(function (x) { return now < x.until; })[0];
-    if (!st) { band.hidden = true; return; }
+    if (!st || (now >= window.NBO_OPEN_AT && now < window.NBO_EVENT2_AT)) { band.hidden = true; return; }   // 사이트 오픈과 2차 시작이 다를 때만 그 사이 숨김 (지금은 같은 시각)
+    band.hidden = false;
     labelEl.textContent = st.label;
     var s = Math.floor((st.until - now) / 1000);
+    if (st.until === window.NBO_OPEN_AT) {   // 12/2 : 오픈 시각은 게재하지 않음 → 오픈 전에는 날짜 기준 D-n 만 (시 · 분 · 초 숨김, 오픈 당일은 D-DAY)
+      var kst = function (t) { return Math.floor((t + 9 * 36e5) / 864e5); }, dd = kst(st.until) - kst(now);
+      band.querySelector('.nbo-cd__time').textContent = dd > 0 ? 'D-' + dd : 'D-DAY';
+      return;
+    }
+    if (!band.querySelector('.nbo-cd__d')) band.querySelector('.nbo-cd__time').innerHTML = 'D-<span class="nbo-cd__d"></span>일 <span class="nbo-cd__hms"></span>';
+    dEl = band.querySelector('.nbo-cd__d'); hms = band.querySelector('.nbo-cd__hms');
     dEl.textContent = Math.floor(s / 86400);   // 남은 날 수
     hms.textContent = pad(Math.floor(s % 86400 / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
   }
