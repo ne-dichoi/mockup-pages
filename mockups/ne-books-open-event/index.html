@@ -743,6 +743,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .nbo-next__rv-c p { font-family: var(--font-ui); font-weight: 600; font-size: 16px; line-height: 24px; color: #fff; word-break: keep-all; overflow-wrap: anywhere; }
   .nbo-next__rv-c span { margin-top: 16px; font-family: var(--font-ui); font-size: 12px; color: rgba(255, 255, 255, .6); }
   .nbo-next__rv-c.is-new { border-color: #ffd640; }   /* 방금 남긴 내 댓글 */
+  .nbo-next__rv-win.is-still { display: flex; justify-content: center; }   /* 12/4 : 후기가 화면 폭 안에 다 들어가면(1 · 2개 등) 가운데 멈춤 — 넘칠 때만 흐름 */
+  .nbo-next__rv-win.is-still .nbo-next__rv-track { animation: none; }
+  .nbo-next__rv-win.is-still [data-rv-clone] { display: none; }   /* 이어 붙인 두 번째 벌은 흐를 때만 */
   @media (prefers-reduced-motion: reduce) { .nbo-next__rv-track { animation: none; } .nbo-next__rv-win { overflow-x: auto; } }
   /* 2차 참여 버튼 : 1차 카카오 공유 버튼과 같은 모양 · 오픈 전엔 잠긴 회색(누르면 안내), 오픈 뒤 노랑, 응모 뒤 '응모 완료' */
   .nbo-next__btn { width: 446px; max-width: 100%; height: auto; margin: 40px auto 0; padding: 20px 60px; }   /* Figma 201:54 */
@@ -877,6 +880,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .nbo-tick__item b { margin-right: 8px; font-weight: 700; color: #ffd640; }
   .nbo-tick__item em { font-style: normal; font-weight: 700; color: #ffd640; }
   @media (max-width: 1023px) { .nbo-tick { gap: 10px; height: 36px; padding-left: 16px; } .nbo-tick__badge { font-size: 12px; } .nbo-tick__item { padding-right: 36px; font-size: 13px; } }
+  .nbo-tick__view.is-still .nbo-tick__track { animation: none; }   /* 12/4 : 참여 글이 한 줄 안에 다 들어가면 멈춤 — 넘칠 때만 흐름 */
+  .nbo-tick__view.is-still [aria-hidden="true"] { display: none; }   /* 이어 붙인 두 번째 벌은 흐를 때만 */
   @media (prefers-reduced-motion: reduce) { .nbo-tick__track { animation: none; } .nbo-tick__dot { animation: none; } }
   /* 안내 알림 : 화면 아래 가운데에 잠깐 (히어로의 .nbo-toast 와는 다른 것) */
   .nbo-notify { position: fixed; left: 50%; bottom: 120px; z-index: 300; max-width: calc(100% - 40px); padding: 14px 22px; border-radius: 999px; background: #fff; color: var(--c-ink); font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; word-break: keep-all; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); opacity: 0; transform: translate(-50%, 16px); transition: opacity .25s, transform .25s; pointer-events: none; }
@@ -1199,8 +1204,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function esc(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function item(p, hide) { return '<span class="nbo-tick__item"' + (hide ? ' aria-hidden="true"' : '') + '><b>' + esc(p.id) + '</b>' + esc(cut(p.text)) + '</span>'; }
   function draw() { var h = list.map(function (p) { return item(p); }).join(''); track.innerHTML = h + list.map(function (p) { return item(p, true); }).join(''); }   // 두 벌로 이어 붙여 끊김 없이
-  draw();
-  window.nboTickAdd = function (id, text) { list.unshift({ id: id, text: text }); draw(); };   // 내 댓글 맨 앞에
+  /* 12/4 : 글이 한 줄 안에 다 들어가면 멈춤(.is-still) · 넘치면 흐름 / 흐르는 속도는 글 수와 상관없이 초당 30px(기존 9개 90초와 같음) */
+  function fit() {
+    var view = track.parentNode, its = track.querySelectorAll('.nbo-tick__item:not([aria-hidden])');
+    if (!its.length) return;
+    var w = its[its.length - 1].offsetLeft + its[its.length - 1].offsetWidth - its[0].offsetLeft;
+    view.classList.toggle('is-still', w <= view.clientWidth);
+    track.style.animationDuration = Math.max(20, w / 30) + 's';
+  }
+  draw(); fit(); window.addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
+  window.nboTickAdd = function (id, text) { list.unshift({ id: id, text: text }); draw(); fit(); };   // 내 댓글 맨 앞에
 })();
 </script>
 <main class="nbo" id="eventPage">
@@ -1644,14 +1657,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <li>오픈 알림 신청과 카카오톡 공유 추가 추첨은 아이디 · 휴대폰 번호 기준으로 각 1회만 참여할 수 있습니다.</li><!-- 11/27 : 1차만 아이디 · 휴대폰 중복 제한 (2차는 제한 없음 · 당첨 1인 1회) -->
           <!-- 11/27 : "네이버페이 · 아메리카노 당첨 시 공유 추가 추첨은 NE Point 100P 또는 꽝" 은 유의사항에 안내하지 않고 개발 로직만 (nboDraw opt.only) -->
           <!-- 11/27 : 공유 인정 기준(공유 창을 연 시점) 은 유의사항에 안내하지 않고 개발 로직만 -->
-          <li>광고성 정보 문자 수신에 동의하지 않으면 경품은 NE Point 100P로만 추첨됩니다. (통합회원 마케팅 · 문자 수신에 이미 동의한 회원은 전체 경품 추첨)</li><!-- 12/1 : 개발 임시 문구 그대로 (102961) — 기획 확정 문구로 교체 -->
+          <!-- 12/3 검수(103354) : 「광고성 정보 문자 수신에 동의하지 않으면 경품은 NE Point 100P로만 추첨…」 줄 삭제 (미동의 회원 100P · 꽝은 개발 로직만) -->
           <li>네이버페이 포인트 · 아메리카노(HOT)는 참여할 때 입력한 휴대폰 번호로 1월 중 문자 발송됩니다.</li>
           <li>아메리카노(HOT) 경품은 메가커피 아메리카노(HOT)입니다.</li>
           <li>모바일 상품권은 유효기간이 정해져 있으며 기간 연장 · 환불되지 않습니다. 상품권의 상세 내용은 경품이 발송될 때 안내됩니다.</li><!-- 11/27 : 1차 네이버페이 · 아메리카노도 2차와 같은 문장 --><!-- 임시 문구 : 기획 확정 문구로 교체 -->
         </ul>
         <h4 class="nbo-notice__sub">2차 · 오픈 축하 이벤트</h4>
         <ul class="nbo-notice__list">
-          <li>12/15~12/21 기간에 오픈 축하 댓글을 남기고 카카오톡으로 공유하면 응모되며, 이벤트 종료 후 추첨을 통해 당첨자를 1월 중 공지사항에 발표합니다. (이름 · 아이디 일부 가림)</li><!-- 12/2 : 발표는 공지사항 · 이름 · 아이디 마스킹 · 2차만 (1차는 즉석이라 발표 없음 · 당첨 안내 문자 없음) -->
+          <li>12/15~12/21 기간에 오픈 축하 댓글을 남기고 카카오톡으로 공유하면 응모되며, 이벤트 종료 후 추첨을 통해 당첨자를 공지사항에 발표합니다.</li><!-- 12/3 검수(103354) : 괄호 안내 삭제 · 발표 명단은 이름 · 아이디 마스킹 그대로 --><!-- 12/2 : 발표는 공지사항 · 이름 · 아이디 마스킹 · 2차만 (1차는 즉석이라 발표 없음 · 당첨 안내 문자 없음) -->
           <li>오픈 축하 댓글은 여러 번 남길 수 있으나, 경품은 1인 1회만 당첨됩니다.</li><!-- 11/27 확정 : 댓글 개수 제한 없음 · 2차 중복 당첨 없음 -->
           <li>오픈 축하 댓글을 남기고 카카오톡 공유하기까지 해야 이벤트 응모가 완료됩니다.</li><!-- 11/27 : 화면 안내는 '공유까지 해야 응모', 실제 처리는 댓글 저장 = 응모 (공유 완료 확인 불가) -->
           <li>남긴 댓글은 이벤트 페이지에 아이디 일부를 가려 공개되며, 부적절한 댓글은 예고 없이 비노출 처리되고 당첨에서 제외될 수 있습니다.</li><!-- 11/27 : 댓글은 바로 공개 · 관리자에서 비노출 -->
@@ -1664,8 +1677,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <li>당첨 문자는 이벤트 참여 때 입력하신 번호로 발송되며, 입력하신 연락처는 회원정보에 반영되지 않습니다.</li>
           <li>휴대폰 번호를 잘못 입력해 경품을 받지 못한 경우 재발송되지 않으니, 참여 시 번호를 정확히 입력해 주세요.</li>
           <li>경품 발송 전 회원 탈퇴한 경우 회원 정보가 없어 경품이 발송되지 않습니다.</li><!-- 11/27 추가 -->
-          <li>경품 문자를 받지 못한 경우 <a href="https://www.nebooks.co.kr/pages/customer/qna/default.asp" target="_blank" rel="noopener">NE Books 1:1 문의</a>로 문의해 주세요.</li><!-- 11/27 추가 --><!-- 11/26 추가 (기프티쇼 비즈 약관 : 오입력 오발송 · 미수신 책임 없음) -->
-          <li>NE Point는 1월 초 NE Books 계정으로 지급되며, 100P부터 1P = 1원으로 교재 구매 시 사용할 수 있습니다. NE Point 유효기간은 3개월입니다.</li><!-- 11/27 유효기간 3개월 확정 -->
+          <li>경품 문자를 받지 못한 경우 <a href="https://www.nebooks.co.kr/pages/customer/qna/default.asp" data-href-m="https://m.nebooks.co.kr/pages/customer/qna/notmemberwrite.asp" target="_blank" rel="noopener">NE Books 1:1 문의</a>로 문의해 주세요.</li><!-- 11/27 추가 --><!-- 11/26 추가 (기프티쇼 비즈 약관 : 오입력 오발송 · 미수신 책임 없음) -->
+          <li>NE Point는 1월 중 NE Books 계정으로 지급되며 유효기간은 3개월입니다.</li><!-- 12/3 (103408 강서니 · 103418 운영 반영) : 「100P부터 1P = 1원…」 삭제 --><!-- 11/27 유효기간 3개월 확정 -->
           <li>경품 지급을 위해 회원 정보(이름·아이디)와 입력한 휴대폰 번호를 이용하며, 이벤트 종료 후 3개월 보유 후 파기합니다.</li><!-- 12/1 (102961) -->
           <li>경품은 당사 사정에 따라 변경될 수 있습니다.</li><!-- 11/27 추가 -->
           <li>부정 참여(중복·허위 정보 등)로 확인될 경우 당첨이 취소될 수 있습니다.</li>
@@ -1725,9 +1738,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <p class="nbo-pop__terms-t">개인정보 수집 및 이용 안내</p>
           <ul class="nbo-pop__terms-list">
             <li>수집 목적 : 오픈 알림 신청 및 즉석 추첨 참여 확인, 경품 발송, 중복 · 부정 참여 확인</li><!-- 12/1 : 안내 문자 발송은 필수 목적에서 빼고 [선택] 광고 수신 동의로 받음 (102958) -->
-            <li>수집 항목 : (회원 정보) 이름, 아이디 / (직접 입력) 휴대폰 번호</li>
-            <li>보유 · 이용 기간 : 이벤트 종료 후 3개월 보유 후 지체 없이 파기</li>
-            <li>동의를 거부할 수 있으며, 거부 시 이벤트 참여가 제한됩니다.</li>
+            <li>수집 항목 : 이름, 아이디, 휴대폰 번호</li>
+            <li>보유 · 이용 기간 : 이벤트 종료 후 3개월 보유 후 파기</li><!-- 12/3 검수(103354) : 「지체 없이」 · 거부 안내 문장 삭제 -->
           </ul>
           <p class="nbo-pop__terms-t">개인정보 처리 위탁 안내</p>
           <ul class="nbo-pop__terms-list">
@@ -1741,8 +1753,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <ul class="nbo-pop__terms-list">
             <li>목적 : NE Books 오픈 및 오픈 이벤트 안내 문자 발송</li>
             <li>항목 : 휴대폰 번호</li>
-            <li>보유 · 이용 기간 : 이벤트 종료 후 3개월</li>
-            <li>동의하지 않아도 이벤트에 참여할 수 있습니다.</li>
+            <li>보유 · 이용 기간 : 이벤트 종료 후 3개월 보유 후 파기</li><!-- 12/3 검수(103354) : 「동의하지 않아도 이벤트에 참여할 수 있…」 문장 삭제 · 보유 기간 「…보유 후 파기」 (103376 · 103379 dev 기준) -->
           </ul>
         </div>
       </div>
@@ -1773,31 +1784,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="nbo-apply__btn nbo-apply__share" type="submit"><img src="images/icon-kakao.svg" alt="" width="20" height="20">댓글 남기고 카카오톡 공유하기</button>
         <div class="nbo-pop__agrees" data-cmt-agree>
           <div class="nbo-apply__agree" data-role="consent-item"><input class="nbo-apply__check" id="nbo-pop-cagree" type="checkbox" data-field="consentPrivacy"><p><label for="nbo-pop-cagree">[필수] 만 14세 이상이며, 이벤트 응모 및 경품 발송을 위한 개인정보 수집 · 이용에 동의합니다.</label> <button class="nbo-pop__more" type="button" aria-expanded="false" aria-controls="nbo-pop-cterms">자세히보기</button></p></div>
-          <div class="nbo-apply__agree" data-role="consent-item"><input class="nbo-apply__check" id="nbo-pop-cagree2" type="checkbox" data-field="consentAd"><p><label for="nbo-pop-cagree2">[선택] NE Books 소식 · 혜택 등 광고성 정보 수신에 동의합니다.</label> <button class="nbo-pop__more" type="button" aria-expanded="false" aria-controls="nbo-pop-cadterms">자세히보기</button></p></div>
+          <!-- 12/3 (103372 김경배) : 2차 응모 팝업 [선택] 광고성 정보 수신 동의 항목 삭제 — 광고 동의는 1차에서만 받음 -->
         </div>
         <!-- 2차 개인정보 안내 (11/26) — 경품은 기프티쇼 비즈에서 구매해 문자 발송 = 처리 위탁(동의 대상 아님, 안내만). 수탁자 상호는 계약서 · 세금계산서로 확인 (사이트 하단 상호㈜ / 약관 십일번가 주식회사). 개인정보 담당 확인 후 확정 -->
         <div class="nbo-pop__terms" id="nbo-pop-cterms" hidden>
           <p class="nbo-pop__terms-t">개인정보 수집 및 이용 안내</p>
           <ul class="nbo-pop__terms-list">
-            <li>수집 목적 : 이벤트 응모 확인, 이벤트 진행 안내 문자 발송, 당첨자 추첨 및 발표, 경품 발송, 중복 · 부정 참여 확인</li><!-- 11/27 (법무 확인) -->
-            <li>수집 항목 : (회원 정보) 아이디, 이름 / (직접 입력) 휴대폰 번호</li>
-            <li>보유 · 이용 기간 : 이벤트 종료 후 3개월 보유 후 지체 없이 파기</li>
-            <li>동의를 거부할 수 있으며, 거부 시 이벤트 응모가 제한됩니다.</li>
+            <li>수집 목적 : 이벤트 응모 확인, 당첨자 추첨 및 발표, 경품 발송, 중복 · 부정 참여 확인</li><!-- 12/4 : 「이벤트 진행 안내 문자 발송」 삭제 — 2차는 당첨 안내 문자 없이 경품(기프티콘)만 발송 (IT-8417 102958 · 103280) / 11/27 (법무 확인) -->
+            <li>수집 항목 : 이름, 아이디, 휴대폰 번호</li>
+            <li>보유 · 이용 기간 : 이벤트 종료 후 3개월 보유 후 파기</li><!-- 12/3 : 1차 검수(103354)와 같게 — 「지체 없이」 · 거부 안내 문장 삭제 -->
           </ul>
           <p class="nbo-pop__terms-t">개인정보 처리 위탁 안내</p>
           <ul class="nbo-pop__terms-list">
-            <li>수탁자 · 위탁 업무 : ㈜케이티알파(기프티쇼 비즈) – 모바일 상품권 발송 / 세종텔레콤㈜ – 문자 발송</li><!-- 12/1 : 11/30 개인정보 검토 확정 (IT-8417 102958 · 6번) -->
-            <li>보유 기간 : 각 발송완료일로부터 90일</li>
-          </ul>
-        </div>
-        <!-- [선택] 광고성 정보 수신 안내 (11/27) -->
-        <div class="nbo-pop__terms" id="nbo-pop-cadterms" hidden>
-          <p class="nbo-pop__terms-t">광고성 정보 수신 안내</p>
-          <ul class="nbo-pop__terms-list">
-            <li>목적 : NE Books 소식 · 혜택 등 광고성 정보 문자 발송</li>
-            <li>항목 : 이름, 아이디, 연락처</li>
-            <li>보유 · 이용 기간 : 신청일로부터 3개월</li>
-            <li>동의하지 않아도 이벤트에 응모할 수 있습니다.</li>
+            <li>수탁자 · 위탁 업무 : ㈜케이티알파(기프티쇼 비즈) – 모바일 상품권 발송</li><!-- 12/4 : 2차는 문자 발송이 없어 세종텔레콤 삭제 (IT-8626) / 12/1 : 11/30 개인정보 검토 확정 (IT-8417 102958 · 6번) -->
+            <li>보유 기간 : 발송완료일로부터 90일</li><!-- 12/4 : 수탁자 하나라 「각」 삭제 -->
           </ul>
         </div>
       </div>
@@ -2613,7 +2613,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function pad(n) { return ('0' + n).slice(-2); }
   function tickNext() {
     var ms = /[?&]nbo_open=1/.test(location.search) ? 0 : OPEN_AT - window.nboNow();   // 목업 : ?nbo_open=1 이면 오픈 뒤 화면
-    if (ms <= 0) { next.classList.add('is-open'); var nb = next.querySelector('.nbo-next__btn'); if (nb) { nb.removeAttribute('aria-disabled'); nb.querySelector('.nbo-apply__btn-t').textContent = '카카오톡 공유하기'; } return false; }
+    if (ms <= 0) { next.classList.add('is-open'); if (window.nboRvFit) window.nboRvFit(); var nb = next.querySelector('.nbo-next__btn'); if (nb) { nb.removeAttribute('aria-disabled'); nb.querySelector('.nbo-apply__btn-t').textContent = '카카오톡 공유하기'; } return false; }
     if (!nextCount) return true;   // 11/24 시안 : 카운트다운 없음 (버튼만 오픈 전 · 뒤로 바뀜)
     var dd = Math.floor(ms / 864e5); nextCount.querySelector('[data-d]').textContent = dd ? 'D-' + dd : 'D-DAY';
     nextCount.querySelector('[data-h]').textContent = pad(Math.floor(ms / 36e5) % 24);
@@ -2663,7 +2663,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function fitNext() { if (prz) prz.style.setProperty('--nk', Math.min(window.innerWidth < 1024 ? .72 : 1, prz.clientWidth / 906)); }   // 11/27 태블릿은 .72 까지만
   fitNext(); window.addEventListener('resize', fitNext);
   var rvT = document.querySelector('[data-rv-list]');
-  if (rvT) rvT.insertAdjacentHTML('beforeend', rvT.innerHTML.replace(/<li /g, '<li aria-hidden="true" '));
+  var rvQ = (location.search.match(/[?&]nbo_rv=(\d+)/) || [])[1];   // 목업 : ?nbo_rv=1 처럼 후기 개수를 줄여 보기
+  if (rvT && rvQ) { [].slice.call(rvT.children, +rvQ).forEach(function (li) { li.remove(); }); var rvNn = document.querySelector('[data-rv-n]'); if (rvNn) rvNn.textContent = (+rvQ).toLocaleString() + '개'; }
+  if (rvT) rvT.insertAdjacentHTML('beforeend', rvT.innerHTML.replace(/<li /g, '<li aria-hidden="true" data-rv-clone '));
+  /* 후기가 화면 폭 안에 다 들어가면 가운데 멈춤(.is-still) · 넘치면 두 벌로 흐름 (12/4) — 후기 추가 · 화면 크기 바뀔 때 다시 판단 */
+  window.nboRvFit = function () {
+    if (!rvT) return;
+    var win = rvT.parentNode, its = rvT.querySelectorAll('.nbo-next__rv-c:not([data-rv-clone])');
+    if (!its.length) { win.classList.add('is-still'); return; }
+    var w = its[its.length - 1].offsetLeft + its[its.length - 1].offsetWidth - its[0].offsetLeft;
+    win.classList.toggle('is-still', w <= win.clientWidth - 32);   // 양옆 16px 여유
+    rvT.style.animationDuration = Math.max(20, (w + 16) / 36) + 's';   // 12/4 : 후기 수와 상관없이 같은 속도(초당 36px · 기존 6장 60초와 같음)로 흐르게 — 한 벌 길이 ÷ 속도
+  };
+  window.nboRvFit(); window.addEventListener('resize', window.nboRvFit); if (document.fonts) document.fonts.ready.then(window.nboRvFit);
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { threshold: .25 });
     [].forEach.call(boxes, function (b) { io.observe(b); });
@@ -2760,7 +2772,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     el.innerHTML = h;
   }
   function payFor(d) {   // 경품별 지급 안내 (README 7장 prizeGuide) — 문자 발송 1월 중 (11/27)
-    return d.prize.type === 'nep' ? '<b>1월 초</b> NE Books 계정(' + me.id + ')으로 지급됩니다.'
+    return d.prize.type === 'nep' ? '<b>1월</b> NE Books 계정(' + me.id + ')으로 지급됩니다.'
       : '입력한 휴대폰 번호(' + maskTel(me.tel) + ')로 <b>1월 중 문자 발송</b>됩니다.';   // 11/27 발송 1월 중 확정
   }
   function payText() {   // 내 추첨 결과 : 당첨 경품들 안내 (같은 문구는 한 번만)
@@ -2945,10 +2957,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     show('comment'); (more ? cmtIn : cmtTelIn).focus();
   }
   function addRv(txt) {   // 후기 리스트 맨 앞 · 티커 · 댓글 수에 내 댓글 반영
-    if (rvList) {   // 두 벌 중 앞 · 뒤 모두
+    if (rvList) {   // 두 벌 중 앞 · 뒤 모두 (뒤 벌은 흐를 때만 보이는 복사본)
       var li = '<li class="nbo-next__rv-c is-new" data-role="comment-item"><p>' + esc(txt) + '</p><span>' + maskId(me.id) + '</span></li>';
       rvList.insertAdjacentHTML('afterbegin', li);
-      var half = rvList.querySelectorAll('.nbo-next__rv-c').length / 2 | 0; rvList.children[half].insertAdjacentHTML('beforebegin', li);
+      var cl = rvList.querySelector('[data-rv-clone]'), li2 = li.replace('<li ', '<li aria-hidden="true" data-rv-clone ');
+      if (cl) cl.insertAdjacentHTML('beforebegin', li2); else rvList.insertAdjacentHTML('beforeend', li2);
+      if (window.nboRvFit) window.nboRvFit();
     }
     if (window.nboTickAdd) window.nboTickAdd(maskId(me.id), txt);
     if (rvN) rvN.textContent = (parseInt(rvN.textContent.replace(/\D/g, ''), 10) + 1).toLocaleString() + '개';
@@ -2969,10 +2983,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       me.tel = cmtTelIn.value;
       var need = document.getElementById('nbo-pop-cagree');
       if (!need.checked) { warn(need.closest('.nbo-apply__agree')); need.focus(); return; }   // 2차 필수 동의 (항상)
-      me.agreed2 = true; me.agreeAd2 = document.getElementById('nbo-pop-cagree2').checked;   // 개발 : 2차 동의는 1차와 따로 저장
+      me.agreed2 = true;   // 개발 : 2차 동의는 1차와 따로 저장 ([필수]만 — 광고 동의 없음, 12/3 103372)
       window.nboEnter2(txt, function () {   // 11/27 : 공유 완료는 확인할 수 없어 댓글 저장 = 응모 완료. 공유 창은 그 뒤에 열고, 안 해도 응모 인정
         me.entered2 = true; me.comment2 = txt; gaLead(); syncNext(); closePop(); addRv(txt);
-        window.nboShare(function () { toast('응모 완료! 당첨자는 1월 중 공지사항에서 발표돼요.'); });   // 안내 문구 임시
+        window.nboShare(function () { toast('응모 완료! 당첨자는 공지사항에서 발표돼요.'); });   // 안내 문구 임시
       });
     });
   }
@@ -3289,6 +3303,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     arrows(p);
   });
   window.addEventListener('resize', function () { Array.prototype.forEach.call(panels, function (p) { if (!p.hidden) arrows(p); }); });
+})();
+</script>
+<script>
+/* 12/3 검수(103354) : 휴대폰에서는 모바일 주소로 연결 — 교재 카드 m.nebooks.co.kr/pages/book/view.asp?c=교재코드, 1:1 문의 m 비회원 문의(notmemberwrite.asp). PC는 www 그대로
+   개발 : 기기 판별은 사이트 기존 방식(PC/M 분리 페이지)으로 처리해도 됨 — 아래는 목업용 */
+(function () {
+  if (!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return;
+  document.querySelectorAll('a[data-href-m]').forEach(function (a) { a.href = a.getAttribute('data-href-m'); });
+  document.querySelectorAll('a.nbo-nb__card[href*="www.nebooks.co.kr/pages/book/view.asp"]').forEach(function (a) { a.href = a.href.replace('//www.nebooks.co.kr/', '//m.nebooks.co.kr/'); });
 })();
 </script>
 </body>
