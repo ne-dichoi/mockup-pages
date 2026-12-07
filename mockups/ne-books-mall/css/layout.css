@@ -763,11 +763,71 @@ a:hover .mega-new{text-decoration:none;}
 .detail-text .step li{font-size:14px;color:#666;line-height:1.86;}
 .detail-text .step p{margin:0;}
 .detail-text .step ul,.detail-text .step ol{list-style:none;padding-left:0;}
-/* 교재소개/특징/목차 제목 아래 구분선 → 섹션 경계 명확화(이관 데이터가 뭉쳐 보이는 문제 보완). */
-.detail-text .step h4{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:16px;}
-.detail-text .step{margin-bottom:32px;}
+/* 교재소개/특징/목차 제목 → "학습 구성"(gi-h)과 동일한 강한 섹션 헤더: 18px·800·2px 진한 밑줄. */
+.detail-text .step h4{font-size:18px;font-weight:800;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:18px;}
+.detail-text{padding-top:16px;}
+.detail-text .step{margin-bottom:56px;}
+.detail-text .step:last-child{margin-bottom:0;}
 /* 교재 상세 이미지는 섹션 폭(구분선) 기준으로 가운데 정렬 — 어떤 이관 형태든 안전. */
 .detail-text .step img{display:block;max-width:100%;height:auto;margin:16px auto;}
+
+/* ===== 상세정보 케이스별 처리 (dev 이관데이터 7케이스) ===== */
+/* .body = 섹션 내용 래퍼. 케이스별 클래스(mso/tbl/tpl)를 추가로 붙여 정규화 */
+.detail-text .step .body{font-size:14px;color:#666;line-height:1.86;}
+
+/* [케이스3] 워드 붙여넣기: 인라인 폰트/여백/mso 잔재 무력화 → 기본 타이포로 통일 */
+.detail-text .body.mso *{font-family:inherit !important;font-size:14px !important;line-height:1.86 !important;color:#666 !important;}
+.detail-text .body.mso p{margin:0 0 4px !important;}
+.detail-text .body.mso b,.detail-text .body.mso strong{font-weight:700 !important;color:var(--ink) !important;}
+
+/* [케이스4] 표형(Word Table): 테두리·셀 정리 + 모바일 가로스크롤 */
+.detail-text .body.tbl{overflow-x:auto;}
+.detail-text .body.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px;color:#666;}
+.detail-text .body.tbl td,.detail-text .body.tbl th{border:1px solid var(--line);padding:10px 12px;vertical-align:top;line-height:1.7;}
+.detail-text .body.tbl p{margin:0 0 2px !important;font-size:14px !important;}
+.detail-text .body.tbl b{color:var(--ink);font-weight:700;}
+
+/* [케이스7] 디자인 템플릿 블록 — 시리즈 자체 제작 HTML(fs-/dd-/sb-/gi-…)
+   시리즈마다 클래스명이 전부 달라, 클래스별 CSS 대신 '공통 HTML 구조'를 타겟해
+   한 벌로 통일한다(= 깨지지 않게). 핵심: h4를 품은 li = 카드, 그 외 li = 불릿.
+   깊이가 달라도(sb는 래퍼 2겹) :has()로 잡으므로 구조가 바뀌어도 안전. */
+.detail-text .body p{margin:0 0 10px;}
+.detail-text .body p:last-child{margin-bottom:0;}
+.detail-text .body b,.detail-text .body strong{color:var(--ink);font-weight:700;}
+.detail-text .body a{color:var(--blue,#2f74d1);text-decoration:underline;}
+/* 리드/섹션 제목 */
+.detail-text .body h2{font-size:22px;font-weight:800;color:var(--ink);line-height:1.4;margin:0 0 14px;}
+.detail-text .body h3{font-size:17px;font-weight:800;color:var(--ink);line-height:1.5;margin:26px 0 14px;}
+.detail-text .body h5,.detail-text .body h6{font-size:14px;font-weight:700;color:var(--ink);margin:0 0 6px;}
+.detail-text .body > h2:first-child,.detail-text .body > h3:first-child,
+.detail-text .body > div:first-child > h2:first-child,
+.detail-text .body > div:first-child > h3:first-child{margin-top:0;}
+/* 번호·이름표 라벨(POINT 01 / STEP 1 / eyebrow / tag): 시리즈 공통 접미사로 일괄 */
+.detail-text .body [class*="-no"],
+.detail-text .body [class*="eyebrow"],
+.detail-text .body [class*="-tag"]{display:inline-block;font-size:11px;font-weight:800;color:var(--red);letter-spacing:.03em;margin-bottom:6px;}
+/* 리스트 리셋 */
+.detail-text .body ul,.detail-text .body ol{list-style:none;margin:0 0 16px;padding:0;}
+/* 포인트/스텝/피처 카드 = 소제목(h4)을 품은 li */
+.detail-text .body li:has(> h4){border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px;background:#fff;}
+.detail-text .body li:has(> h4) > h4{font-size:15px;font-weight:700;color:var(--ink);line-height:1.5;margin:0 0 8px;padding:0;border:none;}
+.detail-text .body li:has(> h4) > p{margin:0 0 6px;}
+.detail-text .body li:has(> h4) > p:last-child{margin-bottom:0;}
+/* 카드가 아닌 li = 불릿 */
+.detail-text .body li:not(:has(> h4)){position:relative;padding-left:14px;margin:5px 0;line-height:1.8;}
+.detail-text .body li:not(:has(> h4))::before{content:"";position:absolute;left:2px;top:12px;width:3px;height:3px;border-radius:50%;background:#aaa;}
+.detail-text .body li b{margin-right:6px;}
+/* 워드형 변환 카드 리스트(.wcards): 2열 그리드. 불릿 리스트(h4 없음)는 제외. */
+.detail-text .body ul.wcards:has(> li > h4){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;}
+.detail-text .body ul.wcards:has(> li > h4) > li{margin-bottom:0;}
+.detail-text .body ul.wcards > li:has(> h4){padding:40px;}
+@media (max-width:767px){
+  .detail-text .body.tbl table{min-width:0;}
+  .detail-text .body li:has(> h4){padding:16px 16px;}
+  .detail-text .body ul.wcards:has(> li > h4){grid-template-columns:1fr;}
+  .detail-text .body ul.wcards > li:has(> h4){padding:24px;}
+}
+/* ===== /상세정보 케이스별 ===== */
 .rel-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding-bottom:8px; scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;}
 .rel-row::-webkit-scrollbar{display:none;}
 .rel-row.dragging{cursor:grabbing;scroll-behavior:auto;}
