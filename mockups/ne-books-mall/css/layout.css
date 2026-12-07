@@ -763,6 +763,11 @@ a:hover .mega-new{text-decoration:none;}
 .detail-text .step li{font-size:14px;color:#666;line-height:1.86;}
 .detail-text .step p{margin:0;}
 .detail-text .step ul,.detail-text .step ol{list-style:none;padding-left:0;}
+/* 교재소개/특징/목차 제목 아래 구분선 → 섹션 경계 명확화(이관 데이터가 뭉쳐 보이는 문제 보완). */
+.detail-text .step h4{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:16px;}
+.detail-text .step{margin-bottom:32px;}
+/* 교재 상세 이미지는 섹션 폭(구분선) 기준으로 가운데 정렬 — 어떤 이관 형태든 안전. */
+.detail-text .step img{display:block;max-width:100%;height:auto;margin:16px auto;}
 .rel-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding-bottom:8px; scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;}
 .rel-row::-webkit-scrollbar{display:none;}
 .rel-row.dragging{cursor:grabbing;scroll-behavior:auto;}
