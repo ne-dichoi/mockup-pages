@@ -802,6 +802,10 @@ a:hover .mega-new{text-decoration:none;}
 .detail-text .body > h2:first-child,.detail-text .body > h3:first-child,
 .detail-text .body > div:first-child > h2:first-child,
 .detail-text .body > div:first-child > h3:first-child{margin-top:0;}
+/* 상세정보 본문 선행 공백 제거: 워드/시리즈 원본의 빈 문단·줄바꿈만 있는 문단·본문 직계 <br> (mso 목차 spacer는 &nbsp;라 영향 없음) */
+.detail-text .body:not(.mso) p:empty{display:none;}
+.detail-text .body:not(.mso) > br{display:none;}
+.detail-text .body:not(.mso) > p:has(> br:only-child){display:none;}
 /* 번호·이름표 라벨(POINT 01 / STEP 1 / eyebrow / tag): 시리즈 공통 접미사로 일괄 */
 .detail-text .body [class*="-no"],
 .detail-text .body [class*="eyebrow"],
@@ -817,15 +821,14 @@ a:hover .mega-new{text-decoration:none;}
 .detail-text .body li:not(:has(> h4)){position:relative;padding-left:14px;margin:5px 0;line-height:1.8;}
 .detail-text .body li:not(:has(> h4))::before{content:"";position:absolute;left:2px;top:12px;width:3px;height:3px;border-radius:50%;background:#aaa;}
 .detail-text .body li b{margin-right:6px;}
-/* 워드형 변환 카드 리스트(.wcards): 2열 그리드. 불릿 리스트(h4 없음)는 제외. */
-.detail-text .body ul.wcards:has(> li > h4){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;}
-.detail-text .body ul.wcards:has(> li > h4) > li{margin-bottom:0;}
-.detail-text .body ul.wcards > li:has(> h4){padding:40px;}
+/* 카드 목록(li>h4)은 2열 그리드로 공통: 워드 변환(.wcards)·시리즈 템플릿(gi-steps 등) 모두. 불릿 리스트(h4 없음)는 제외. */
+.detail-text .body ul:has(> li > h4),.detail-text .body ol:has(> li > h4){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;}
+.detail-text .body ul:has(> li > h4) > li,.detail-text .body ol:has(> li > h4) > li{margin-bottom:0;padding:40px;}
 @media (max-width:767px){
   .detail-text .body.tbl table{min-width:0;}
   .detail-text .body li:has(> h4){padding:16px 16px;}
-  .detail-text .body ul.wcards:has(> li > h4){grid-template-columns:1fr;}
-  .detail-text .body ul.wcards > li:has(> h4){padding:24px;}
+  .detail-text .body ul:has(> li > h4),.detail-text .body ol:has(> li > h4){grid-template-columns:1fr;}
+  .detail-text .body ul:has(> li > h4) > li,.detail-text .body ol:has(> li > h4) > li{padding:24px;}
 }
 /* ===== /상세정보 케이스별 ===== */
 .rel-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding-bottom:8px; scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;}
