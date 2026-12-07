@@ -756,6 +756,13 @@ a:hover .mega-new{text-decoration:none;}
 .step ul,.step ol{padding-left:22px;color:#666;font-size:14px;line-height:1.85;} /* ul·ol 모두 들여쓰기 → 번호/불릿 마커가 본문 왼쪽으로 삐져나오지 않도록 */
 .step ul{list-style:disc;}
 .step ol{list-style:decimal;}
+/* 상세정보(교재소개/특징/목차): 공지사항(cs/notice) 본문과 동일 — 14px·#666·line-height 1.86(≈26px)·여백 0.
+   실제 이관 데이터가 책마다 <p>문단 / <br>덩어리 / <ul> 등 제각각이라 블록 요소를 모두 잡아 통일. */
+.detail-text .step > div,
+.detail-text .step p,
+.detail-text .step li{font-size:14px;color:#666;line-height:1.86;}
+.detail-text .step p{margin:0;}
+.detail-text .step ul,.detail-text .step ol{list-style:none;padding-left:0;}
 .rel-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding-bottom:8px; scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;}
 .rel-row::-webkit-scrollbar{display:none;}
 .rel-row.dragging{cursor:grabbing;scroll-behavior:auto;}
