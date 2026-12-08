@@ -824,11 +824,17 @@ a:hover .mega-new{text-decoration:none;}
 /* 카드 목록(li>h4)은 2열 그리드로 공통: 워드 변환(.wcards)·시리즈 템플릿(gi-steps 등) 모두. 불릿 리스트(h4 없음)는 제외. */
 .detail-text .body ul:has(> li > h4),.detail-text .body ol:has(> li > h4){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;}
 .detail-text .body ul:has(> li > h4) > li,.detail-text .body ol:has(> li > h4) > li{margin-bottom:0;padding:40px;}
+/* 교재소개 등: 이미지 + 바로 뒤 텍스트블록 = 2단(표지 왼쪽 축소 · 설명 오른쪽). 단일 이미지(텍스트 없음)는 미해당. */
+.detail-text .body div:has(> img + div){display:flex;gap:28px;align-items:flex-start;margin:14px 0;}
+.detail-text .body div:has(> img + div) > img{flex:none;width:38%;max-width:240px;height:auto;border-radius:6px;box-shadow:4px 7px 16px rgba(0,0,0,.14);}
+.detail-text .body div:has(> img + div) > div{flex:1;min-width:0;}
 @media (max-width:767px){
   .detail-text .body.tbl table{min-width:0;}
   .detail-text .body li:has(> h4){padding:16px 16px;}
   .detail-text .body ul:has(> li > h4),.detail-text .body ol:has(> li > h4){grid-template-columns:1fr;}
   .detail-text .body ul:has(> li > h4) > li,.detail-text .body ol:has(> li > h4) > li{padding:24px;}
+  .detail-text .body div:has(> img + div){flex-direction:column;gap:16px;}
+  .detail-text .body div:has(> img + div) > img{width:60%;max-width:200px;}
 }
 /* ===== /상세정보 케이스별 ===== */
 .rel-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding-bottom:8px; scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;}
