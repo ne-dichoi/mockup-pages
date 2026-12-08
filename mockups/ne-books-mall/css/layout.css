@@ -822,8 +822,10 @@ a:hover .mega-new{text-decoration:none;}
 .detail-text .body li:not(:has(> h4))::before{content:"";position:absolute;left:2px;top:12px;width:3px;height:3px;border-radius:50%;background:#aaa;}
 .detail-text .body li b{margin-right:6px;}
 /* 카드 목록(li>h4)은 2열 그리드로 공통: 워드 변환(.wcards)·시리즈 템플릿(gi-steps 등) 모두. 불릿 리스트(h4 없음)는 제외. */
-.detail-text .body ul:has(> li > h4),.detail-text .body ol:has(> li > h4){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;}
+.detail-text .body ul:has(> li > h4),.detail-text .body ol:has(> li > h4){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;}/* stretch=같은 행 카드 높이 통일(긴 쪽에 맞춤). 내용은 위쪽 정렬 유지 */
 .detail-text .body ul:has(> li > h4) > li,.detail-text .body ol:has(> li > h4) > li{margin-bottom:0;padding:40px;}
+/* 카드 안 마지막 요소 하단여백 제거(불릿 ul 등) → 상·하 40px 균형 */
+.detail-text .body ul:has(> li > h4) > li > :last-child,.detail-text .body ol:has(> li > h4) > li > :last-child{margin-bottom:0;}
 /* 교재소개 등: 이미지 + 바로 뒤 텍스트블록 = 2단(표지 왼쪽 축소 · 설명 오른쪽). 단일 이미지(텍스트 없음)는 미해당. */
 .detail-text .body div:has(> img + div){display:flex;gap:28px;align-items:flex-start;margin:14px 0;}
 .detail-text .body div:has(> img + div) > img{flex:none;width:38%;max-width:240px;height:auto;margin:3px 0 0;border-radius:6px;box-shadow:4px 7px 16px rgba(0,0,0,.14);}
