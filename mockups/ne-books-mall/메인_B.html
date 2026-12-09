@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/layout.css?v=20260815hj">
 <script src="js/layout.js?v=20260815he" defer></script>
 <script src="js/search.js?v=20260815he" defer></script>
-<link rel="stylesheet" href="css/main-b.css?v=20260815gu">
+<link rel="stylesheet" href="css/main-b.css?v=20260815gv">
 </head>
 <body class="page-index page-main2">
 
@@ -908,29 +908,34 @@
       }
       applyW(); layout(false); syncCatB(0);
       window.addEventListener('resize', function(){ if(window.matchMedia('(min-width:1024px)').matches){ applyW(); layout(false); } }); /* 리사이즈 시 박스 폭 재계산 */
-      function advanceB(){ cur=(cur+1)%N; syncCatB(cur); layout(true); } /* 인디케이터도 배너와 동시에 이동 */
-      var timerB=setInterval(advanceB, 5500);
+      var IV=9000, paused=false;
+      function advanceB(){ if(paused) return; cur=(cur+1)%N; syncCatB(cur); layout(true); } /* paused면 자동이동 안 함 */
+      var timerB=setInterval(advanceB, IV);
+      function holdB(){ paused=true; }                                            /* 마우스 올리면 멈춤 */
+      function wakeB(){ paused=false; }                                           /* 벗어나면 재개 */
+      function kickB(){ clearInterval(timerB); timerB=setInterval(advanceB, IV); } /* 수동 조작 후 다음 자동이동 간격 리셋 */
       var heroB=document.getElementById('mbHero');
-      if(heroB){ heroB.addEventListener('mouseenter',function(){ clearInterval(timerB); }); heroB.addEventListener('mouseleave',function(){ timerB=setInterval(advanceB,5500); }); }
+      if(heroB){ heroB.addEventListener('mouseenter',holdB); heroB.addEventListener('mouseleave',wakeB); }
+      track.addEventListener('mouseenter',holdB); track.addEventListener('mouseleave',wakeB); /* 배너 영역 위면 멈춤(시리즈 탭 클릭 포함) */
       /* 카테고리(빠르게) = 배너 인디케이터: 클릭 시 페이지 이동 없이 해당 카테고리 배너로 롤링 */
-      catItems.forEach(function(a,ai){ a.addEventListener('click',function(e){ e.preventDefault(); cur=((ai%N)+N)%N; syncCatB(cur); layout(true); clearInterval(timerB); timerB=setInterval(advanceB,5500); }); });
+      catItems.forEach(function(a,ai){ a.addEventListener('click',function(e){ e.preventDefault(); cur=((ai%N)+N)%N; syncCatB(cur); layout(true); kickB(); }); });
       /* 왼쪽 카테고리 카드에 마우스를 올리면 자동롤링 멈춤(선택 중 배너 고정), 벗어나면 재개 */
       var catCard=document.querySelector('.mb-cat');
-      if(catCard){ catCard.addEventListener('mouseenter',function(){ clearInterval(timerB); }); catCard.addEventListener('mouseleave',function(){ clearInterval(timerB); timerB=setInterval(advanceB,5500); }); }
+      if(catCard){ catCard.addEventListener('mouseenter',holdB); catCard.addEventListener('mouseleave',wakeB); }
       /* 카테고리 항목에 마우스를 올리면 해당 배너로 바로 전환 → 멈춘 상태로 원하는 배너 확인 */
       catItems.forEach(function(a,ai){ a.addEventListener('mouseenter',function(){ var t=((ai%N)+N)%N; if(t!==cur){ cur=t; syncCatB(cur); layout(true); } }); });
       /* PC 드래그/스와이프: 배너를 좌우로 끌면 이전/다음 배너로 전환(임계값 60px) */
       var dgDown=false, dgX=0, dgMoved=false;
       track.addEventListener('pointerdown',function(e){ if(e.pointerType==='mouse'&&e.button!==0) return; dgDown=true; dgMoved=false; dgX=e.clientX; });
       track.addEventListener('pointermove',function(e){ if(!dgDown) return; if(!dgMoved && Math.abs(e.clientX-dgX)>4){ dgMoved=true; if(track.setPointerCapture){ try{ track.setPointerCapture(e.pointerId); }catch(_){} } } });
-      function dgEnd(e){ if(!dgDown) return; dgDown=false; var dx=(e&&typeof e.clientX==='number'?e.clientX:dgX)-dgX; if(Math.abs(dx)>60){ cur=((cur+(dx<0?1:-1))%N+N)%N; syncCatB(cur); layout(true); clearInterval(timerB); timerB=setInterval(advanceB,5500); } }
+      function dgEnd(e){ if(!dgDown) return; dgDown=false; var dx=(e&&typeof e.clientX==='number'?e.clientX:dgX)-dgX; if(Math.abs(dx)>60){ cur=((cur+(dx<0?1:-1))%N+N)%N; syncCatB(cur); layout(true); kickB(); } }
       track.addEventListener('pointerup',dgEnd); track.addEventListener('pointercancel',dgEnd);
       /* 클릭 위임: 담기(alert)·시리즈 탭(표지 교체)·표지 카드(교재상세). 드래그였으면 무시 */
       track.addEventListener('click',function(e){
         if(dgMoved){ e.preventDefault(); e.stopPropagation(); dgMoved=false; return; }
         if(e.target.closest('.cart')){ e.preventDefault(); e.stopPropagation(); window.neCartToast && window.neCartToast(); return; }
         var b=e.target.closest('.mb-tab');
-        if(b){ var art=b.closest('.mb-bn'); if(!art) return; var ci=+art.getAttribute('data-ci'); var si=+b.getAttribute('data-si'); if(isNaN(ci)||isNaN(si)) return; art.querySelectorAll('.mb-tab').forEach(function(t){ t.classList.remove('on'); }); b.classList.add('on'); var bw=art.querySelector('.mb-bn-books'); if(bw) bw.innerHTML=seriesBooks(CATS[ci],si); return; }
+        if(b){ var art=b.closest('.mb-bn'); if(!art) return; var ci=+art.getAttribute('data-ci'); var si=+b.getAttribute('data-si'); if(isNaN(ci)||isNaN(si)) return; art.querySelectorAll('.mb-tab').forEach(function(t){ t.classList.remove('on'); }); b.classList.add('on'); var bw=art.querySelector('.mb-bn-books'); if(bw) bw.innerHTML=seriesBooks(CATS[ci],si); kickB(); return; }
         if(e.target.closest('.mb-bn-book')){ location.href='교재상세.html'; return; }
         var ev=e.target.closest('.mb-bn-event'); if(ev){ e.preventDefault(); var h=ev.getAttribute('data-href'); if(h){ if(/^https?:/.test(h)){ window.open(h,'_blank','noopener'); } else { location.href=h; } } } /* 외부(NELT 등)=새 창, 내부=같은 탭 */
       });
@@ -947,7 +952,7 @@
       if(peekL) peekL.style.background=THEME[CATS[(idx-1+n)%n].theme];
       if(peekR) peekR.style.background=THEME[CATS[(idx+1)%n].theme];
     }
-    function play(){ stop(); timer=setInterval(function(){ go(idx+1); },4000); }
+    function play(){ stop(); timer=setInterval(function(){ go(idx+1); },7000); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } }
     /* 왼쪽 카테고리 클릭 → 해당 배너로 (롤링 축과 동일) */
     catItems.forEach(function(a,ai){ a.addEventListener('click',function(e){ e.preventDefault(); go(ai); play(); }); });
