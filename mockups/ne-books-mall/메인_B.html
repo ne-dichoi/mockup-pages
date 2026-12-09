@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/layout.css?v=20260815hj">
 <script src="js/layout.js?v=20260815he" defer></script>
 <script src="js/search.js?v=20260815he" defer></script>
-<link rel="stylesheet" href="css/main-b.css?v=20260815gv">
+<link rel="stylesheet" href="css/main-b.css?v=20260815gw">
 </head>
 <body class="page-index page-main2">
 
@@ -908,7 +908,7 @@
       }
       applyW(); layout(false); syncCatB(0);
       window.addEventListener('resize', function(){ if(window.matchMedia('(min-width:1024px)').matches){ applyW(); layout(false); } }); /* 리사이즈 시 박스 폭 재계산 */
-      var IV=9000, paused=false;
+      var IV=7000, paused=false;
       function advanceB(){ if(paused) return; cur=(cur+1)%N; syncCatB(cur); layout(true); } /* paused면 자동이동 안 함 */
       var timerB=setInterval(advanceB, IV);
       function holdB(){ paused=true; }                                            /* 마우스 올리면 멈춤 */
