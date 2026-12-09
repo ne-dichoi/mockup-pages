@@ -11,10 +11,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Pretendard (design font) via CDN, with Noto Sans KR fallback -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/layout.css?v=20260815hh">
+<link rel="stylesheet" href="css/layout.css?v=20260815hj">
 <script src="js/layout.js?v=20260815he" defer></script>
 <script src="js/search.js?v=20260815he" defer></script>
-<link rel="stylesheet" href="css/main-b.css?v=20260815gt">
+<link rel="stylesheet" href="css/main-b.css?v=20260815gu">
 </head>
 <body class="page-index page-main2">
 
@@ -826,9 +826,9 @@
       {type:'series',theme:'g',more:'ELT 전체보기',title:'스스로 읽는 힘을 키워주는 Phonics Code',series:['Phonics Code','Read it','Subject Link','주니어 리딩튜터','능률Voca초등']},
       {type:'series',theme:'b',more:'초/중등 전체보기',title:'내신부터 서술형까지, 중등 영어 완성',series:['중학영문법총정리','능률VOCA','리딩튜터','열중 중학영어','1316 GRAMMAR']},
       {type:'series',theme:'y',more:'고등 전체보기',title:'수능 실전 감각을 키우는 고등 라인업',series:['올림포스','능률VOCA 수능','빠른독해 바른독해','수능만만','블랙라벨']},
-      {type:'event',theme:'p',label:'SEMINAR',title:'2학기, 함께 준비하는 혼공 강의 세미나',sub:'신학기 수업 전략을 한 자리에서 만나보세요.',cta:'세미나 신청하기',href:'세미나상세.html'},
-      {type:'event',theme:'o',label:'예비중 추천',title:'중학 대비, 지금 시작하세요',sub:'예비중 필수 교재를 한 번에 준비하세요.',cta:'추천 교재 보기',href:'리스트_교재구매.html'},
-      {type:'event',theme:'b',label:'이벤트',title:'온라인 영어 레벨테스트 NELT 무료체험',sub:'수준별 진단으로 딱 맞는 학습을 시작하세요.',cta:'무료체험 하기',href:'https://www.netutor.co.kr/english/pages/membership/nelt_q.asp'}
+      {type:'event',theme:'p',label:'SEMINAR',title:'2학기, 함께 준비하는 혼공 강의 세미나',sub:'신학기 수업 전략을 한 자리에서 만나보세요.',cta:'세미나 신청하기',href:'세미나상세.html',img:'evbn_3.png'},
+      {type:'event',theme:'o',label:'예비중 추천',title:'중학 대비, 지금 시작하세요',sub:'예비중 필수 교재를 한 번에 준비하세요.',cta:'추천 교재 보기',href:'리스트_교재구매.html',img:'evbn_2.png'},
+      {type:'event',theme:'b',label:'이벤트',title:'온라인 영어 레벨테스트 NELT 무료체험',sub:'수준별 진단으로 딱 맞는 학습을 시작하세요.',cta:'무료체험 하기',href:'https://www.netutor.co.kr/english/pages/membership/nelt_q.asp',img:'evbn_1.png'}
     ];
     function bookHTML(nm,i){
       return '<div class="mb-bn-book"><div class="cv"><img src="assets/'+COVERS[i%COVERS.length]+'" alt=""><button type="button" class="cart" aria-label="장바구니 담기"></button></div>'
@@ -837,11 +837,13 @@
     function seriesBooks(cat,si){ var s=cat.series[si],out=''; for(var i=0;i<5;i++){ out+=bookHTML(s+' '+(i+1),i); } return out; }
     function bannerHTML(cat,ci){
       if(cat.type==='event'){
-        return '<article class="mb-bn '+cat.theme+' mb-bn-event" data-href="'+cat.href+'" style="cursor:pointer">'
+        var ebg=cat.img?(';background-image:url(assets/'+cat.img+');background-repeat:no-repeat;background-position:right center;background-size:auto 100%'):'';
+        var edeco=cat.img?'':'<div class="mb-ev-deco" aria-hidden="true"><i></i><i></i><i></i></div>';
+        return '<article class="mb-bn '+cat.theme+' mb-bn-event" data-href="'+cat.href+'" style="cursor:pointer'+ebg+'">'
           +'<div class="mb-ev-tx"><span class="mb-ev-lb">'+esc(cat.label)+'</span>'
           +'<h3 class="mb-ev-t">'+esc(cat.title)+'</h3><p class="mb-ev-sub">'+esc(cat.sub)+'</p>'
           +'<a class="mb-ev-cta" href="'+cat.href+'">'+esc(cat.cta)+'</a></div>'
-          +'<div class="mb-ev-deco" aria-hidden="true"><i></i><i></i><i></i></div></article>';
+          +edeco+'</article>';
       }
       var tabs=cat.series.map(function(t,ti){return '<button type="button" class="mb-tab'+(ti===0?' on':'')+'" data-si="'+ti+'">'+esc(t)+'</button>';}).join('');
       return '<article class="mb-bn '+cat.theme+'" data-ci="'+ci+'">'
@@ -912,6 +914,11 @@
       if(heroB){ heroB.addEventListener('mouseenter',function(){ clearInterval(timerB); }); heroB.addEventListener('mouseleave',function(){ timerB=setInterval(advanceB,5500); }); }
       /* 카테고리(빠르게) = 배너 인디케이터: 클릭 시 페이지 이동 없이 해당 카테고리 배너로 롤링 */
       catItems.forEach(function(a,ai){ a.addEventListener('click',function(e){ e.preventDefault(); cur=((ai%N)+N)%N; syncCatB(cur); layout(true); clearInterval(timerB); timerB=setInterval(advanceB,5500); }); });
+      /* 왼쪽 카테고리 카드에 마우스를 올리면 자동롤링 멈춤(선택 중 배너 고정), 벗어나면 재개 */
+      var catCard=document.querySelector('.mb-cat');
+      if(catCard){ catCard.addEventListener('mouseenter',function(){ clearInterval(timerB); }); catCard.addEventListener('mouseleave',function(){ clearInterval(timerB); timerB=setInterval(advanceB,5500); }); }
+      /* 카테고리 항목에 마우스를 올리면 해당 배너로 바로 전환 → 멈춘 상태로 원하는 배너 확인 */
+      catItems.forEach(function(a,ai){ a.addEventListener('mouseenter',function(){ var t=((ai%N)+N)%N; if(t!==cur){ cur=t; syncCatB(cur); layout(true); } }); });
       /* PC 드래그/스와이프: 배너를 좌우로 끌면 이전/다음 배너로 전환(임계값 60px) */
       var dgDown=false, dgX=0, dgMoved=false;
       track.addEventListener('pointerdown',function(e){ if(e.pointerType==='mouse'&&e.button!==0) return; dgDown=true; dgMoved=false; dgX=e.clientX; });
@@ -1028,9 +1035,9 @@
     playCat();
     /* 프로모션 배너 (하단): 둥근 카드 peek 캐러셀 */
     var PROMOS=[
-      {img:'hero_1.png',color:'#3269a4',lb:'이벤트',t:'온라인 영어 레벨테스트\nNELT 무료체험',href:'https://www.netutor.co.kr/english/pages/membership/nelt_q.asp'},
-      {color:'#6c4bd1',lb:'세미나',t:'2학기, 함께 준비하는\n혼공 강의 세미나',href:'세미나상세.html'},
-      {color:'#f0821e',lb:'예비중 추천',t:'중학 대비,\n지금 시작하세요',href:'리스트_교재구매.html'}
+      {img:'evbn_1.png',color:'#3269a4',lb:'이벤트',t:'온라인 영어 레벨테스트\nNELT 무료체험',href:'https://www.netutor.co.kr/english/pages/membership/nelt_q.asp'},
+      {img:'evbn_3.png',color:'#6c4bd1',lb:'세미나',t:'2학기, 함께 준비하는\n혼공 강의 세미나',href:'세미나상세.html'},
+      {img:'evbn_2.png',color:'#f0821e',lb:'예비중 추천',t:'중학 대비,\n지금 시작하세요',href:'리스트_교재구매.html'}
     ];
     var track=document.getElementById('bmPromoTrack'), n=PROMOS.length;
     function pbnHTML(p,i){
