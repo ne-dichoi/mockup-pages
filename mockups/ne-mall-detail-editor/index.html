@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NE Teacher 수업교구몰 에디터</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  @font-face{font-family:'Paperlogy';font-weight:700;font-display:swap;
+    src:local('Paperlogy 7 Bold'),local('Paperlogy-7Bold'),url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2')}
+  /* ─── NE_Books 디자인 시스템 ───────────────────────────────
+     출처: mockup-pages/mockups/ne-books-mall/{DESIGN_TOKENS.md, css/tokens.css}
+     편집 UI(상단 바 + 오른쪽 패널)에만 적용. 미리보기(교구몰 화면)는 사이트 CSS 그대로. */
+  :root{
+    --ink:#1D1717; --muted:#666666; --weak:#A9A9A9; --line:#E5E5E5;
+    --gray-bg:#F3F3F3; --white:#FFFFFF; --red:#E83828; --btn:#4D4E4D; --blue:#2F74D1;
+    --sans:'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+    --display:'Paperlogy','Pretendard','Noto Sans KR',sans-serif;
+    --rail:480px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--gray-bg);color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* 상단 바 */
+  header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;background:var(--white);border-bottom:1px solid var(--line);flex:none}
+  header h1{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink);margin:0 8px 0 0;letter-spacing:-.02em;white-space:nowrap}
+  header .sub{font-size:12px;color:var(--weak);white-space:nowrap}
+  header .sp{flex:1}
+
+  /* 버튼 — 빨강(primary)은 다운로드 한 곳에만 */
+  button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;
+    height:48px;padding:0 24px;border-radius:8px;border:1px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer;white-space:nowrap}
+  button:hover{border-color:#C9C9C9}
+  button.primary,.primary-btn{background:var(--red);border-color:var(--red);color:#fff}
+  button.primary:hover,.primary-btn:hover{background:#D22F20;border-color:#D22F20}
+  header button{height:40px;padding:0 16px}
+  header button.primary{height:48px;padding:0 24px}
+  .fmenu{position:relative}
+  .fmenu-list{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;min-width:280px}
+  .fmenu.on .fmenu-list{display:block}
+  .fmenu-list button{display:block;width:100%;height:auto;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none}
+  .fmenu-list button:hover{background:#F2F2F2}
+  .fmenu-list b{display:block;font-size:14px}.fmenu-list small{display:block;margin-top:2px;font-size:12px;color:#8a8a8a;font-weight:400}
+  body.fdrag:after{content:"작업 파일을 놓으면 열려요";position:fixed;inset:12px;border:3px dashed var(--red);border-radius:16px;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--red);z-index:200;pointer-events:none}
+  button:disabled{color:var(--weak);cursor:default;pointer-events:none}
+
+  /* 분할: 왼쪽 미리보기 / 오른쪽 편집 */
+  main{flex:1;display:flex;min-height:0}
+  #right{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--gray-bg)}
+  #form{width:var(--rail);flex:none;overflow-y:auto;overflow-x:hidden;background:var(--white);border-left:1px solid var(--line);padding:0 0 56px}
+
+  /* 미리보기 탭 — 알약 탭(9-1) */
+  .tabs{display:flex;align-items:center;gap:8px;padding:12px 24px;background:var(--white);border-bottom:1px solid var(--line);flex:none}
+  .tabs button{height:auto;padding:8px 20px;border:0;border-radius:9999px;background:transparent;color:var(--muted);font-weight:500}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button.on{background:var(--ink);color:#fff;font-weight:700}
+  .tabs .hint{margin-left:auto;color:var(--weak);font-size:12px;text-align:right}
+  #pv-wrap{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--white);position:relative}
+  #pv{border:0;width:1440px;transform-origin:0 0;display:block}
+  #code-wrap{flex:1;display:none;flex-direction:column;padding:24px;gap:8px;min-height:0}
+  #code{flex:1;width:100%;font:12px/1.5 Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:16px;resize:none;white-space:pre;color:var(--ink);background:var(--white)}
+
+  /* 편집 패널 섹션 */
+  section{border-bottom:1px solid var(--line);padding:24px}
+  section h2{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  section h2 small{font-weight:400;color:var(--weak);font-size:12px}
+  label{display:block;font-size:12px;font-weight:400;color:var(--muted);margin:24px 0 8px}
+  label small{color:var(--weak)!important}
+  section h2 + label{margin-top:0}
+  input[type=text],input[type=url],input[type=number],textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;
+    background:var(--white);color:var(--ink);font-size:14px;min-width:0;outline:none;transition:border-color .15s}
+  input::placeholder,textarea::placeholder{color:var(--weak)}
+  input:hover,textarea:hover,select:hover{border-color:#C9C9C9}
+  input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+  textarea{min-height:84px;resize:vertical;line-height:1.55}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{flex:1}
+  .row > .fit{flex:none}
+  .row > .fit.rep{flex:none;width:124px;padding:0}   /* 위 ▲ ▼ ✕ (36px×3 + 간격 8px×2) 와 같은 폭 */
+  .note{font-size:12px;color:var(--weak);margin-top:8px;line-height:1.5}
+
+  /* 체크박스 — --check #D94A34 */
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 auto;width:20px;height:20px;margin:0;
+    border:1px solid #C4C4C4;border-radius:6px;background:var(--white);cursor:pointer}
+  input[type=checkbox]:checked{border-color:#D94A34;
+    background:#D94A34 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.2 10.4l3.2 3.2 6.4-6.8' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/15px 15px no-repeat}
+
+  .drop{margin-top:8px;border:1px dashed #C4C4C4;border-radius:8px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--white)}
+  .drop:hover,.drop.over{border-color:var(--ink);background:var(--gray-bg)}
+  .drop .big{font-size:14px;font-weight:500;color:var(--ink)}
+  .drop .small{font-size:12px;color:var(--weak);margin-top:4px}
+  .meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .fn{font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  details.adv{margin-top:16px}
+  details.adv summary{font-size:12px;color:var(--weak);cursor:pointer}
+  details.adv[open] summary{margin-bottom:8px}
+  details.adv label{margin-top:8px}
+  .row > .ico{flex:1}
+  .warn{margin-top:8px;font-size:12px;line-height:1.5;color:var(--red);background:#FDEDEB;border-radius:8px;padding:12px 14px}
+    label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:8px 0 0;cursor:pointer}
+  /* 언어 선택 — 알약 탭 */
+  .seg{display:flex;gap:8px;padding:4px;background:var(--gray-bg);border-radius:9999px}
+  .seg button{flex:1;height:40px;border:0;border-radius:9999px;background:transparent;color:var(--muted)}
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--ink);color:#fff;font-weight:700}
+
+  /* 반복 항목 카드 — 회색 배경, 테두리 없음 */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{border:0;border-radius:10px;padding:16px;background:var(--gray-bg)}
+  .item-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+  .item-h b{color:var(--ink);font-size:14px;font-weight:700}
+  .item-h .sp{flex:1}
+  .grp{margin-top:16px}.grp > .item-h{margin-bottom:0}
+  .grp > .item-h + label, .grp > .item-h + .row label:first-child{margin-top:12px}
+  .grp > .item-h + .list, .grp > .item-h + .row{margin-top:12px}
+  .grp .list{gap:0}
+  .grp .list > .item{background:transparent;border-radius:0;padding:16px 0;border-top:1px solid #DEDEDE}
+  .grp .list > .item:first-child{border-top:0;padding-top:4px}
+  .grp .list > .item:last-child{padding-bottom:8px}
+  .item .row + *, .item input + input{margin-top:0}
+  .ico{height:36px;min-width:36px;padding:0 12px;font-size:13px}
+  .ico.x,.row > .ico.x{flex:none;width:36px;padding:0;font-size:15px;line-height:1}
+  .ico:disabled{color:var(--weak);background:var(--white)}
+  .add{width:100%;height:48px;border:1px dashed #C4C4C4;color:var(--ink);background:var(--white);margin-top:8px}
+  .add:hover{border-color:var(--ink);background:var(--gray-bg)}
+  .thumb{width:56px;height:48px;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:var(--white);flex:none}
+  .vid{margin-top:12px;padding:16px;border-radius:8px;background:var(--white)}
+  .vid > .item-h{margin-bottom:12px}
+  .vid .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .vid .grid label{margin:0 0 4px}
+  .badge{display:inline-flex;align-items:center;height:22px;font-size:12px;padding:0 8px;border-radius:9999px;border:1px solid var(--red);color:var(--red);background:var(--white);font-weight:500}
+  .badge.ok{border-color:var(--blue);color:var(--blue)}
+
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 24px;border-radius:9999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+  #toast.on{opacity:1}
+  #undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 8px 8px 22px;border-radius:9999px;font-size:13px;display:none;align-items:center;gap:14px;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  #undo.on{display:flex}#undo button{height:32px;padding:0 16px;border-radius:9999px;border:0;background:#fff;color:var(--ink);font-weight:700;cursor:pointer}
+
+  /* 레이어 팝업 — 패딩 40 · 모서리 16 · 딤 rgba(13,13,13,.45) */
+  dialog{border:0;border-radius:16px;padding:40px;width:min(720px,92vw);color:var(--muted)}
+  dialog::backdrop{background:rgba(13,13,13,.45)}
+  dialog .dh{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink);margin-bottom:16px}
+  dialog .db{padding:0}
+  dialog .df{padding:24px 0 0;display:flex;gap:8px}
+  dialog .df button{flex:1 1 0}
+  dialog textarea{min-height:260px;font:12px/1.5 Menlo,Consolas,monospace}
+  @media (max-width:900px){main{flex-direction:column}#form{width:100%;height:50vh;border-left:0;border-top:1px solid var(--line);order:2}}
+</style>
+</head>
+<body>
+<header>
+  <h1>NE Teacher 수업교구몰 에디터</h1>
+  <span class="sp"></span>
+  <button id="b-new" type="button">새로 만들기</button>
+  <div class="fmenu" id="fmenu">
+    <button id="b-file" type="button" aria-haspopup="true" aria-expanded="false">작업 파일 <span style="font-size:11px;margin-left:4px">▾</span></button>
+    <div class="fmenu-list" role="menu">
+      <button id="b-save" type="button" role="menuitem"><b>저장하기</b><small>지금 화면 그대로 zip으로 받아요 (이미지 포함)</small></button>
+      <button id="b-open" type="button" role="menuitem"><b>열기</b><small>저장한 zip을 골라요 · 화면에 끌어다 놓아도 돼요</small></button>
+    </div>
+  </div>
+  <button id="b-dl" type="button" class="primary">HTML 다운로드 (zip)</button>
+</header>
+<main>
+  <div id="right">
+    <div class="tabs">
+      <button type="button" class="on" data-tab="card">① 목록 페이지</button>
+      <button type="button" data-tab="pv">② 소개 페이지</button>
+      <span class="hint" id="hint" style="visibility:hidden">빨간 상자(영상)·파란 상자(링크 영역)를 끌어서 옮기고, 오른쪽 아래 점으로 크기를 맞춰요</span>
+    </div>
+    <div id="pv-wrap"><iframe id="pv" title="미리보기"></iframe></div>
+    <div id="code-wrap">
+      <div class="row"><span class="note" style="flex:1;margin:0">개발 서버에 올릴 HTML이에요. 다운로드 zip에는 이 HTML과 고른 이미지 파일이 함께 들어가요.</span></div>
+      <textarea id="code" readonly spellcheck="false"></textarea>
+    </div>
+  </div>
+  <div id="form"></div>
+</main>
+<dialog id="dlg-import">
+  <div class="dh">기존 HTML 불러오기</div>
+  <div class="db">
+    <div class="note" style="margin:0 0 8px">교구몰 상품 페이지의 HTML(view_box ~ con_footer)이나 이 에디터로 받은 HTML을 붙여 넣으면 입력 칸에 채워져요.</div>
+    <textarea id="imp-text" placeholder="&lt;div class=&quot;view_box cn&quot;&gt; ..."></textarea>
+  </div>
+  <div class="df"><button type="button" data-close>취소</button><button type="button" class="primary-btn" id="imp-go">불러오기</button></div>
+</dialog>
+<input type="file" id="f-json" accept=".zip,.json,application/zip,application/json" hidden>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const PIC = 'https://pic.neungyule.com/neteacher/img/';
+const LANG = {
+  cn:{name:'중국어', head:PIC+'mobile/order/cn_detail_01.png', site:'chinese',  cat:2},
+  jp:{name:'일본어', head:PIC+'mobile/order/detail_01.png',    site:'japanese', cat:3},
+  en:{name:'영어',   head:'',                                  site:'english',  cat:1}
+};
+const STORE = 'mall-detail-editor-v1';
+const docs = new Map();    // 자료 파일 이름 -> File (zip·pdf 등, 이번 세션에서 올린 것)
+const DOC_BASE = 'https://upfile.neungyule.com/file_neteacher/mall/';
+const docBase = () => (S.docBase||DOC_BASE).replace(/\/?$/,'/');
+const files = new Map();   // filename -> {blob, url}  (이번 세션에서 고른 로컬 이미지)
+
+const blank = () => ({
+  fileName:'', lang:'cn', title:'', tag:'', desc:'', comp:'', qty:'', compBold:true, qtyBold:true, uses:[''],
+  links:[], notices:['- 교구 구성 및 내용 문의: NE능률 1833-8368'], price:'', buyUrl:'',
+  itemBase: PIC+'form/', items:[],
+  detailBase: PIC+'mobile/order/', head:true, details:[],
+  thumb:'', thumbBase:'https://pic.neungyule.com/neteacher/pc/mall/', cardPos:'first'
+});
+const sample = () => ({
+  fileName:'hongbao-kit', lang:'cn', title:'홍바오 문화 체험 키트',
+  tag:'# 중국문화 # 홍바오 # 모바일홍바오 # 중국 SNS # 중국화폐',
+  desc:'학생이 원하는 문구와 문양으로 홍바오를 꾸미고 중국 화폐 모형을 넣어 홍바오 문화를 체험할 수 있는 교구입니다. SNS 대화창 도안을 통해 모바일 홍바오 주고받기 체험도 가능합니다.',
+  comp:"교사용 지도서, 홍바오 봉투 도안, 문구 / 문양 도안집, 먹지, 금색 펜, 중국 지폐 모형 8 종, 중국 동전 모형 3 종, '모바일 홍바오 주고받기' 가이드북, SNS 대화창 도안",
+  qty:'30 인 기준 1 회 활동 분량',
+  uses:['중국 전통 문화 체험 수업에 활용하기','중국어 회화 관련 수행평가에 활용하기','중국 화폐 모형으로 물건 사고팔기 실습하기'],
+  links:[{label:'연계 자료 다운로드',url:'https://upfile.neungyule.com/file_neteacher/mall/NE능률_홍바오문화체험키트_부가자료.zip'}],
+  notices:['- 교구 구성 및 내용 문의: NE능률 1833-8368'], price:'50,000', buyUrl:'https://item.gmarket.co.kr/Item?goodscode=4866746103',
+  itemBase:PIC+'form/', items:['cn_item1201.png','cn_item1202.png','cn_item1203.png'].map(n=>({src:PIC+'form/'+n})),
+  detailBase:PIC+'mobile/order/', head:true,
+  details:[{src:PIC+'mobile/order/cn_detail_1201.png'},
+           {src:PIC+'mobile/order/cn_detail_1202.png', w:800,h:4828, video:{id:'lki2v8FGVSk', title:'[NE능률 교구몰] 중국어_홍바오 문화 체험 키트 영상', l:12.5,t:4.45,wp:75,hp:42.18}}]
+});
+
+// 상품(새 카드 + 소개 페이지)은 여러 개. 지금 편집 중인 상품 값은 S 바로 아래에, 전체 목록은 S.prods(지금 상품은 저장 때 동기화).
+const newPid = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const PROD_KEYS = [...Object.keys(blank()), 'cardNo','cardTit','cardDesc','pid'];
+const pick = p => JSON.parse(JSON.stringify(Object.fromEntries(PROD_KEYS.map(k=>[k,p[k]]))));
+// 예전 형식(video 1개) → videos 배열
+function fix(st){ if(!st.pid) st.pid=newPid(); if(!Array.isArray(st.prods)) st.prods=[];
+  if (st.cardsBy && typeof st.cardsBy==='object'){ Object.entries(st.cardsBy).forEach(([l,c])=>{ if(l!==st.lang && c && c.thumb) st.prods.push(Object.assign(blank(),{lang:l,pid:newPid(),thumb:c.thumb,cardNo:c.cardNo||'',cardTit:c.cardTit||'',cardDesc:c.cardDesc||''})); }); }
+  delete st.cardsBy;
+  st.prods = st.prods.filter(x=>x&&x.pid).map(x=>x.pid===st.pid ? x : pick(fix(Object.assign(blank(), x, {prods:[]}))));
+  if (st.order && typeof st.order==='object') Object.keys(st.order).forEach(l=>{ if(!Array.isArray(st.order[l])) return; const q = l===st.lang ? st : st.prods.find(x=>x.lang===l && x.pid!==st.pid); st.order[l]=st.order[l].map(k=>k==='NEW' ? (q?'N:'+q.pid:null) : k).filter(k=>k!=null); });
+  const N=v=>typeof v==='string'?v.normalize('NFC'):v; st.thumb=N(st.thumb); (st.items||[]).forEach(x=>x.src=N(x.src)); (st.details||[]).forEach(x=>x.src=N(x.src)); (st.banners||[]).forEach(x=>x.src=N(x.src)); (st.links||[]).forEach(x=>{ x.file=N(x.file); x.url=N(x.url); }); if(st.thumb==null) st.thumb=''; if(!st.cardPos) st.cardPos='first'; delete st.list; if(!st.docBase) st.docBase=DOC_BASE; if(!st.cardsBy||typeof st.cardsBy!=='object') st.cardsBy={}; if(st.banner){ st.banners=[{src:st.banner, alt:st.bannerAlt||'NE능률 수업교구몰'}]; } delete st.banner; delete st.bannerAlt; if(!Array.isArray(st.banners)) st.banners=null; if(st.cardNo==null) st.cardNo=''; if(st.cardTit==null) st.cardTit=''; if(st.cardDesc==null) st.cardDesc=''; if(!st.order||typeof st.order!=='object') st.order={}; if(!st.removed||typeof st.removed!=='object') st.removed={}; if(!st.thumbBase) st.thumbBase='https://pic.neungyule.com/neteacher/pc/mall/'; (st.details||[]).forEach(d=>{ if(d.video){ d.videos=[d.video]; delete d.video; } if(!d.videos) d.videos=[]; if(!d.links) d.links=[]; }); return st; }
+let S = fix(load() || blank());
+let tab = 'card';
+
+/* ---------- utils ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const r2 = n => Math.round(n*100)/100;
+// 확인창(confirm) 대신: 바로 지우고 몇 초 동안 '되돌리기' 버튼을 보여 줌 (미리보기 창에서는 확인창이 안 뜨는 경우가 있어서)
+// 브라우저 기본 확인창(confirm/alert) 대신 쓰는 화면 안 확인창 (미리보기 창 등에서는 기본 확인창이 자동으로 '취소'됨)
+function ask(msg, {ok='확인', cancel='취소'}={}){
+  return new Promise(res=>{
+    let d=$('#dlg-ask');
+    if(!d){ d=document.createElement('dialog'); d.id='dlg-ask'; d.style.cssText='border:0;border-radius:16px;padding:28px 28px 20px;max-width:440px;width:calc(100% - 40px);box-shadow:0 12px 40px rgba(0,0,0,.25)';
+      d.innerHTML='<div class="ask-msg" style="white-space:pre-line;font-size:15px;line-height:1.6;color:var(--ink);max-height:60vh;overflow:auto"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px"><button type="button" class="ico ask-no" style="height:44px;padding:0 18px"></button><button type="button" class="primary ask-yes" style="height:44px;padding:0 22px"></button></div>';
+      document.body.appendChild(d); }
+    d.querySelector('.ask-msg').textContent=msg;
+    const y=d.querySelector('.ask-yes'), n=d.querySelector('.ask-no');
+    y.textContent=ok; n.textContent=cancel||''; n.style.display=cancel?'':'none';
+    const done=v=>{ d.close(); res(v); };
+    y.onclick=()=>done(true); n.onclick=()=>done(false); d.oncancel=e=>{ e.preventDefault(); done(false); };
+    d.showModal(); y.focus();
+  });
+}
+const note = msg => ask(msg, {cancel:''});
+function undoBar(msg, undo){
+  let u=$('#undo'); if(!u){ u=document.createElement('div'); u.id='undo'; u.innerHTML='<span></span><button type="button">되돌리기</button>'; document.body.appendChild(u); }
+  u.querySelector('span').textContent=msg; u.classList.add('on');
+  u.querySelector('button').onclick=()=>{ u.classList.remove('on'); clearTimeout(undoBar._); undo(); };
+  clearTimeout(undoBar._); undoBar._=setTimeout(()=>u.classList.remove('on'), 6000);
+}
+function toast(m,ms){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._);toast._=setTimeout(()=>t.classList.remove("on"),ms||1800)}
+function load(){try{const v=localStorage.getItem(STORE);return v?JSON.parse(v):null}catch(e){return null}}
+function save(){try{syncCur();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+function isYt(v){return /(?:youtube\.com|youtu\.be)\//i.test(v||'')}
+function ytId(v){v=(v||'').trim();if(!v)return'';const m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{6,})/);return m?m[1]:v}
+// 미리보기용 주소 (로컬로 고른 파일이면 blob 주소)
+function viewSrc(src){const n=(src||'').split('/').pop();return files.has(n)&&src.endsWith(n)?files.get(n).url:src}
+
+/* ---------- 로컬 파일 · 통이미지 자르기 ---------- */
+const fname = src => (src||'').split('/').pop();
+const localOf = src => { const n=fname(src); return n && src.endsWith(n) ? files.get(n) : null; };
+const SLICE = 2000;   // 폭 800px 기준, 이 정도 높이마다 한 장씩
+async function analyze(rec){
+  const bmp = await createImageBitmap(rec.blob);
+  rec.w=bmp.width; rec.h=bmp.height;
+  const cw=100, ch=Math.min(rec.h, 30000), c=document.createElement('canvas'); c.width=cw; c.height=ch;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(bmp,0,0,cw,ch);
+  const px=x.getImageData(0,0,cw,ch).data, rows=new Float32Array(ch); let prev=null;
+  for(let y=0;y<ch;y++){ let sum=0,sq=0; const cur=new Float32Array(cw);
+    for(let k=0;k<cw;k++){ const o=(y*cw+k)*4, l=px[o]*.299+px[o+1]*.587+px[o+2]*.114; cur[k]=l; sum+=l; sq+=l*l; }
+    let diff=0; if(prev) for(let k=0;k<cw;k++) diff+=Math.abs(cur[k]-prev[k]);
+    rows[y]=(sq/cw-(sum/cw)**2) + diff/cw*4; prev=cur; }
+  rec.rows=rows; rec.ry=rec.h/ch; bmp.close&&bmp.close();
+}
+// 영상·링크 상자의 세로 범위 (원본 px)
+function bands(d,W,H){
+  const m=12*W/800, out=[];
+  [...(d.videos||[]),...(d.links||[]).filter(k=>k.raw==null)].forEach(o=>{ const t=o.t/100*H; out.push([t-m, t+o.hp/100*W+m]); });
+  return out;
+}
+function cutsOf(d){
+  const f=localOf(d.src); if(!f||!f.rows||d.split===false) return [];
+  const W=f.w,H=f.h,T=SLICE*W/800; if(H<=T*1.3) return [];
+  const B=bands(d,W,H), inBand=y=>B.some(([a,b])=>y>a&&y<b), cuts=[]; let pos=0;
+  while(H-pos>T*1.3){
+    const lo=Math.round((pos+T*.6)/f.ry), hi=Math.round(Math.min(pos+T*1.4,H-T*.3)/f.ry), aim=(pos+T)/f.ry;
+    let best=-1,bs=Infinity;
+    for(let y=lo;y<=hi;y++){ const Y=y*f.ry; if(inBand(Y)) continue; const sc=f.rows[y]+Math.abs(y-aim)/(T/f.ry)*8; if(sc<bs){bs=sc;best=y;} }
+    if(best<0) best=Math.round(aim);
+    const c=Math.round(best*f.ry); cuts.push(c); pos=c;
+  }
+  return cuts;
+}
+// 다운로드용 조각 정보 [{name, src, top, h}] (자르지 않으면 null)
+function slicesOf(d){
+  const cuts=cutsOf(d); if(!cuts.length) return null;
+  const f=localOf(d.src), n=fname(d.src), base=n.replace(/\.[^.]+$/,''), dir=d.src.slice(0,d.src.length-n.length);
+  const ed=[0,...cuts,f.h];
+  return ed.slice(0,-1).map((top,k)=>{ const name=`${base}_${String(k+1).padStart(2,'0')}.png`; return {name, src:dir+name, top, h:ed[k+1]-top}; });
+}
+async function sliceBlobs(d){
+  const f=localOf(d.src), segs=slicesOf(d); if(!segs) return [];
+  const bmp=await createImageBitmap(f.blob), out=[];
+  for(const g of segs){ const c=document.createElement('canvas'); c.width=f.w; c.height=g.h;
+    c.getContext('2d').drawImage(bmp,0,-g.top); out.push({name:g.name, blob:await new Promise(r=>c.toBlob(r,'image/png'))}); }
+  bmp.close&&bmp.close(); return out;
+}
+/* 링크 영역 위치: % 값(l,t,wp,hp) 또는 기존 HTML에서 읽은 style 그대로(raw) */
+const lkStyle = k => k.raw!=null ? k.raw : `display:block;position:absolute;left:${r2(k.l)}%;top:${r2(k.t)}%;width:${r2(k.wp)}%;padding-bottom:${r2(k.hp)}%`;
+const isOn = v => v!==false;
+/* ---------- HTML 생성 ---------- */
+function build(preview){
+  const L = LANG[S.lang]||LANG.cn;
+  const src = s => preview ? viewSrc(s) : s;
+  const items = S.items.filter(i=>i.src);
+  const lis = items.map(i=>`<li style="flex:0 0 100%;max-width:100%"><img src="${esc(src(i.src))}" alt="" loading="lazy"></li>`).join('');
+  const pager = items.map((i,k)=>`<a data-slide-index="${k}" href="#"${k===0?' class="active"':''}><img src="${esc(src(i.src))}" alt="" loading="lazy"></a>`).join('');
+  const uses = S.uses.map(u=>u.trim()).filter(Boolean).map((u,k)=>`<li>${esc(/^\d+\)/.test(u)?u:(k+1)+') '+u)}</li>`).join('');
+  const links = S.links.filter(l=>l.label||l.url).map(l=>`<a href="${esc(l.url)}" class="btn_check">${esc(l.label||'연계 자료 다운로드')}</a>`).join('');
+  const notices = S.notices.map(n=>n.trim()).filter(Boolean).map(n=>`<li>${esc(n)}</li>`).join('');
+  const desc = esc(S.desc).replace(/\n/g,'<br>');
+  const top =
+`<div class="view_box ${S.lang}"><div class="clear">
+<div class="img_box"><div class="bx-wrapper"><div class="bx-viewport" style="overflow:hidden;position:relative"><ul class="bxslider item_slide" style="display:flex;width:100%;transform:translateX(-0%)">${lis}</ul></div></div><div class="bx-pager">${pager}</div></div>
+<div class="txt_box">
+<h4>${esc(S.title)}</h4>
+<p class="tag">${esc(S.tag)}</p>
+<p>${desc}</p>
+<dl class="detail">
+<dt>구성물</dt><dd>${isOn(S.compBold)?`<strong>${esc(S.comp)}</strong>`:esc(S.comp)}</dd>
+<dt>수업 가능 수량</dt><dd>${isOn(S.qtyBold)?`<strong>${esc(S.qty||'-')}</strong>`:esc(S.qty||'-')}</dd>
+<dt>활용방법</dt><dd><ol>${uses}</ol>${links}</dd>
+</dl>
+<div class="req_know"><strong>꼭 알아두세요</strong><ul>${notices}</ul></div>
+<div class="total"><p><strong>${esc(S.price)}</strong>원<span>(부가세 포함)</span></p></div>
+<a href="${esc(S.buyUrl)}" target="_blank" rel="noreferrer" class="btn_order">구매하기</a>
+</div>
+</div>`;
+  const divs = [];
+  if (S.head && L.head) divs.push(`<div><img src="${L.head}" alt="" loading="lazy"></div>`);
+  S.details.forEach((d,i)=>{
+    if(!d.src) return;
+    const f = localOf(d.src);
+    const vid = (v,k,t) => {
+      v = {...v, title: v.title || `[NE능률 교구몰] ${L.name}_${S.title} 영상`};
+      const st = `position:absolute;left:${r2(v.l)}%;top:${r2(t)}%;width:${r2(v.wp)}%;padding-bottom:${r2(v.hp)}%`+(v.radius?`;border-radius:${v.radius}px;overflow:hidden`:'');
+      const id = ytId(v.id);
+      if (preview) return `<div class="ytb_box" data-vi="${i}:${k}" style="${st}">`+
+          (id?`<iframe src="https://www.youtube.com/embed/${esc(id)}" title="${esc(v.title)}" allowfullscreen loading="lazy" style="pointer-events:none"></iframe>`:'')+
+          `<span class="ed-frame"></span><span class="ed-handle"></span><em class="ed-tag">영상 ${k+1}</em></div>`;
+      const ifr = `<div class="ytb_box" style="${st}"><iframe src="https://www.youtube.com/embed/${esc(id||'VIDEO_ID')}" title="${esc(v.title)}" allow="accelerometer;encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+      return id ? ifr : `\n<!-- 영상 ID가 나오면 주석을 풀고 VIDEO_ID를 바꿔 주세요 -->\n<!-- ${ifr} -->\n`;
+    };
+    const lnk = (k,j,t) => {
+      const st = t==null ? lkStyle(k) : lkStyle({...k,t});
+      if (preview) return `<a class="ed-link" data-li="${i}:${j}" href="#" style="${esc(st)}"><span class="ed-frame"></span><span class="ed-handle"></span><em class="ed-tag">${k.url?`링크 ${j+1}`:'주소를 넣어 주세요'}</em></a>`;
+      return `<a href="${esc(k.url)}"${isOn(k.blank)?' target="_blank" rel="noreferrer"':''} style="${esc(st)}"></a>`;
+    };
+    const segs = preview ? null : slicesOf(d);
+    if (!segs){
+      let inner = `<img src="${esc(src(d.src))}" alt="" loading="lazy">`;
+      d.videos.forEach((v,k)=>inner+=vid(v,k,v.t));
+      d.links.forEach((k,j)=>inner+=lnk(k,j,null));
+      if (preview && f && f.h) cutsOf(d).forEach((c,k)=>inner+=`<i class="ed-cut" style="top:${c/f.h*100}%"><em>여기서 나눠 저장돼요 (${k+1}·${k+2}번째 이미지)</em></i>`);
+      divs.push(`<div${preview?` data-di="${i}"`:''}>${inner}</div>`);
+    } else {
+      // 통이미지 → 조각마다 <div>, 상자는 윗변이 들어 있는 조각으로 옮기고 위 %를 다시 계산
+      const W=f.w, H=f.h;
+      segs.forEach((g,gi)=>{
+        const has = t => { const y=t/100*H; return y>=g.top && (y<g.top+g.h || gi===segs.length-1); };
+        const rt = t => (t/100*H - g.top)/g.h*100;
+        let inner = `<img src="${esc(g.src)}" alt="" loading="lazy">`;
+        d.videos.forEach((v,k)=>{ if(has(v.t)) inner+=vid(v,k,rt(v.t)); });
+        d.links.forEach((k,j)=>{ if(k.raw!=null){ if(gi===0) inner+=lnk(k,j,null); } else if(has(k.t)) inner+=lnk(k,j,rt(k.t)); });
+        divs.push(`<div>${inner}</div>`);
+      });
+    }
+  });
+  const bottom = `<div class="con_footer"><div class="con">\n${divs.join('\n')}\n</div></div>`;
+  return `${top}\n${bottom}\n</div>`;
+}
+const SITE_CSS = `
+*{box-sizing:content-box}body{margin:0;background:#fff;font-family:"Spoqa Han Sans","Noto Sans","Noto Sans SC","Apple Gothic",sans-serif}
+ul,ol,dl,dd,p,h4{margin:0;padding:0;list-style:none}a{text-decoration:none}
+.mall_wrap{width:1440px;margin:0 auto;padding:0 0 60px}
+.bx-wrapper{padding:0;position:relative}.bx-wrapper img{max-width:100%;display:block}.bxslider{transition:transform .3s}
+.mall_wrap .view_box{margin-top:20px;overflow:hidden}.mall_wrap .view_box>div{padding-bottom:40px;overflow:hidden}
+.mall_wrap .view_box .img_box{float:left;width:670px;margin-right:60px;position:relative}
+.mall_wrap .view_box .img_box .bx-viewport{border:1px solid #e5e5e5;height:100%!important;min-height:200px;background:#fafafa}
+.mall_wrap .view_box .img_box .bxslider li img{margin:0 auto}
+.mall_wrap .view_box .bx-pager{box-sizing:border-box;text-align:center;padding-top:20px}
+.mall_wrap .view_box .bx-pager a{width:80px;height:68px;margin-right:10px;display:inline-block;position:relative;overflow:hidden}
+.mall_wrap .view_box .bx-pager a:last-child{margin-right:0}
+.mall_wrap .view_box .bx-pager a.active::after{content:"";border:4px solid #b12121;box-sizing:border-box;width:80px;height:68px;display:inline-block;position:absolute;top:0;left:0}
+.mall_wrap .view_box.jp .bx-pager a.active::after{border-color:#0d4290}.mall_wrap .view_box.en .bx-pager a.active::after{border-color:#694bc8}
+.mall_wrap .view_box .bx-pager a img{width:100%}
+.mall_wrap .view_box .txt_box{float:left;width:calc(100% - 730px);padding-bottom:100px;position:relative}
+.mall_wrap .view_box .txt_box h4{line-height:52.8px;color:#191919;font-weight:700;font-size:44px;letter-spacing:-1.32px;margin-bottom:25px}
+.mall_wrap .view_box .txt_box p{font-size:18px;color:#1e1e1e;line-height:24px;letter-spacing:-.36px}
+.mall_wrap .view_box .txt_box .tag{color:#b12121;font-size:18px;font-weight:500;margin-bottom:20px}
+.mall_wrap .view_box.en .txt_box .tag{color:#694bc8}.mall_wrap .view_box.jp .txt_box .tag{color:#0d4290}
+.mall_wrap .view_box .txt_box dl.detail{border-top:1px solid #e5e5e5;margin-top:25px;padding:20px 0 0;overflow:hidden}
+.mall_wrap .view_box .txt_box dl.detail dt{float:left;width:120px;line-height:22px;font-size:16px;color:#7e7e7e;letter-spacing:-.72px;margin-bottom:15px}
+.mall_wrap .view_box .txt_box dl.detail dd{width:calc(100% - 120px);line-height:24px;color:#1e1e1e;font-size:16px;margin-bottom:15px;display:inline-block}
+.mall_wrap .view_box .txt_box dl.detail dd strong{font-weight:700;color:#191919;letter-spacing:-.72px}
+.mall_wrap .view_box .txt_box dl.detail dd .btn_check{height:40px;line-height:40px;font-size:15px;font-weight:500;background:#dedede;color:#1e1e1e;border-radius:25px;margin-top:10px;padding:0 30px;display:inline-block}
+.mall_wrap .view_box .txt_box dl.detail dd .btn_check+.btn_check{margin-left:5px}
+.mall_wrap .view_box .txt_box .total{border-top:1px solid #e5e5e5;width:100%;margin-top:20px;padding-top:20px;overflow:hidden}
+.mall_wrap .view_box .txt_box .total p{float:left;line-height:44px;font-size:27px;color:#191919;letter-spacing:-.54px}
+.mall_wrap .view_box .txt_box .total p strong{font-size:39px;font-weight:700;letter-spacing:0}
+.mall_wrap .view_box .txt_box .total p span{font-size:18px;color:#191919;line-height:18px;padding-top:26px}
+.mall_wrap .view_box .btn_order{float:right;width:220px;height:70px;color:#fff;text-align:center;background:#b12121;line-height:70px;font-size:20px;font-weight:500;border-radius:35px;display:inline-block}
+.mall_wrap .view_box.jp .btn_order{background:#0d4290}.mall_wrap .view_box.en .btn_order{background:#694bc8}
+.mall_wrap .req_know{background-color:#f1f1f1;box-sizing:border-box;margin-bottom:20px;padding:20px}
+.mall_wrap .req_know strong{font-size:16px;color:#b12121;padding-left:22px;display:block;position:relative}
+.mall_wrap .req_know strong::after{content:"";background:url("https://pic.neungyule.com/neteacher/img/form/ico_exc.png") no-repeat;width:16px;height:16px;display:block;position:absolute;top:0;left:0}
+.mall_wrap .req_know ul{margin-top:20px}.mall_wrap .req_know ul li{font-size:14px;color:#545454;line-height:24px}
+.mall_wrap .con_footer{border-top:1px solid #7e7e7e;width:100%;margin:0 auto}
+.mall_wrap .con_footer>.con{width:800px;margin:0 auto;padding-top:40px}
+.mall_wrap .con_footer>.con>div{position:relative}
+.mall_wrap .con_footer>.con>div .ytb_box{width:75%;padding-bottom:42.18%}
+.mall_wrap .con_footer>.con>div iframe{width:100%;height:100%;position:absolute;top:0;left:0}
+.mall_wrap iframe{border:0}.mall_wrap .con_footer>.con img{display:block;width:100%}`;
+const EDIT_CSS = `
+.ytb_box{cursor:move}
+.ed-frame{position:absolute;inset:0;outline:3px dashed #e33;outline-offset:-3px;background:rgba(255,40,40,.10);pointer-events:none}
+.ed-handle{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;background:#e33;border:2px solid #fff;border-radius:50%;cursor:nwse-resize}
+.ytb_box.on .ed-frame{background:rgba(255,40,40,.22)}
+.ed-cut{position:absolute;left:0;right:0;height:0;border-top:2px dashed #1E9E57;pointer-events:none;z-index:3}
+.ed-cut em{position:absolute;right:6px;top:4px;font:700 12px/20px sans-serif;font-style:normal;color:#fff;background:#1E9E57;padding:0 6px;border-radius:4px}
+.ytb_box .ed-tag{background:#e33}
+.ed-link{cursor:move;z-index:2}
+.ed-link .ed-frame{outline-color:#2F74D1;background:rgba(47,116,209,.12)}
+.ed-link .ed-handle{background:#2F74D1}
+.ed-link.on .ed-frame{background:rgba(47,116,209,.25)}
+.ed-tag{position:absolute;left:0;top:-22px;font:700 12px/20px sans-serif;font-style:normal;color:#fff;background:#2F74D1;padding:0 6px;border-radius:4px;pointer-events:none;white-space:nowrap}`;
+
+function pageDoc(body, forPreview){
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(S.title||'교구몰 상세')} 미리보기</title>
+<link rel="stylesheet" href="https://spoqa.github.io/spoqa-han-sans/css/SpoqaHanSans-kr.css">
+<style>${SITE_CSS}${forPreview?EDIT_CSS:''}</style>
+</head>
+<body>
+<div class="mall_wrap">
+${body}
+</div>
+<script>
+document.querySelectorAll('.view_box .bx-pager a').forEach(function(a,i,all){a.addEventListener('click',function(e){e.preventDefault();all.forEach(function(x){x.classList.remove('active')});a.classList.add('active');a.closest('.img_box').querySelector('.item_slide').style.transform='translateX(-'+i*100+'%)';});});
+<\/script>
+</body>
+</html>`;
+}
+function exportHtml(){
+  const L = LANG[S.lang]||LANG.cn;
+  return `<!-- ============================================================
+  [${L.name}] ${S.title||'(상품명)'} — 엔이티처 수업교구몰 상품 페이지 HTML
+  만든 날: ${new Date().toLocaleString('ko-KR')}
+  · 상단 상품 이미지 → ${S.itemBase}
+  · 하단 상세 이미지 → ${S.detailBase}
+  · zip 안 images 폴더의 파일을 위 경로에 올려 주세요.
+============================================================= -->
+${build(false)}
+`;
+}
+
+/* ---------- 수업교구몰 목록 페이지 (하드코딩) ----------
+   2026-12-11 사이트 목록을 그대로 옮겨 둔 값. 새 상품 카드만 끼워 넣고 나머지(배너·탭·기존 카드)는 그대로 둔다.
+   [번호, 썸네일, 상품명(HTML), 소개(HTML)] */
+const LIST_DATE = '2026-12-11';
+const MALL_LIST = {"en": [[0, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_00.png", "원보이스 보드게임", "질문에 대한 친구의 대답을 유추하여 하나의 목소리를 내는 게임입니다. 뱀사다리 게임, 밸런스 게임, 이구동성 게임이 합쳐진 친숙한 게임 방법이 특징입니다."], [1, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_01.png", "푸드트럭 창업하기", "푸드트럭 사업을 기획 및 운영해 보는 활동 교구입니다. 푸드트럭과 관련된 영어권 문화에 대해 알아보고, 영어로 음식을 사고파는 연습을 해볼 수 있습니다."], [2, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_02.png", "방탈출 게임 패키지", "방탈출 게임 형식으로 크리스마스 문화와 관련된 미션을 모둠원들과 협동하여 해결함으로써 세계 문화와 영어를 재미있고 친숙하게 학습할 수 있습니다."], [3, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_03.png", "Explore the UK", "런던 시내의 명소를 탐방하며 런던 · 영국과 관련된 퀴즈를 푸는 게임입니다. 게임을 하며 영국 문화와 영어를 재미있고 친숙하게 학습할 수 있습니다."], [4, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_04.png", "영어권 문화 자료집", "미국, 영국, 캐나다 등을 비롯한 영어권 국가의 문화에 대해 학습할 수 있는 교재입니다. 문화적 다양성을 인정하는 넓은 시야를 갖추어 세계시민이 갖추어야 할 역량을 기를 수 있습니다."], [5, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_05.png", "미국 지도 퍼즐", "미국의 지리적 특성을 가장 쉽고 재미있게 학습할 수 있는 퍼즐 교구입니다. 미국의 주 단위로 퍼즐 조각을 구성하였고, 각 주를 상징하는 명소•명물을 그림으로 나타내었습니다."], [6, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_06.png", "Explore the USA", "뉴욕 맨해튼 곳곳을 수색하며 맨해튼 · 미국과 관련된 퀴즈를 푸는 게임입니다. 게임을 하며 미국 문화와 영어를 재미있고 친숙하게 학습할 수 있습니다."], [7, "https://pic.neungyule.com/neteacher/pc/mall/en_thum_07.png", "영국 지도 퍼즐", "영국의 지리적 특성을 가장 쉽고 재미있게 학습할 수 있는 퍼즐 교구입니다. 영국의 지역 단위로 퍼즐 조각을 구성하였고, 영국을 대표하는 명소를 그림으로 나타내었습니다."]], "cn": [[6, "https://pic.neungyule.com/neteacher/pc/mall/cn_thum_06.png?v=1", "중국 문화 자료집", "중국의 다양한 문화를 학생 중심 활동으로 학습할 수 있는 자료집입니다. NE능률 2022개정 교육과정 중국어 교과서와 연계하여 함께 사용하여 더욱 풍성하고 재미있는 중국어 수업을 진행해 보세요!"], [0, "https://pic.neungyule.com/neteacher/pc/mall/cn_thum_00.png", "홍바오 문화 체험 키트", "학생이 원하는 문구와 문양으로 홍바오를 꾸미고 중국 화폐 모형을 넣어 홍바오 문화를 체험할 수 있는 교구입니다. SNS 대화창 도안을 통해 모바일 홍바오 주고받기 체험도 가능합니다."], [1, "https://pic.neungyule.com/neteacher/pc/mall/cn_thum_01.png", "생활 중국어 교과자료집", "NE능률 생활 중국어 교과서와 연계되는 활동지 모음 자료집입니다. 교과자료집 내 모든 자료는 NE능률 생활 중국어 교과서 각 단원과 긴밀하게 연결되어 있습니다."], [2, "https://pic.neungyule.com/neteacher/pc/mall/cn_thum_02.png", "중국어Ⅰ 교과자료집", "NE능률 중국어Ⅰ 교과서와 연계되는 활동지 모음 자료집입니다. 교과자료집 내 모든 자료는 NE능률 중국어Ⅰ 교과서 각 단원과 긴밀하게 연결되어 있습니다."], [3, "https://pic.neungyule.com/neteacher/pc/mall/cn_thum_03.png", "중국 지도 퍼즐", "중국의 지리적 특성을 가장 쉽고 재미있게 학습할 수 있는 퍼즐 교구입니다. 각 성/자치구별로 퍼즐 조각을 구성하였고, 지방의 명소와 특산물 등의 특색을 그림으로 나타내었습니다."], [4, "https://pic.neungyule.com/neteacher/pc/mall/cn_thum_04.png", "중국 판다 만들기", "중국을 대표하는 동물인 판다 인형을 만들고 관련된 중국문화를 알아보는 교구입니다. 인형극을 할 수 있는 배경판과 수업에 활용하실 수 있는 교사용 가이드가 함께 구성되어 있습니다."], [5, "https://pic.neungyule.com/neteacher/pc/mall/cn_thum_05.png", "중국 명절 가옥 만들기", "중국의 대표 명절인 “춘절, 청명절, 단오절, 중추절”의 중국 가옥 모형을 만들고 다양한 소품으로 가옥 내/외부를 꾸며보는 교구입니다. 가옥의 주요 문화 내용을 소개하는 음성 녹음 파일이 함께 구성되어 있습니다."]], "jp": [[11, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_11.png", "일본 문화 자료집", "일본의 다양한 문화를 학생 중심 활동으로 학습할 수 있는 자료집입니다. NE능률 2022개정 교육과정 일본어 교과서와 연계하여 함께 사용하여 더욱 풍성하고 재미있는 일본어 수업을 진행해 보세요!"], [1, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_01.png", "오리가미 세트", "벚꽃, 다루마, 고이노보리, 핫피, 부채, 투구를 접을 수 있는 오리가미(おりがみ) 교구입니다. 일본풍 무늬의 색종이가 들어있어 만들기 가이드 내 도안을 포함하여 다양한 오리가미를 만들 수 있습니다."], [2, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_02.png", "데루테루보즈", "맑은 날씨를 불러온다는 일본의 인형 데루테루보즈(てるてるぼうず)를 만들고 꾸며보는 교구입니다. 나만의 개성있는 데루테루보즈 인형을 간편하게 만들 수 있도록 구성되어 있습니다."], [3, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_03.png", "일본어 어휘 학습스티커 &lt;음식편&gt;", "2015 개정 교육과정 기본 음식 어휘와 주요 음식 어휘를 그림과 함께 살펴보는 일본어 어휘 학습 스티커입니다. 어휘의 빈칸에 들어갈 글자를 써 넣으며 교과서에 등장하는 음식 어휘를 익힐 수 있습니다."], [4, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_04.png", "오마모리 만들기", "일본 신사나 사찰에서 수호 또는 액땜의 목적으로 판매하는 부적의 일종인 오마모리(おまもり)를 만드는 교구입니다. 오마모리에 소원 문구를 적을 수 있는 라벨지가 함께 구성되어 있습니다."], [5, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_05.png", "일본어Ⅰ 교과자료집", "NE능률 일본어Ⅰ 교과서와 연계되는 활동지 모음 자료집입니다. 교과자료집 내 모든 자료는 NE능률 일본어Ⅰ 교과서 각 단원과 긴밀하게 연결되어 있습니다."], [6, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_06.png", "일본 지도 퍼즐", "일본의 지리적 특성을 가장 쉽고 재미있게 학습할 수 있는 퍼즐 교구입니다. 일본의 현 단위로 퍼즐 조각을 구성하였고, 지방의 명소와 특산물 등의 특색을 그림으로 나타내었습니다."], [7, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_07.png", "기모노 만들기", "일본의 전통의상인 &#x27;기모노(きもの)&#x27; 종이인형을 만들어 책갈피를 만드는 교구입니다."], [8, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_08.png", "일본 전통 가옥 만들기", "일본의 전통가옥인 와시쓰(わしつ)를 종이로 만들고 다양한 소품으로 가옥 내/외부를 꾸며보는 교구입니다. 와시쓰를 구성하는 물건들의 일본어 명칭을 적을 수 있는 라벨지가 함께 구성되어 있습니다."], [9, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_09.png", "에마 만들기", "일본 신사나 사찰에서 소원 성취를 기원하며 만드는 현판인 ‘에마(えま)’를 만들어 보는 교구입니다. 일본을 상징하는 마네키네코, 다루마, 벚꽃 등의 귀여운 일러스트가 삽입되어 있습니다."], [10, "https://pic.neungyule.com/neteacher/pc/mall/jp_thum_10.png", "일본 고양이 만들기", "일본인들이 사랑하는 동물인 고양이 인형을 만들고 관련된 일본문화를 알아보는 교구입니다. 인형극을 할 수 있는 배경판과 수업에 활용하실 수 있는 교사용 가이드가 함께 구성되어 있습니다."]]};
+const LIST_ORDER = ['en','cn','jp'];          // 전체 탭 순서
+const TAB_NAME = {en:'영어', cn:'중국어', jp:'일본어'};
+const ICON = {cn:'ico_header_tit_cn.png', jp:'ico_header_tit_jp.png', en:'ico_header_tit_en.png?v=250421'};
+const liOf = (site, lang, [n,img,tit,desc], mark) =>
+  `<li${mark?` class="ed-new" data-pid="${mark}"`:''}><a href="/${site}/mall/${n}?categoryType=${LANG[lang].cat}"><div class="img_box"><img src="${img}" alt="" loading="lazy"/></div><div class="txt_box"><p class="tit">${tit}</p><p class="desc">${desc}</p></div></a></li>`;
+// 기존 카드는 항상 사이트 목록을 따른다. 순서: ① 사이트에서 바로 읽기 ② 붙여넣어 갱신한 목록(이 PC 저장) ③ 내장 저장본(LIST_DATE)
+const LIST_KEY = 'mall-detail-editor-list';
+let SITE = null;   // {date, src:'live'|'paste', list:{en,cn,jp}}
+try { const c = JSON.parse(localStorage.getItem(LIST_KEY)||'null'); if (c && c.list && LIST_ORDER.every(l=>Array.isArray(c.list[l]))) SITE = c; } catch(e){}
+let liveTried = false, liveMsg = '';
+const siteList = l => (SITE ? SITE.list[l] : MALL_LIST[l]);
+const siteDate = () => SITE ? SITE.date : LIST_DATE;
+const siteSrcName = () => !SITE ? '내장 저장본' : SITE.src==='live' ? '사이트에서 바로 읽음' : SITE.src==='auto' ? '공유 목록(mall-list.json)' : SITE.src==='saved' ? '최종 저장한 목록' : '사이트 소스로 갱신';
+function parseList(html){
+  const dom = new DOMParser().parseFromString(html, 'text/html');
+  const lis = dom.querySelectorAll('ul.mall_thumb_list > li');
+  const out = {en:[],cn:[],jp:[]}, byCat = {1:'en',2:'cn',3:'jp'};
+  let n = 0;
+  lis.forEach(li=>{
+    const a = li.querySelector('a'), img = li.querySelector('.img_box img'), tit = li.querySelector('.tit'), desc = li.querySelector('.desc');
+    if (!a || !img || !tit) return;
+    const href = a.getAttribute('href')||'', m = href.match(/\/mall\/(\d+)\?categoryType=(\d)/), lang = m && byCat[m[2]];
+    if (!lang) return;
+    out[lang].push([+m[1], img.getAttribute('src'), tit.innerHTML, desc ? desc.innerHTML : '']); n++;
+  });
+  // 전체 탭(categoryType=0) 소스면 href 의 categoryType 이 모두 1 로 나와요 → 썸네일 파일명(cn_/jp_/en_)으로 다시 나눔
+  if (n && out.en.length===n && out.en.some(x=>/\/(cn|jp)_thum/.test(x[1]))){
+    const all = out.en; out.en=[]; out.cn=[]; out.jp=[];
+    all.forEach(x=>{ const k = (x[1].match(/\/(cn|jp|en)_thum/)||[])[1] || 'en'; out[k].push(x); });
+  }
+  return {out, n};
+}
+function setSite(list, src){
+  const d = new Date(), pad = v=>String(v).padStart(2,'0');
+  const merged = {}; LIST_ORDER.forEach(l=>{ merged[l] = (list[l] && list[l].length) ? list[l] : siteList(l); });
+  const keep = SITE ? {lastNo:SITE.lastNo||null, banners:SITE.banners||null} : {};
+  SITE = {date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`, src, list:merged, ...keep};
+  try { localStorage.setItem(LIST_KEY, JSON.stringify(SITE)); } catch(e){}
+}
+// 에디터를 neteacher.co.kr 도메인(개발·운영 서버)에 올리면 그 서버의 목록을 바로 읽어요.
+const ON_SITE = /(^|\.)neteacher\.co\.kr$/.test(location.hostname);
+const siteUrl = path => ON_SITE ? path : 'https://www.neteacher.co.kr'+path;
+async function tryLive(){
+  if (liveTried) return; liveTried = true;
+  // ① 에디터 옆 mall-list.json (GitHub Actions 가 매일 사이트 목록을 읽어 갱신)
+  try {
+    const r = await fetch('mall-list.json?t='+Date.now(), {cache:'no-store'});
+    if (r.ok){ const j = await r.json();
+      if (j && j.list && LIST_ORDER.every(l=>Array.isArray(j.list[l]) && j.list[l].length)){
+        // 붙여넣기로 더 최근에 갱신했다면 그걸 유지
+        if (!(SITE && (SITE.src==='paste'||SITE.src==='saved') && SITE.date > j.date)) SITE = {date:j.date, src:'auto', list:j.list, lastNo:j.lastNo||null, banners:Array.isArray(j.banners)?j.banners:null, banner:j.banner||'', bannerAlt:j.bannerAlt||''};
+        liveMsg=''; if (formMode==='list') renderForm(); if (tab==='card') renderPreview(); return;
+      } }
+  } catch(e){}
+  if (!ON_SITE){ liveMsg = '자동 갱신 목록(mall-list.json)을 찾지 못해 저장본으로 보여줘요.'; if (formMode==='list') renderForm(); return; }
+  try {
+    const got = {};
+    for (const l of LIST_ORDER){
+      const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), 6000);
+      const r = await fetch(siteUrl(`/${LANG[l].site}/mall?categoryType=${LANG[l].cat}`), {signal:ctl.signal, credentials:'same-origin'}); clearTimeout(tm);
+      const {out} = parseList(await r.text()); got[l] = out[l];
+      if (!got[l].length) throw new Error('목록을 못 찾음');
+    }
+    setSite(got, 'live'); liveMsg = '';
+  } catch(e){ liveMsg = ON_SITE ? '사이트 목록을 읽지 못했어요. 잠시 후 다시 열어 주세요.' : '이 에디터는 엔이티처 사이트 도메인에 올려야 목록을 자동으로 읽어요. (지금은 다른 주소에서 열려 있어요)'; }
+  if (formMode==='list') renderForm(); if (tab==='card') renderPreview();
+}
+// 목록 편집은 언어 하나씩(새 카드가 들어갈 언어 = S.lang). 전체 탭은 다운로드 때 세 언어를 이어 붙여 자동으로 만듦.
+function ensureLists(){ S.listView = S.lang; }
+// ---- 상품 여러 개 ----
+function syncCur(){ if(!Array.isArray(S.prods)) S.prods=[]; const i=S.prods.findIndex(p=>p.pid===S.pid), v=pick(S); if(i<0) S.prods.push(v); else S.prods[i]=v; }
+const prods = () => { if(!S.prods.some(p=>p.pid===S.pid)) syncCur(); return S.prods.map(p=>p.pid===S.pid ? S : p); };
+const prodById = id => prods().find(p=>p.pid===id);
+const langProds = l => prods().filter(p=>p.lang===l);
+const pName = p => (p.cardTit||'').trim() || (p.title||'').trim() || '(새 상품)';
+const isEmptyProd = p => !p.thumb && !(p.title||'').trim() && !(p.cardTit||'').trim() && !(p.items||[]).length && !(p.details||[]).length;
+// 지금 상품이 비어 있으면(다른 상품이 있을 때) 떠날 때 지움
+function leaveCur(){ syncCur(); if (S.prods.length>1 && isEmptyProd(S)) S.prods = S.prods.filter(p=>p.pid!==S.pid); }
+function loadProd(id){ if(id===S.pid) return; const t=S.prods.find(p=>p.pid===id); if(!t) return; leaveCur(); Object.assign(S, pick(t)); S.listView=S.lang; }
+function addProd(lang){ leaveCur(); const p=Object.assign(blank(), {lang, pid:newPid(), cardNo:'', cardTit:'', cardDesc:'', itemBase:S.itemBase, detailBase:S.detailBase, thumbBase:S.thumbBase}); S.prods.push(pick(p)); Object.assign(S, pick(p)); S.listView=lang; }
+function delProd(id){
+  syncCur(); const t=S.prods.find(p=>p.pid===id); if(!t) return;
+  const rest=S.prods.filter(p=>p.pid!==id);
+  if (id!==S.pid){ S.prods=rest; return; }
+  const next = rest.find(p=>p.lang===S.lang) || rest[0];
+  S.prods = rest;
+  if (next) Object.assign(S, pick(next)); else { const l=S.lang; Object.assign(S, pick(Object.assign(blank(),{lang:l,pid:newPid(),cardNo:'',cardTit:'',cardDesc:''}))); syncCur(); }
+  S.listView=S.lang;
+}
+// 목록에서 언어 바꾸기 = 그 언어의 상품으로 이동 (없으면 빈 상품을 하나 만듦)
+function switchLang(l){
+  if (!l || l===S.lang){ S.listView=S.lang; return; }
+  const t = langProds(l)[0]; if (t) loadProd(t.pid); else addProd(l);
+}
+// 상세 페이지 번호: 직접 넣지 않으면 이 언어 목록의 마지막 번호 + 1 (새 카드가 여러 개면 +1, +2 …)
+// 뺀 카드 번호를 다시 쓰지 않도록, 최종 저장 때마다 지금까지 쓴 가장 큰 번호(lastNo)를 같이 기억
+const usedMax = l => { const own = (SITE ? SITE.list[l] : MALL_LIST[l]).map(x=>+x[0]).filter(n=>!isNaN(n)); const last = SITE && SITE.lastNo && SITE.lastNo[l]!=null ? +SITE.lastNo[l] : -1; return Math.max(-1, last, ...own); };
+const inBase = (p=S) => !!p.thumb && siteList(p.lang).some(x=>x[1]===esc(p.thumb));
+const newInBase = () => inBase(S);
+const pendingOf = l => prods().filter(p=>p.lang===l && p.thumb && !inBase(p));   // 목록에 새로 들어갈 카드 (만든 순서)
+const manualNo = p => /^\d+$/.test((p.cardNo||'').trim()) ? +p.cardNo.trim() : null;
+const autoNo = (p=S) => {
+  const mine = p.thumb && siteList(p.lang).find(x=>x[1]===esc(p.thumb));
+  if (mine) return +mine[0];                       // 이미 최종 저장된 카드면 그 번호 그대로
+  const pend = pendingOf(p.lang), auto = pend.filter(q=>manualNo(q)==null), taken = new Set(pend.map(manualNo).filter(n=>n!=null));
+  let i = auto.indexOf(p); if (i<0) i = auto.length;
+  let n = usedMax(p.lang); for (let k=0;k<=i;k++){ n++; while(taken.has(n)) n++; }
+  return n;
+};
+const cardNo = (p=S) => manualNo(p) ?? autoNo(p);
+const detailPath = (p=S) => `/${LANG[p.lang].site}/mall/${cardNo(p)}?categoryType=${LANG[p.lang].cat}`;
+function newItem(preview, p=S){
+  const tit = (p.cardTit||'').trim() || p.title, desc = (p.cardDesc||'').trim() || p.desc;
+  return [cardNo(p), esc(preview ? viewSrc(p.thumb) : p.thumb), esc(tit), esc((desc||'').replace(/\s*\n\s*/g,' '))];
+}
+const posOf = (p=S) => orderedKeys(p.lang).indexOf('N:'+p.pid);
+// 카드 순서: 기본은 사이트 순서 + 새 카드 맨 앞(왼쪽 첫 번째).
+// 순서를 바꾸면 S.order[lang] = [번호 | 'N:상품id', ...] 로 저장. 새 카드는 나중에 만든 것이 앞. 사이트에 새로 생긴 카드는 맨 앞, 사라진 카드는 빠짐.
+// 목록 상단 배너: S.banners(편집한 목록, 없으면 null) → 최종 저장/공유 목록의 배너 → 사이트 기본. 2장 이상이면 롤링.
+const BNR_DEFAULT = 'https://pic.neungyule.com/neteacher/pc/mall/mall_bnr.png', BNR_ALT = 'NE능률 수업교구몰';
+function baseBanners(){
+  if (SITE && Array.isArray(SITE.banners) && SITE.banners.length) return SITE.banners.map(x=>({...x}));
+  if (SITE && SITE.banner) return [{src:SITE.banner, alt:SITE.bannerAlt||BNR_ALT}];
+  return [{src:BNR_DEFAULT, alt:BNR_ALT}];
+}
+const banners = () => (Array.isArray(S.banners) && S.banners.length) ? S.banners : baseBanners();
+const editBanners = () => { if (!Array.isArray(S.banners) || !S.banners.length) S.banners = baseBanners(); return S.banners; };
+const ROLL_CSS = `.mall_bnr_roll{position:relative;overflow:hidden;max-width:1440px;margin:0 auto}.mall_bnr_roll .bnr_track{display:flex;transition:transform .6s ease}.mall_bnr_roll .bnr_track img{flex:none;width:100%;display:block}.mall_bnr_roll .bnr_dots{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:8px}.mall_bnr_roll .bnr_dots button{width:10px;height:10px;padding:0;border:0;border-radius:5px;background:rgba(255,255,255,.5);cursor:pointer;transition:width .3s,background .3s}.mall_bnr_roll .bnr_dots button.on{width:28px;background:#fff}`;
+const ROLL_JS = `(function(){var r=document.getElementById('mall_bnr_roll');if(!r)return;var t=r.querySelector('.bnr_track'),d=r.querySelectorAll('.bnr_dots button'),n=d.length,i=0,tm;function go(k){i=(k+n)%n;t.style.transform='translateX('+(-100*i)+'%)';for(var j=0;j<n;j++)d[j].className=j===i?'on':'';}function play(){clearInterval(tm);tm=setInterval(function(){go(i+1)},4000);}for(var j=0;j<n;j++)(function(j){d[j].onclick=function(){go(j);play();};})(j);r.onmouseenter=function(){clearInterval(tm)};r.onmouseleave=play;play();})();`;
+function bannerHtml(preview){
+  const list = banners(), src = x => esc(preview ? viewSrc(x.src) : x.src);
+  if (list.length===1) return `<div class="center"><img src="${src(list[0])}" alt="${esc(list[0].alt||BNR_ALT)}"/></div>`;
+  return `<div class="center mall_bnr_roll" id="mall_bnr_roll"><div class="bnr_track">${list.map(x=>`<img src="${src(x)}" alt="${esc(x.alt||BNR_ALT)}"/>`).join('')}</div><div class="bnr_dots">${list.map((x,i)=>`<button type="button"${i?'':' class="on"'} aria-label="배너 ${i+1}"></button>`).join('')}</div></div><style>${ROLL_CSS}</style><script>${ROLL_JS}<\/script>`;
+}
+// 최종 저장한 뒤에는 새 카드가 기본 목록에 들어가 있으니 또 붙이지 않음
+const removedOf = l => (S.removed && Array.isArray(S.removed[l])) ? S.removed[l] : [];
+const unesc = h => { const t=document.createElement('textarea'); t.innerHTML=h; return t.value; };
+const newKeys = l => pendingOf(l).map(p=>'N:'+p.pid).reverse();
+function orderedKeys(lang){
+  const site = siteList(lang).map(x=>x[0]), nk = newKeys(lang);
+  const def = nk.concat(site);
+  const ord = S.order && Array.isArray(S.order[lang]) ? S.order[lang] : null;
+  if (!ord) return def;
+  const known = ord.filter(k=>typeof k==='string' ? nk.includes(k) : site.includes(k));
+  const fresh = site.filter(k=>!known.includes(k));
+  const out = fresh.concat(known);
+  nk.slice().reverse().forEach(k=>{ if(!out.includes(k)) out.unshift(k); });
+  return out;
+}
+const isCustomOrder = lang => removedOf(lang).some(k=>siteList(lang).some(x=>x[0]===k)) || JSON.stringify(orderedKeys(lang)) !== JSON.stringify(newKeys(lang).concat(siteList(lang).map(x=>x[0])));
+// withGone: 편집 칸에서만 ✕ 한 카드(회색)도 같이 보여 줌. 미리보기·다운로드에는 안 나옴.
+function itemsOf(lang, preview, withGone){
+  const byNo = new Map(siteList(lang).map(x=>[x[0],x])), gone = removedOf(lang);
+  return orderedKeys(lang).filter(k=>withGone || !gone.includes(k)).map(k=>{
+    if (typeof k==='string'){ const p=prodById(k.slice(2)); const it=newItem(preview,p); it.isNew=true; it.pid=p.pid; it.isCur=p===S; return it; }
+    const it = byNo.get(k).slice(); if (gone.includes(k)) it.isGone=true; return it;
+  });
+}
+// tab: 'all' | 'en' | 'cn' | 'jp'  (사이트 경로는 지금 고른 언어 기준)
+function listPage(tab, preview){
+  const site = LANG[S.lang].site;
+  const tabs = [['all','전체',0],['en','영어',1],['cn','중국어',2],['jp','일본어',3]].map(([k,nm,c])=>
+    `<li${k==='all'?(tab==='all'?' class="on"':''):` class="${k}${tab===k?' on':''}"`}><a href="/${site}/mall?categoryType=${c}#lang_tab">${nm}</a></li>`).join('');
+  const langs = tab==='all' ? LIST_ORDER : [tab];
+  const lis = langs.flatMap(l=>itemsOf(l,preview).map(it=>liOf(site,l,it,preview&&it.isNew?it.pid:false))).join('');
+  return `<div class="sub_wrapper mx-auto max-w-1440 max-1440:w-1200 clear mall_wrap"><div class="sub_wrapper_basic_inner"><h3 class="primary_header_tit_ico relative pl-54 text-30 font-700 text-1e1e1e tracking-1-2 mb-28"><i class="ico_header_tit ico_mall absolute left-0 -top-10 block h-50 w-50 bg-no-repeat" style="background-image:url(https://pic.neungyule.com/neteacher/pc/common/${ICON[S.lang]});background-color:transparent;background-position:-65px -365px;background-size:180px auto"></i>수업교구몰</h3>${bannerHtml(preview)}<ul id="lang_tab" class="basic_tab mt40">${tabs}</ul><div class="wrapper_thumb_list"><ul class="mall_thumb_list mt15">${lis}</ul></div></div></div>`;
+}
+function listExport(tab){
+  const L = LANG[S.lang], nm = tab==='all'?'전체':TAB_NAME[tab];
+  return `<!-- ============================================================
+  수업교구몰 목록 · ${nm} 탭 — https://www.neteacher.co.kr/${L.site}/mall?categoryType=${tab==='all'?0:L.cat}
+  · 배너·탭·기존 카드는 사이트 목록(${siteDate()} · ${siteSrcName()}) 기준이에요.${(tab==='all'?LIST_ORDER:[tab]).flatMap(pendingOf).map(p=>`
+  · 새 카드 "${pName(p)}" : ${LANG[p.lang].name} 목록 ${posOf(p)+1}번째 · 소개 페이지 ${detailPath(p)} · 썸네일 ${p.thumb}`).join('')}${LIST_ORDER.some(isCustomOrder)?`
+  · 카드 순서를 바꾸거나 뺀 목록이 있어요(${LIST_ORDER.filter(isCustomOrder).map(l=>TAB_NAME[l]).join('·')}). 이 파일의 순서대로 반영해 주세요.`:''}
+  · 반영할 때 사이트 목록이 이 파일과 다르면, 사이트 목록은 그대로 두고 새 카드 <li> 만 이 파일의 자리대로 넣어 주세요.
+  · 새 카드 링크는 각 소개 페이지예요. 상세 페이지를 그 번호로 올려 주세요.
+============================================================= -->
+${listPage(tab,false)}
+`;
+}
+const LIST_CSS = `
+*{box-sizing:border-box}body{margin:0;background:#fff;font-family:"Spoqa Han Sans Neo","Spoqa Han Sans","Noto Sans SC",sans-serif;color:#1e1e1e}
+ul,p,h3{margin:0;padding:0;list-style:none}a{text-decoration:none;color:inherit}
+.sub_wrapper{width:1440px;margin:0 auto;padding-top:40px}.sub_wrapper_basic_inner{padding-bottom:140px}
+.primary_header_tit_ico{color:#1e1e1e;letter-spacing:-.04em;margin-bottom:28px;padding-left:54px;font-size:30px;font-weight:700;position:relative}
+.ico_header_tit{background-repeat:no-repeat;width:50px;height:50px;display:inline-block;position:absolute;top:-10px;left:0}
+.center{text-align:center}.center img{max-width:100%}
+.mt40{margin-top:40px}.mt15{margin-top:15px}
+.basic_tab{margin-bottom:5px;margin-left:-5px}.basic_tab:after{clear:both;content:"";display:block}
+.basic_tab li{float:left;margin:5px}
+.basic_tab li a{border-radius:30px;background-color:#f2f2f2;font-size:16px;color:#1e1e1e;text-align:center;padding:0 30px;font-weight:500;line-height:52px;display:inline-block}
+.basic_tab li.on a{background:var(--subject-tab);font-weight:700}
+ul.mall_thumb_list{flex-wrap:wrap;display:flex}
+ul.mall_thumb_list li{width:calc(25% - 24px);margin-right:32px;position:relative}
+ul.mall_thumb_list li:nth-child(4n){margin-right:0}
+ul.mall_thumb_list li:nth-child(n+5){margin-top:48px}
+ul.mall_thumb_list li a{display:block}
+ul.mall_thumb_list .img_box{border:1px solid #e2e2e2;background:#eee;position:relative;overflow:hidden;aspect-ratio:1/1}
+ul.mall_thumb_list .img_box img{vertical-align:top;width:100%;display:inline-block}
+ul.mall_thumb_list .txt_box{padding-top:25px}
+ul.mall_thumb_list .txt_box .tit{line-height:26px;color:#1e1e1e;font-size:20px;font-weight:700;letter-spacing:-.6px;margin-bottom:10px}
+ul.mall_thumb_list .txt_box .desc{font-size:16px;color:#5e5e5e;line-height:26px;letter-spacing:-.72px;word-break:keep-all}
+li.ed-new .img_box{outline:4px solid #E83828;outline-offset:-4px}
+li.ed-new a{cursor:pointer}li.ed-new:hover .img_box{outline-color:#B8241A}
+li.ed-new .txt_box:after{content:"눌러서 소개 페이지 만들기 →";display:block;margin-top:8px;color:#E83828;font:700 14px/20px sans-serif}
+li.ed-new:before{content:"새 카드";position:absolute;z-index:2;left:12px;top:12px;background:#E83828;color:#fff;font:700 13px/26px sans-serif;padding:0 10px;border-radius:13px}`;
+const TAB_COLOR = {cn:'#ffaade', jp:'#5cd7f6', en:'#ffeb60'};
+function listDoc(body){
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>수업교구몰 목록 미리보기</title>
+<link rel="stylesheet" href="https://front.neungyule.com/css/SpoqaHanSansNeo.css"><style>${LIST_CSS}</style></head>
+<body style="--subject-tab:${TAB_COLOR[S.lang]}">${body}</body></html>`;
+}
+
+/* ---------- 미리보기 ---------- */
+const pv = $('#pv');
+let pvTimer;
+function renderPreview(){
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(()=>{
+    const doc = pv.contentDocument; if(!doc) return;
+    const y = doc.scrollingElement ? doc.scrollingElement.scrollTop : 0;
+    const wrapY = $('#pv-wrap').scrollTop;
+    doc.open(); doc.write(tab==='card' ? listDoc(listPage((ensureLists(),S.listView),true)) : pageDoc(build(true), true)); doc.close();
+    const fit = () => {
+      const h = Math.max(doc.documentElement.scrollHeight, 600);
+      pv.style.height = h+'px';
+      const sc = Math.min(1, $('#pv-wrap').clientWidth / 1440);
+      pv.style.transform = `scale(${sc})`;
+      pv.parentElement.style.setProperty('--h', (h*sc)+'px');
+      $('#pv-wrap').firstElementChild.style.marginBottom = (h*sc - h)+'px';
+      $('#pv-wrap').scrollTop = wrapY;
+    };
+    fit();
+    doc.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit));
+    if (tab!=='card') bindDrag(doc);
+    else doc.addEventListener('click', e=>{
+      const a = e.target.closest('a'); if (!a) return; e.preventDefault();
+      const li = a.closest('li'), href = a.getAttribute('href')||'';
+      if (li && li.classList.contains('ed-new')){ if(li.dataset.pid && li.dataset.pid!==S.pid){ loadProd(li.dataset.pid); save(); formMode=''; } return document.querySelector('[data-tab=pv]').click(); }
+      if (a.closest('#lang_tab')){ const c=(href.match(/categoryType=(\d)/)||[])[1], l={1:'en',2:'cn',3:'jp'}[c];
+        if (!l) return toast('전체 탭은 영어·중국어·일본어 목록을 이어 붙여 다운로드 때 자동으로 만들어져요');
+        switchLang(l); return changed(true); }
+      if (a.closest('.mall_thumb_list')) window.open('https://www.neteacher.co.kr'+href, '_blank', 'noopener');
+    });
+  }, 120);
+}
+window.addEventListener('resize', ()=>renderPreview());
+
+function bindDrag(doc){
+  doc.querySelectorAll('.ytb_box[data-vi], .ed-link[data-li]').forEach(box=>{
+    box.addEventListener('click', e=>e.preventDefault());
+    box.addEventListener('mousedown', e=>{
+      e.preventDefault();
+      const isLink = box.hasAttribute('data-li');
+      const host = box.parentElement.getBoundingClientRect();
+      let v, sync;
+      if (isLink){
+        const [i,j] = box.dataset.li.split(':').map(Number); v = S.details[i].links[j];
+        if (v.raw!=null){   // 기존 style → % 값으로 바꿔서 끌기 시작
+          box.dataset.wasRaw='1';
+          const r = box.getBoundingClientRect();
+          v.l=(r.left-host.left)/host.width*100; v.t=(r.top-host.top)/host.height*100;
+          v.wp=r.width/host.width*100; v.hp=r.height/host.width*100; delete v.raw;
+          box.style.cssText = lkStyle(v);
+        }
+        sync = ()=>syncLkInputs(i,j);
+      } else {
+        const [i,k] = box.dataset.vi.split(':').map(Number); v = S.details[i].videos[k]; sync = ()=>syncVidInputs(i,k);
+      }
+      const resize = e.target.classList.contains('ed-handle');
+      const sx=e.clientX, sy=e.clientY, o={...v};
+      box.classList.add('on');
+      const move = ev=>{
+        const dx=(ev.clientX-sx)/host.width*100, dy=ev.clientY-sy;
+        if(resize){
+          v.wp = Math.max(isLink?3:10, Math.min(100-v.l, o.wp+dx));
+          v.hp = Math.max(isLink?1:5, o.hp + dy/host.width*100);
+        } else {
+          v.l = Math.max(0, Math.min(100-v.wp, o.l+dx));
+          v.t = Math.max(0, o.t + dy/host.height*100);
+        }
+        box.style.left=v.l+'%'; box.style.top=v.t+'%'; box.style.width=v.wp+'%'; box.style.paddingBottom=v.hp+'%';
+        sync();
+      };
+      const up = ()=>{doc.removeEventListener('mousemove',move);doc.removeEventListener('mouseup',up);box.classList.remove('on');changed(true)};
+      doc.addEventListener('mousemove',move); doc.addEventListener('mouseup',up);
+    });
+  });
+}
+
+/* ---------- 폼 ---------- */
+function field(label, key, opt={}){
+  const id='f_'+key;
+  const tag = opt.area ? `<textarea id="${id}" rows="${opt.rows||3}" placeholder="${esc(opt.ph||'')}">${esc(S[key])}</textarea>`
+                       : `<input type="text" id="${id}" value="${esc(S[key])}" placeholder="${esc(opt.ph||'')}">`;
+  return `<label for="${id}">${label}</label>${tag}${opt.note?`<div class="note">${opt.note}</div>`:''}`;
+}
+let formMode = 'list';
+function focusKey(el){ if(!el||!el.closest||!el.closest('#form')) return null; if(el.id) return '#'+CSS.escape(el.id);
+  for (const at of el.attributes) if (at.name.startsWith('data-')) return `${el.tagName.toLowerCase()}[${at.name}="${CSS.escape(at.value)}"]`; return null; }
+function renderForm(){ if (window.event && window.event.type==='change' && window.event.target.closest && window.event.target.closest('#form') && window.event.target.type!=='file'){ setTimeout(renderForm); return; }  /* 탭으로 다음 칸에 간 뒤 다시 그려야 커서가 그 칸에 남아요 */
+  const fk=focusKey(document.activeElement); _renderForm(); if(fk){ const n=$('#form').querySelector(fk); if(n && n!==document.activeElement) n.focus({preventScroll:true}); } }
+function _renderForm(){
+  const F = $('#form');
+  if (formMode==='list') return renderListForm(F);
+  F.innerHTML = `
+  <section>
+    <h2>기본 정보</h2>
+    ${prods().length>1?`<label>만드는 상품 <small>· 카드마다 소개 페이지가 따로예요</small></label>
+    <div class="seg" style="flex-wrap:wrap">${prods().map(p=>`<button type="button" data-prod="${p.pid}" class="${p===S?'on':''}">${esc(pName(p))}<small style="opacity:.6"> · ${LANG[p.lang].name}</small></button>`).join('')}</div>`:''}
+    <label>언어 (이 상품이 들어갈 목록 · 색상 · 상단 공통 이미지)</label>
+    <div class="seg" id="seg-lang">${Object.entries(LANG).map(([k,v])=>`<button type="button" data-lang="${k}" class="${S.lang===k?'on':''}">${v.name}</button>`).join('')}</div>
+    ${field('파일 이름 (영문, 다운로드 파일명)','fileName',{ph:'tanghulu-chinese'})}
+  </section>
+  <section>
+    <h2>상단 상품 이미지 <small>950×814 · 상세 페이지 왼쪽 슬라이드</small></h2>
+    <div class="note" style="margin:-8px 0 16px">상세 페이지 맨 위 왼쪽에서 넘겨 보는 상품 사진이에요. (목록 페이지와는 상관없어요) 첫 장은 보통 메인 "추천 상품" 썸네일로도 관리자에 등록해요.</div>
+    <div class="item grp"><div class="item-h"><b>상품 사진</b><span>${S.items.length?`· ${S.items.length}장 · 위에서부터 넘겨 보는 순서`:''}</span></div>
+      ${S.items.length?`<div class="list" id="items">${S.items.map((it,i)=>imgItem('item',it,i,S.items.length)).join('')}</div>`:''}
+      <div class="drop" data-pick="item" role="button" tabindex="0" style="${S.items.length?'margin-top:8px':'margin-top:12px'}"><div class="big"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M16 5h6"/><path d="M19 2v6"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>상품 사진 (950×814) 추가하기</div><div class="small">눌러서 고르거나 끌어다 놓기 · 여러 장 가능</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>상단 상품 정보</h2>
+    <div class="item grp"><div class="item-h"><b>상품 소개</b></div>
+      ${field('상품명','title',{ph:'탕후루 중국어'})}
+      ${field('태그','tag',{ph:'# 중국어보드게임 # 한어병음'})}
+      ${field('소개 문구','desc',{area:true,rows:4,ph:'교구 소개를 2~3줄로 적어 주세요'})}
+    </div>
+    <div class="item grp"><div class="item-h"><b>구성물 · 수업 가능 수량</b></div>
+      ${field('구성물','comp',{area:true,rows:3,ph:'성모 조각 175개, 운모 조각 180개, ...'})}
+      <label class="chk"><input type="checkbox" id="b_compBold" ${isOn(S.compBold)?'checked':''}> 구성물 굵게</label>
+      ${field('수업 가능 수량','qty',{ph:'1세트당 4~5명 (비우면 - 로 표시)'})}
+      <label class="chk"><input type="checkbox" id="b_qtyBold" ${isOn(S.qtyBold)?'checked':''}> 수업 가능 수량 굵게</label>
+    </div>
+    <div class="item grp"><div class="item-h"><b>활용방법</b><span>· 번호 1) 2) 는 자동으로 붙어요</span></div>
+      <div class="list" id="uses">${S.uses.map((u,i)=>`<div class="row"><input type="text" data-use="${i}" value="${esc(u)}" placeholder="${i+1}) 활용 방법"><button type="button" class="ico x" data-del-use="${i}" title="삭제" aria-label="삭제">✕</button></div>`).join('')}</div>
+      <button type="button" class="add" id="add-use">+ 활용방법 추가</button>
+    </div>
+    <div class="item grp"><div class="item-h"><b>자료 버튼</b><span>· 활용방법 아래 회색 버튼, 없으면 비워 두세요</span></div>
+      <div class="list" id="links">${S.links.map((l,i)=>`<div class="item"><div class="item-h"><b>버튼 ${i+1}</b><span class="sp"></span><button type="button" class="ico x" data-del-link="${i}" title="버튼 삭제" aria-label="버튼 삭제">✕</button></div>
+        <input type="text" data-link-label="${i}" value="${esc(l.label)}" placeholder="연계 자료 다운로드"><div style="height:8px"></div>
+        ${docRow(l,i)}</div>`).join('')}</div>
+      <button type="button" class="add" id="add-link">+ 자료 버튼 추가</button>
+    </div>
+    <div class="item grp"><div class="item-h"><b>꼭 알아두세요</b></div>
+      <div class="list" id="notices">${S.notices.map((n,i)=>`<div class="row"><input type="text" data-notice="${i}" value="${esc(n)}"><button type="button" class="ico x" data-del-notice="${i}" title="삭제" aria-label="삭제">✕</button></div>`).join('')}</div>
+      <button type="button" class="add" id="add-notice">+ 안내 문구 추가</button>
+    </div>
+    <div class="item grp"><div class="item-h"><b>판매 정보</b></div>
+      <div class="row" style="margin-top:2px">
+        <div>${field('판매가 (원, 부가세 포함)','price',{ph:'50,000'})}</div>
+      </div>
+      ${field('구매하기 링크 (G마켓 상품 주소)','buyUrl',{ph:'https://item.gmarket.co.kr/Item?goodscode=...'})}
+    </div>
+  </section>
+  <section>
+    <h2>하단 상세 이미지 <small>폭 800px · 위에서 아래 순서</small></h2>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:24px"><input type="checkbox" id="f_head" ${S.head?'checked':''}> 맨 위에 공통 이미지(1등 교과서 출판사 NE능률) 넣기 ${LANG[S.lang].head?'':'<span class="badge">영어는 공통 이미지 없음</span>'}</label>
+    <div class="item grp"><div class="item-h"><b>상세 이미지</b><span>${S.details.length?`· ${S.details.length}장 · 위에서 아래 순서`:''}</span></div>
+      ${S.details.length?`<div class="list" id="details">${S.details.map((d,i)=>imgItem('detail',d,i,S.details.length)).join('')}</div>`:''}
+      <div class="drop" data-pick="detail" role="button" tabindex="0" style="${S.details.length?'margin-top:8px':'margin-top:12px'}"><div class="big"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M16 5h6"/><path d="M19 2v6"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>상세 이미지 (폭 800px) 추가하기</div><div class="small">피그마 통이미지 한 장도 돼요 · 눌러서 고르거나 끌어다 놓기</div></div>
+    </div>
+    <div class="note">통이미지는 다운로드할 때 영상·링크를 피해 여러 장으로 나눠져요. (미리보기의 초록 점선)<br>이미지는 창을 닫으면 사라져요. 이어서 하려면 <b>작업 파일 ▾ › 저장하기</b>로 받아 두세요.</div>
+  </section>
+  <input type="file" id="f-img" accept="image/*" multiple hidden><input type="file" id="f-one" accept="image/*" hidden><input type="file" id="f-doc" hidden>`;
+}
+function renderListForm(F){
+  ensureLists(); tryLive();
+  const v = S.listView, L = LANG[S.lang];
+  const viewSeg = [['en','영어'],['cn','중국어'],['jp','일본어']].map(([k,nm])=>`<button type="button" data-lv="${k}" class="${v===k?'on':''}">${nm}</button>`).join('');
+  const langs = [v];
+  const row = (x,i) => `<div class="row" style="padding:6px 0;border-top:${i?'1px solid var(--line)':'0'}"><img class="thumb" src="${esc(x[1])}" alt="" style="width:40px;height:40px"><div class="meta"><b style="font-size:14px">${x[2]}</b><span class="note" style="margin:0">번호 ${x[0]}</span></div></div>`;
+  const live = SITE && SITE.src!=='paste';
+  F.innerHTML = `
+  <section>
+    <h2>수업교구몰 목록 페이지 <small>하드코딩 · 사이트 목록을 따라가요</small></h2>
+    <div class="note" style="margin-top:0">배너·탭·기존 카드는 사이트 그대로 두고, <b>새 카드는 ${L.name} 목록 맨 앞(왼쪽 첫 번째)</b>에 들어가요. 아래 카드 순서에서 자리를 바꿀 수 있어요. 새 카드를 다 만들면 위 <b>② 소개 페이지</b> 탭(또는 미리보기의 새 카드)을 눌러 상세 페이지를 만들어요.</div>
+    <div class="item" style="margin-top:16px">
+      <div class="item-h"><b>기존 목록</b><span class="sp"></span></div>
+      <div class="note" style="margin:0">${siteDate().slice(0,10)} 기준 사이트 목록이에요. (최종 저장하면 그 목록이 다음 기준이 돼요)</div>
+
+    </div>
+    <label>언어 <span class="note" style="display:inline;margin:0">· 새 카드가 들어갈 목록 (소개 페이지 언어와 같이 바뀌어요)</span></label>
+    <div class="seg">${viewSeg}</div>
+    <div class="note">전체 탭 목록은 영어 → 중국어 → 일본어를 이어 붙여 다운로드할 때 자동으로 만들어져요.</div>
+  </section>
+  <section>
+    <h2>상단 배너 <small>1440×462 · 세 언어 공통 · 2장 이상이면 롤링</small></h2>
+    ${bannerRow()}
+  </section>
+  <section>
+    <h2>새 상품 카드 <small>${L.name} 목록 · 썸네일 1000×1000</small></h2>
+    ${prodRows(`
+      <div style="margin-top:4px">${thumbRow()}</div>
+      ${field('카드 상품명','cardTit',{ph:S.title||'목록에 보일 상품명'})}
+      ${field('카드 소개 문구','cardDesc',{area:true,rows:4,ph:S.desc||'목록 카드에 보일 소개 문구',note:'비워 두면 소개 페이지의 상품명·소개 문구가 그대로 들어가요. 목록에서는 4줄 안쪽이 보기 좋아요.'})}
+    `)}
+  </section>
+  ${langs.map(l=>{ const items=itemsOf(l,true,true), n=items.length, gn=items.filter(x=>x.isGone).length; return `<section>
+    <h2>${TAB_NAME[l]} 카드 순서 <small>${n-gn}개${gn?` · 뺄 카드 ${gn}개`:''}</small></h2>
+    <div class="note" style="margin-top:0">위에서부터 목록 왼쪽 위 순서예요. ▲▼로 자리를 바꾸고 ✕로 뺄 수 있어요.${isCustomOrder(l)?' <b style="color:var(--red)">· 순서 바꿈</b>':''}</div>
+    ${gn?`<div class="warn">회색 카드 ${gn}개는 미리보기·다운로드에서 빠져 있어요. <b>최종 저장하면 목록에서 삭제돼요.</b> 잘못 뺐으면 <b>↺</b>로 되살려 주세요.</div>`:''}
+    <div class="list" style="margin-top:12px">${items.map((x,i)=>{ const nw=!!x.isNew, img=nw?x[1]:x[1];
+      const gone=!!x.isGone;
+      return `<div class="item" style="padding:12px 14px${nw?';box-shadow:inset 0 0 0 2px var(--red)'+(x.isCur?'':';background:#fff'):''}${gone?';background:#E9E9E9':''}"><div class="row" style="gap:10px">
+        ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px${gone?';opacity:.4;filter:grayscale(1)':''}">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
+        <div class="meta" style="flex:1;min-width:0${gone?';opacity:.45;text-decoration:line-through':''}"><b style="font-size:14px">${i+1}. ${nw?x[2]||'(새 상품)':x[2]}</b><span class="note" style="margin:0">${nw?`새 카드${x.isCur?' · 편집 중':''}`:gone?'뺄 카드 · 최종 저장 때 삭제':'기존 카드'}</span></div>
+        <button type="button" class="ico" data-oup="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===0?'disabled':''} aria-label="앞으로">▲</button>
+        <button type="button" class="ico" data-odown="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===n-1?'disabled':''} aria-label="뒤로">▼</button>
+        ${nw?'':gone?`<button type="button" class="ico x" data-oback="${l}:${x[0]}" title="되살리기" aria-label="되살리기" style="font-size:17px">↺</button>`:`<button type="button" class="ico x" data-odel="${l}:${x[0]}" title="목록에서 빼기" aria-label="목록에서 빼기">✕</button>`}
+        </div></div>`; }).join('')}</div>
+    ${l===S.lang?(!pendingOf(l).length&&!isCustomOrder(l)&&langProds(l).some(inBase)?`<div class="note" style="margin-top:12px;color:var(--ink)">✓ 새 카드가 들어간 목록이 최종 저장돼 있어요.</div>`:`<button type="button" class="primary" data-final style="margin-top:12px;width:100%;height:48px">이 목록을 최종으로 저장</button><div class="note">사이트에 반영할 최종 목록이 되면 눌러요. 다음부터 이 목록(새 카드 포함)이 기본 목록이 되고, 공유용 mall-list.json 파일도 내려받아져요.</div>`):''}
+    ${isCustomOrder(l)?`<button type="button" class="ico" data-oreset="${l}" style="margin-top:8px;width:100%">${TAB_NAME[l]} 순서·뺀 카드 처음대로 (사이트 순서${pendingOf(l).length?' + 새 카드 맨 앞':''})</button>`:''}
+  </section>`; }).join('')}
+  <input type="file" id="f-img" accept="image/*" multiple hidden><input type="file" id="f-one" accept="image/*" hidden><input type="file" id="f-doc" hidden>`;
+}
+function prodRows(editor){
+  // 카드마다 한 덩어리: 편집 중인 카드는 펼쳐서(썸네일 → 상품명 → 소개 문구 → 소개 페이지 연결), 나머지는 한 줄로 접어 둠. 맨 아래 + 새 카드 추가
+  const list = langProds(S.lang); if (!list.includes(S)) list.push(S);
+  const many = list.length>1;
+  return `<div class="list" style="margin-top:4px">${list.map((p,i)=>{ const cur=p===S, img=p.thumb?viewSrc(p.thumb):'';
+    const del = (cur && isEmptyProd(p) && !many) ? '' : `<button type="button" class="ico x" data-prod-del="${p.pid}" title="카드 삭제" aria-label="카드 삭제">✕</button>`;
+    if (cur) return `<div class="item" style="padding:16px${many?';box-shadow:inset 0 0 0 2px var(--red)':''}">
+      <div class="item-h"><b>${many?`새 카드 ${i+1}`:'새 카드'}</b>${many?'<span class="badge ok">편집 중</span>':''}<span class="sp"></span>${del}</div>
+      ${editor}</div>`;
+    return `<div class="item" style="padding:10px 14px"><div class="row" style="gap:10px">
+      ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
+      <div class="meta" style="flex:1;min-width:0"><b style="font-size:14px">새 카드 ${i+1} · ${esc(pName(p))}</b><span class="note" style="margin:0">${p.thumb?`${LANG[p.lang].name} 목록 ${posOf(p)+1}번째${inBase(p)?' · 최종 저장됨':''}`:'썸네일 없음 · 목록에 안 보여요'}</span></div>
+      <button type="button" class="ico" data-prod="${p.pid}" style="flex:none;padding:0 12px">편집</button>${del}
+    </div></div>`; }).join('')}</div>
+    <button type="button" class="add" data-prod-add>+ 새 카드 추가</button>
+    ${many?'<div class="note">카드마다 소개 페이지가 따로 만들어져요. <b>편집</b>을 누르거나 미리보기의 새 카드를 누르면 그 카드로 바뀌어요.</div>':''}`;
+}
+function docRow(l,i){
+  const f = l.file ? docs.get(l.file) : null, kb = f ? (f.size>1048576 ? (f.size/1048576).toFixed(1)+'MB' : Math.max(1,Math.round(f.size/1024))+'KB') : '';
+  const badName = l.file && /[\s#?%&+]/.test(l.file);
+  const fileBox = l.file
+    ? `<div class="row" style="gap:10px;background:#fff;border-radius:8px;padding:10px 12px"><div class="thumb" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${esc((l.file.split('.').pop()||'').toUpperCase().slice(0,4))}</div>
+        <div class="meta" style="flex:1;min-width:0"><b class="fn" style="font-size:13px">${esc(l.file)}</b><span class="note" style="margin:0${f?'':';color:var(--red)'}">${f?kb+' · 다운로드 zip의 files/ 에 같이 들어가요':'파일을 다시 올려 주세요'}</span></div>
+        <button type="button" class="ico" data-doc="${i}" style="flex:none;padding:0 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>파일 변경</button><button type="button" class="ico x" data-doc-del="${i}" title="파일 삭제" aria-label="파일 삭제">✕</button></div>
+      ${badName?'<div class="warn">파일 이름에 띄어쓰기나 특수문자(# ? % & +)가 있어요. 링크가 깨질 수 있으니 _ 로 바꿔서 다시 올려 주세요. (예: NE능률_탕후루중국어_자료.zip)</div>':''}`
+    : `<div class="drop" data-doc="${i}" role="button" tabindex="0"><div class="big">내 PC의 자료 파일 올리기</div><div class="small">zip·pdf 등 · 눌러서 고르거나 끌어다 놓기</div></div>`;
+  return `${fileBox}
+    ${l.file?'':`<details class="adv" style="margin-top:8px"${l.url?' open':''}><summary>이미 서버에 있는 파일이면 주소 넣기</summary>
+      <input type="url" data-link-url="${i}" value="${esc(l.url)}" placeholder="${DOC_BASE}....zip"></details>`}`;
+}
+function bannerRow(){
+  const list = banners(), n = list.length, edited = Array.isArray(S.banners) && S.banners.length;
+  const items = list.map((x,i)=>{ const f = localOf(x.src), ok = !f || !f.w || (f.w===1440 && f.h===462);
+    const info = f ? (f.w ? `${f.w}×${f.h}px${ok?'':' · 1440×462가 아니에요'}` : '읽는 중…') : '서버에 있는 배너';
+    return `<div class="item" style="padding:12px 14px"><div class="row" style="gap:10px">
+      <img src="${esc(f?f.url:x.src)}" alt="" style="width:96px;height:31px;object-fit:cover;border-radius:4px;flex:none">
+      <div class="meta" style="flex:1;min-width:0"><b class="fn" style="font-size:13px">${i+1}. ${esc(fname(x.src))}</b><span class="note" style="margin:0${ok?'':';color:var(--red)'}">${info}</span></div>
+      <button type="button" class="ico" data-bup="${i}" style="width:36px;flex:none;padding:0" ${i===0?'disabled':''} aria-label="앞으로">▲</button>
+      <button type="button" class="ico" data-bdown="${i}" style="width:36px;flex:none;padding:0" ${i===n-1?'disabled':''} aria-label="뒤로">▼</button>
+      <button type="button" class="ico x" data-bdel="${i}" ${n===1?'disabled':''} title="배너 삭제" aria-label="배너 삭제">✕</button></div>
+      <input type="text" data-balt="${i}" value="${esc(x.alt||'')}" placeholder="대체 문구 (예: ${BNR_ALT})" style="margin-top:8px"></div>`; }).join('');
+  return `<div class="list">${items}</div>
+    <div class="note">${n>1?`배너 ${n}장이 4초마다 넘어가요. ▲▼로 순서를 바꿔요.`:'1장이면 지금처럼 고정돼요. 2장 이상 올리면 자동으로 넘어가요(롤링).'}</div>
+    <div class="drop" data-pick="banner" role="button" tabindex="0" style="margin-top:8px"><div class="big"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M16 5h6"/><path d="M19 2v6"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>배너 (1440×462) 추가하기</div><div class="small">눌러서 고르거나 끌어다 놓기 · 여러 장 가능</div></div>
+    ${edited?'<button type="button" class="ico" data-banner-del style="margin-top:8px;width:100%">배너 처음대로</button>':''}`;
+}
+function thumbRow(){
+  const f = localOf(S.thumb), name = fname(S.thumb);
+  if (f){
+    const ok = f.w===1000 && f.h===1000;
+    return `<div class="item"><div class="row"><img class="thumb" src="${esc(f.url)}" alt=""><div class="meta"><b class="fn">${esc(name)}</b><span class="note" style="margin:0${ok?'':';color:var(--red)'}">${f.w?`${f.w}×${f.h}px${ok?'':' · 1000×1000이 아니에요'}`:'읽는 중…'}</span></div><button type="button" class="ico fit rep" data-pick="thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>파일 변경</button></div></div>`;
+  }
+  if (S.thumb && /^https?:/.test(S.thumb)) return `<div class="item"><div class="row"><img class="thumb" src="${esc(S.thumb)}" alt=""><div class="meta"><b class="fn">${esc(name)}</b><span class="note" style="margin:0">서버에 있는 이미지</span></div><button type="button" class="ico fit rep" data-pick="thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>파일 변경</button></div></div>`;
+  return `${S.thumb?`<div class="note" style="color:var(--red)">${esc(name)} 파일을 다시 올려 주세요</div>`:''}<div class="drop" data-pick="thumb" role="button" tabindex="0"><div class="big"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M16 5h6"/><path d="M19 2v6"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>목록 썸네일 (1000×1000) 추가하기</div><div class="small">눌러서 고르거나 끌어다 놓기</div></div>`;
+}
+function imgItem(kind, it, i, n){
+  const name = fname(it.src), f = localOf(it.src);
+  let fileRow;
+  if (f){
+    const segs = kind==='detail' ? slicesOf(it) : null;
+    const info = f.w ? `${f.w}×${f.h}px` + (segs?` · ${segs.length}장으로 나눠 저장`:'') : '읽는 중…';
+    fileRow = `<div class="row"><img class="thumb" src="${esc(f.url)}" alt=""><div class="meta"><b class="fn">${esc(name)}</b><span class="note" style="margin:0">${info}</span></div><button type="button" class="ico fit rep" data-replace="${kind}:${i}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>파일 변경</button></div>`;
+  } else if (/^https?:/.test(it.src||'') && !/^blob:/.test(it.src)) {
+    fileRow = `<div class="row"><img class="thumb" src="${esc(it.src)}" alt="" onerror="this.style.opacity=.3"><div class="meta"><b class="fn">${esc(name||'(주소 없음)')}</b><span class="note" style="margin:0">서버에 있는 이미지 · 주소로 들어가요</span></div><button type="button" class="ico fit rep" data-replace="${kind}:${i}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>파일 변경</button></div>`;
+  } else {
+    fileRow = `<div class="row"><div class="thumb"></div><div class="meta"><b class="fn">${esc(name||'이미지 없음')}</b><span class="note" style="margin:0;color:var(--red)">파일을 다시 올려 주세요</span></div><button type="button" class="ico fit rep" data-replace="${kind}:${i}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>파일 올리기</button></div>`;
+  }
+  let extra = '';
+  if (kind==='detail'){
+    const f2 = f && f.h && f.h > SLICE*f.w/800*1.3;
+    if (f2) extra += `<label class="chk" style="margin-top:12px"><input type="checkbox" data-split="${i}" ${it.split!==false?'checked':''}> 다운로드할 때 여러 장으로 나눠 저장 (추천)</label>`;
+    extra += (it.videos||[]).map((v,k)=>`<div class="vid">
+      <div class="item-h"><b><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e33;margin-right:8px;vertical-align:1px"></i>영상 ${k+1}</b><span class="sp"></span><button type="button" class="ico x" data-del-vid="${i}:${k}" title="영상 삭제" aria-label="영상 삭제">✕</button></div>
+      <input type="text" data-vid-id="${i}:${k}" value="${esc(v.id)}" placeholder="유튜브 주소 또는 영상 ID"><div style="height:8px"></div>
+      <input type="text" data-vid-title="${i}:${k}" value="${esc(v.title)}" placeholder="영상 제목 (비우면 [NE능률 교구몰] 언어_상품명 영상)">
+      <div class="grid">
+        <div><label>왼쪽 %</label><input type="number" step="0.1" data-vid-l="${i}:${k}" value="${r2(v.l)}"></div>
+        <div><label>위 %</label><input type="number" step="0.1" data-vid-t="${i}:${k}" value="${r2(v.t)}"></div>
+        <div><label>너비 %</label><input type="number" step="0.1" data-vid-wp="${i}:${k}" value="${r2(v.wp)}"></div>
+        <div><label>높이 %</label><input type="number" step="0.1" data-vid-hp="${i}:${k}" value="${r2(v.hp)}"></div>
+      </div>
+      <div class="row" style="margin-top:8px"><label style="margin:0;flex:none">모서리 둥글기 px</label><input type="number" min="0" data-vid-radius="${i}:${k}" value="${v.radius||0}" style="max-width:80px"><button type="button" class="ico fit" data-vid-169="${i}:${k}">16:9로 맞추기</button></div>
+      <div class="note">미리보기의 빨간 상자를 디자인의 영상 자리 위로 끌어 맞추세요. 오른쪽 아래 점으로 크기를 바꿔요.</div>
+    </div>`).join('');
+    extra += (it.links||[]).map((k,j)=>`<div class="vid lk">
+      <div class="item-h"><b>${k.url?'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:8px;vertical-align:1px"></i>링크 '+(j+1):'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#C4C4C4;margin-right:8px;vertical-align:1px"></i>주소 넣기 전'}</b><span class="sp"></span><button type="button" class="ico x" data-del-lk="${i}:${j}" title="링크 삭제" aria-label="링크 삭제">✕</button></div>
+      <input type="url" data-lk-url="${i}:${j}" value="${esc(k.url)}" placeholder="유튜브 주소 또는 링크 주소 (PDF·자료·페이지)">
+      <label class="chk"><input type="checkbox" data-lk-blank="${i}:${j}" ${isOn(k.blank)?'checked':''}> 새 창으로 열기</label>
+      ${k.raw!=null ? `<div class="note">기존 HTML의 위치를 그대로 쓰고 있어요. 미리보기의 파란 상자를 끌면 % 값으로 바뀌어요.</div>` : `<div class="grid">
+        <div><label>왼쪽 %</label><input type="number" step="0.1" data-lk-l="${i}:${j}" value="${r2(k.l)}"></div>
+        <div><label>위 %</label><input type="number" step="0.1" data-lk-t="${i}:${j}" value="${r2(k.t)}"></div>
+        <div><label>너비 %</label><input type="number" step="0.1" data-lk-wp="${i}:${j}" value="${r2(k.wp)}"></div>
+        <div><label>높이 %</label><input type="number" step="0.1" data-lk-hp="${i}:${j}" value="${r2(k.hp)}"></div>
+      </div>
+      <div class="note">미리보기의 파란 상자를 끌어서 옮기거나 크기를 바꿔요.</div>`}
+    </div>`).join('');
+    extra += `<button type="button" class="add" data-add-box="${i}" style="margin-top:12px">+ 영상·링크 추가</button>
+      <div class="note">미리보기에 보이는 위치에 상자가 생겨요. 유튜브 주소를 넣으면 <b style="color:#e33">영상</b>, 그 밖의 주소(PDF·자료·페이지)는 <b style="color:var(--blue)">링크</b>가 돼요.</div>`;
+  }
+  return `<div class="item">
+    <div class="item-h"><b>${kind==='item'?'이미지':'상세'} ${i+1}</b><span class="sp"></span>
+      <button type="button" class="ico x" data-up="${kind}:${i}" ${i===0?'disabled':''} aria-label="위로">▲</button>
+      <button type="button" class="ico x" data-down="${kind}:${i}" ${i===n-1?'disabled':''} aria-label="아래로">▼</button>
+      <button type="button" class="ico x" data-del="${kind}:${i}" title="이미지 삭제" aria-label="이미지 삭제">✕</button></div>
+    ${fileRow}${extra}
+  </div>`;
+}
+function syncVidInputs(i,k){
+  const v=S.details[i].videos[k];['l','t','wp','hp'].forEach(x=>{const el=$(`[data-vid-${x}="${i}:${k}"]`);if(el)el.value=r2(v[x])});
+}
+function syncLkInputs(i,j){
+  const k=S.details[i].links[j];['l','t','wp','hp'].forEach(x=>{const el=$(`[data-lk-${x}="${i}:${j}"]`);if(el)el.value=r2(k[x])});
+}
+// 미리보기에서 지금 보이는 곳의 위 %
+function viewTop(i){
+  const doc=pv.contentDocument, el=doc&&doc.querySelector(`[data-di="${i}"]`); if(!el) return 5;
+  const sc=parseFloat((pv.style.transform.match(/scale\(([\d.]+)/)||[0,1])[1])||1, w=$('#pv-wrap');
+  const r=el.getBoundingClientRect(), cy=(w.scrollTop + w.clientHeight*0.35)/sc;
+  return r2(Math.max(0, Math.min(95, (cy - r.top)/r.height*100)));
+}
+
+/* ---------- 이벤트 ---------- */
+function changed(rerenderForm){ save(); if(rerenderForm) renderForm(); renderPreview(); if(tab==='code') $('#code').value=exportHtml()+'\n\n'+listExport(S.lang)+'\n\n'+listExport('all'); }
+const listOf = k => k==='item'?S.items:S.details;
+let pickKind='detail';
+
+document.addEventListener('input', e=>{
+  const t=e.target, d=t.dataset;
+  if (t.id && t.id.startsWith('f_') && t.type!=='checkbox'){ S[t.id.slice(2)] = t.value; return changed(false); }
+  if (d.use!=null){ S.uses[+d.use]=t.value; return changed(false); }
+  if (d.notice!=null){ S.notices[+d.notice]=t.value; return changed(false); }
+  if (d.linkLabel!=null){ S.links[+d.linkLabel].label=t.value; return changed(false); }
+  if (d.linkUrl!=null){ S.links[+d.linkUrl].url=t.value; return changed(false); }
+  if (d.src){ const [k,i]=d.src.split(':'); listOf(k)[+i].src=t.value; const th=t.parentElement.querySelector('.thumb'); if(th) th.src=viewSrc(t.value); return changed(false); }
+  if (d.balt!=null){ editBanners()[+d.balt].alt=t.value; return changed(false); }
+  if (d.lkUrl!=null){ const [i,j]=d.lkUrl.split(':').map(Number); S.details[i].links[j].url=t.value; return changed(false); }
+  for (const k of ['l','t','wp','hp']){ const key='lk'+k[0].toUpperCase()+k.slice(1); if(d[key]!=null){ const [i,j]=d[key].split(':').map(Number); S.details[i].links[j][k]=parseFloat(t.value)||0; return changed(false);} }
+  const VI = x => { const [i,k]=x.split(':').map(Number); return S.details[i].videos[k]; };
+  if (d.vidId!=null){ VI(d.vidId).id=t.value; return changed(false); }
+  if (d.vidTitle!=null){ VI(d.vidTitle).title=t.value; return changed(false); }
+  for (const k of ['l','t','wp','hp','radius']){ const key='vid'+k[0].toUpperCase()+k.slice(1); if(d[key]!=null){ VI(d[key])[k]=parseFloat(t.value)||0; return changed(false);} }
+});
+document.addEventListener('change', e=>{
+  if ((e.target.id==='f_cardTit'||e.target.id==='f_cardNo') && formMode==='list'){ const y=$('#form').scrollTop; renderForm(); setTimeout(()=>{ $('#form').scrollTop=y; }); }
+  if (e.target.id==='f_head'){ S.head=e.target.checked; changed(false); }
+  if (e.target.id==='b_compBold'){ S.compBold=e.target.checked; changed(false); }
+  if (e.target.id==='b_qtyBold'){ S.qtyBold=e.target.checked; changed(false); }
+  if (e.target.dataset.lkUrl!=null){
+    const [i,j]=e.target.dataset.lkUrl.split(':').map(Number), it=S.details[i], k=it.links[j];
+    if (isYt(k.url) && k.raw==null){ it.videos.push({id:ytId(k.url),title:'',l:k.l,t:k.t,wp:k.wp,hp:k.hp,radius:0}); it.links.splice(j,1); toast('유튜브 주소라 영상(빨간 상자)으로 바꿨어요'); }
+    changed(true); }
+  if (e.target.dataset.vidId!=null){
+    const [i,k]=e.target.dataset.vidId.split(':').map(Number), it=S.details[i], v=it.videos[k];
+    if (/^https?:\/\//.test(v.id.trim()) && !isYt(v.id)){ it.links.push({url:v.id.trim(),blank:true,l:v.l,t:v.t,wp:v.wp,hp:v.hp}); it.videos.splice(k,1); toast('유튜브 주소가 아니라 링크(파란 상자)로 바꿨어요'); changed(true); }
+    else changed(true); }
+  if (e.target.dataset.lkBlank){ const [i,j]=e.target.dataset.lkBlank.split(':').map(Number); S.details[i].links[j].blank=e.target.checked; changed(false); }
+  if (e.target.id==='f-img'){ addFiles([...e.target.files]); e.target.value=''; }
+  if (e.target.id==='f-one'){ if(e.target.files[0]) replaceFile(e.target.files[0]); e.target.value=''; }
+  if (e.target.dataset.split!=null){ S.details[+e.target.dataset.split].split=e.target.checked; changed(true); }
+  if (e.target.id==='f-json'){ openJson(e.target.files[0]); e.target.value=''; }
+});
+document.addEventListener('click', async e=>{
+  const dc=e.target.closest('[data-doc]'); if(dc){ docTarget=+dc.dataset.doc; const inp=$('#f-doc'); inp.value=''; inp.click(); return; }
+  const dz=e.target.closest('.drop[data-pick]'); if(dz){ pickKind=dz.dataset.pick; $('#f-img').click(); return; }
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if (d.lang){ S.lang=d.lang; S.listView=d.lang; return changed(true); }
+  if (d.prod){ loadProd(d.prod); changed(true); $('#form').scrollTop=0; return; }
+  if (b.hasAttribute('data-prod-add')){ if (isEmptyProd(S)){ const d0=document.querySelector('.drop[data-pick=thumb]'); if(d0) d0.scrollIntoView({block:'center',behavior:'smooth'}); toast('지금 새 카드를 만드는 중이에요 · 아래에서 썸네일을 먼저 올려 주세요'); return; } addProd(S.lang); changed(true); toast('새 카드를 추가했어요 · 썸네일을 올려 주세요'); return; }
+  if (d.prodDel){ const t=prodById(d.prodDel); if(!t) return;
+    syncCur(); const before={prods:JSON.parse(JSON.stringify(S.prods)), cur:pick(S), order:JSON.parse(JSON.stringify(S.order||{}))}, nm=pName(t), wasEmpty=isEmptyProd(t);
+    delProd(d.prodDel); changed(true);
+    if (!wasEmpty) undoBar(`"${nm}" 카드를 지웠어요 (소개 페이지 내용 포함)`, ()=>{ S.prods=before.prods; S.order=before.order; Object.assign(S, before.cur); S.listView=S.lang; changed(true); toast('카드를 되살렸어요'); });
+    return; }
+  if (b.id==='add-use'){ S.uses.push(''); return changed(true); }
+  if (d.delUse!=null){ S.uses.splice(+d.delUse,1); if(!S.uses.length)S.uses.push(''); return changed(true); }
+  if (b.id==='add-link'){ S.links.push({label:'연계 자료 다운로드',url:''}); return changed(true); }
+  if (d.docDel!=null){ const l=S.links[+d.docDel]; if(l){ l.file=''; l.url=''; } return changed(true); }
+  if (d.delLink!=null){ S.links.splice(+d.delLink,1); return changed(true); }
+  if (b.id==='add-notice'){ S.notices.push('- '); return changed(true); }
+  if (d.delNotice!=null){ S.notices.splice(+d.delNotice,1); return changed(true); }
+  if (d.pick){ pickKind=d.pick; $('#f-img').click(); return; }
+  if (d.addurl){ listOf(d.addurl).push({src:''}); return changed(true); }
+  for (const act of ['up','down','del']){ if(d[act]){ const [k,i0]=d[act].split(':'),i=+i0,L=listOf(k);
+      if(act==='del') L.splice(i,1); else { const j=act==='up'?i-1:i+1; [L[i],L[j]]=[L[j],L[i]]; }
+      return changed(true);} }
+  if (d.addVid!=null){ const i=+d.addVid, it=S.details[i]; it.videos.push({id:'',title:'',l:12.5,t:viewTop(i),wp:75,hp:42.19,radius:0}); return changed(true); }
+  if (d.pos){ S.cardPos=d.pos; return changed(true); }
+  if (d.lv){ switchLang(d.lv); return changed(true); }
+  if (d.oup||d.odown){ const [l,i0]=(d.oup||d.odown).split(':'), i=+i0, keys=orderedKeys(l), j=d.oup?i-1:i+1;
+    if (j<0||j>=keys.length) return; [keys[i],keys[j]]=[keys[j],keys[i]]; if(!S.order) S.order={}; S.order[l]=keys; return changed(true); }
+  if (d.oreset){ if(S.order) delete S.order[d.oreset]; if(S.removed) delete S.removed[d.oreset]; return changed(true); }
+  if (d.odel){ const [l,k]=d.odel.split(':'), it=siteList(l).find(x=>x[0]===+k); if(!it) return;
+    if(!S.removed) S.removed={}; (S.removed[l]=S.removed[l]||[]).push(+k); return changed(true); }
+  if (d.oback){ const [l,k]=d.oback.split(':'); if(S.removed&&S.removed[l]) S.removed[l]=S.removed[l].filter(x=>x!==+k); return changed(true); }
+  if (b.hasAttribute('data-site-load')){ const raw=($('#site-src').value||'').trim(), msg=$('#site-msg');
+    const say = h => { msg.innerHTML=h; msg.style.display='block'; };
+    if (!raw) return say('붙여넣은 내용이 없어요.');
+    let html = raw;
+    if (/^https?:\/\/\S+$/.test(raw)){
+      let u; try { u = new URL(raw); } catch(e){ return say('주소 형식이 맞지 않아요.'); }
+      if (!/\/mall/.test(u.pathname)) return say('수업교구몰 목록 페이지 주소를 넣어 주세요. (예: https://www.neteacher.co.kr/chinese/mall?categoryType=0)');
+      u.searchParams.set('categoryType','0'); u.hash='';
+      say('사이트 목록을 읽는 중이에요…');
+      try { const r = await fetch(ON_SITE ? u.pathname+u.search : u.href, {credentials:'same-origin'}); html = await r.text(); }
+      catch(e){ return say(ON_SITE ? '사이트 목록을 읽지 못했어요. 주소를 확인하고 다시 눌러 주세요.' : '<b>이 에디터는 지금 사이트 밖 주소에서 열려 있어서 링크로 읽을 수 없어요.</b><br>엔이티처 사이트 도메인에 올린 에디터에서는 링크만 넣으면 돼요. 여기서는 소스 보기(Ctrl+U · 맥 ⌥⌘U) 화면의 코드 전체를 붙여넣어 주세요.'); }
+    }
+    const {out,n}=parseList(html);
+    if(!n) return say('목록 카드를 찾지 못했어요. <b>수업교구몰 목록 페이지</b>의 소스(코드)를 <b>전부</b> 붙여넣었는지 확인해 주세요. 화면 글자를 복사한 것은 안 돼요.');
+    setSite(out,'paste'); toast(`사이트 목록을 새로 불러왔어요 (영어 ${out.en.length} · 중국어 ${out.cn.length} · 일본어 ${out.jp.length})`); return changed(true); }
+  if (b.hasAttribute('data-final')){
+    if (!pendingOf(S.lang).length && !LIST_ORDER.some(isCustomOrder)) return note('목록에 새로 들어갈 카드가 없어요. 새 카드 썸네일을 먼저 올려 주세요.');
+    const goneNames = LIST_ORDER.flatMap(l=>siteList(l).filter(x=>removedOf(l).includes(x[0])).map(x=>`· [${TAB_NAME[l]}] ${unesc(x[2])}`));
+    if (!(await ask(`${LANG[S.lang].name} 목록을 지금 보이는 순서로 최종 저장할까요?\n다음부터 이 목록이 기본 목록이 돼요.`+(goneNames.length?`\n\n⚠ 회색으로 뺀 카드 ${goneNames.length}개는 목록에서 삭제돼요.\n${goneNames.join('\n')}`:''), {ok:'최종 저장'}))) return;
+    const list = {}; LIST_ORDER.forEach(l=>{ list[l] = itemsOf(l,false).map(x=>[x[0],x[1],x[2],x[3]]); });
+    const lastNo = {}; LIST_ORDER.forEach(l=>{ lastNo[l] = Math.max(usedMax(l), ...list[l].map(x=>+x[0]).filter(n=>!isNaN(n))); });
+    setSite(list,'saved'); SITE.lastNo=lastNo; SITE.banners=banners().map(x=>({src:x.src, alt:x.alt||BNR_ALT})); S.banners=null; try{ localStorage.setItem(LIST_KEY, JSON.stringify(SITE)); }catch(e){} LIST_ORDER.forEach(l=>{ if(S.order) delete S.order[l]; if(S.removed) delete S.removed[l]; });
+    download(new Blob([JSON.stringify({date:SITE.date, lastNo:SITE.lastNo, banners:SITE.banners, list:SITE.list}, null, 1)],{type:'application/json'}), 'mall-list.json');
+    toast('최종 목록으로 저장했어요. 내려받은 mall-list.json 을 깃의 에디터 폴더에 올리면 모두에게 반영돼요.');
+    return changed(true); }
+  if (b.hasAttribute('data-site-reset')){ SITE=null; try{localStorage.removeItem(LIST_KEY);}catch(e){} return changed(true); }
+
+  if (b.hasAttribute('data-banner-del')){ S.banners=null; return changed(true); }
+  if (d.bup||d.bdown){ const B=editBanners(), i=+(d.bup||d.bdown), j=d.bup?i-1:i+1; if(j<0||j>=B.length) return; [B[i],B[j]]=[B[j],B[i]]; return changed(true); }
+  if (d.bdel){ const B=editBanners(); if(B.length<2) return; B.splice(+d.bdel,1); return changed(true); }
+  if (d.thumbDel!=null){ S.thumb=''; return changed(true); }
+  if (d.replace){ replaceTarget=d.replace; $('#f-one').click(); return; }
+  if (d.addLk!=null){ const it=S.details[+d.addLk]; it.links.push({url:'',blank:true,l:16.25,t:viewTop(+d.addLk),wp:67.5,hp:12.5}); return changed(true); }
+  if (d.addBox!=null){ const i=+d.addBox; S.details[i].links.push({url:'',blank:true,l:12.5,t:viewTop(i),wp:75,hp:42.19}); return changed(true); }
+  if (d.lk2vid!=null){ const [i,j]=d.lk2vid.split(':').map(Number), it=S.details[i], k=it.links[j];
+    if(k.raw!=null){ toast('파란 상자를 한 번 끌어 준 다음 바꿔 주세요'); return; }
+    it.videos.push({id:ytId(k.url),title:'',l:k.l,t:k.t,wp:k.wp,hp:k.hp,radius:0}); it.links.splice(j,1); toast('영상으로 바꿨어요'); return changed(true); }
+  if (d.delLk!=null){ const [i,j]=d.delLk.split(':').map(Number); S.details[i].links.splice(j,1); return changed(true); }
+  if (d.delVid!=null){ const [i,k]=d.delVid.split(':').map(Number); S.details[i].videos.splice(k,1); return changed(true); }
+  if (d.vid169!=null){ const [i,k]=d.vid169.split(':').map(Number), v=S.details[i].videos[k]; v.hp=r2(v.wp*9/16); return changed(true); }
+  if (d.tab){ tab=d.tab; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    if (tab!=='code'){ const m = tab==='card'?'list':'detail'; if(m!==formMode){ formMode=m; renderForm(); $('#form').scrollTop=0; } }
+    $('#pv-wrap').style.display=tab!=='code'?'block':'none'; $('#code-wrap').style.display=tab==='code'?'flex':'none';
+    $('#hint').style.visibility=tab==='pv'?'visible':'hidden'; if(tab==='code')$('#code').value=exportHtml()+'\n\n'+listExport(S.lang)+'\n\n'+listExport('all'); else renderPreview(); return; }
+  if (d.close!=null){ b.closest('dialog').close(); return; }
+});
+let replaceTarget='', docTarget=-1;
+function putDoc(f, i){
+  f = nfc(f);
+  const l = S.links[i]; if (!l || !f) return;
+  docs.set(f.name, f); l.file = f.name; l.url = docBase() + f.name.replace(/ /g,'%20');   // 사이트의 기존 자료처럼 한글 파일명은 그대로
+  toast(`자료 파일 "${f.name}" 을 넣었어요 · 다운로드 zip에 같이 들어가요`); changed(true);
+}
+document.addEventListener('change', e=>{ if (e.target.id==='f-doc' && e.target.files[0]) putDoc(e.target.files[0], docTarget); });
+const isFileDrag = e => [...(e.dataTransfer?.types||[])].includes('Files');
+document.addEventListener('dragover', e=>{ const dz=e.target.closest('.drop'); if(dz){ e.preventDefault(); dz.classList.add('over'); document.body.classList.remove('fdrag'); return; }
+  if (isFileDrag(e)){ e.preventDefault(); document.body.classList.add('fdrag'); } });
+document.addEventListener('dragleave', e=>{ if(!e.relatedTarget) document.body.classList.remove('fdrag'); });
+document.addEventListener('dragleave', e=>{ const dz=e.target.closest('.drop'); if(dz) dz.classList.remove('over'); });
+document.addEventListener('drop', e=>{ document.body.classList.remove('fdrag'); const dz=e.target.closest('.drop');
+  if(!dz){ if(!isFileDrag(e)) return; e.preventDefault(); const f=e.dataTransfer.files[0];
+    if (f && /\.(zip|json)$/i.test(f.name)) openJson(f); else if (f) toast('작업 파일(zip)만 여기에 놓을 수 있어요 · 이미지는 각 칸에 놓아 주세요', 3000);
+    return; } e.preventDefault(); dz.classList.remove('over');
+  if (dz.dataset.doc!=null){ const f=e.dataTransfer.files[0]; if(f) putDoc(f, +dz.dataset.doc); return; }
+  pickKind=dz.dataset.pick; addFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'))); });
+function putFile(f){
+  const old=files.get(f.name); if(old) URL.revokeObjectURL(old.url);
+  const rec={blob:f,url:URL.createObjectURL(f)}; files.set(f.name,rec);
+  analyze(rec).then(()=>changed(true)).catch(()=>{});
+}
+function replaceFile(f){
+  f = nfc(f);
+  const [k,i]=replaceTarget.split(':'), it=listOf(k)[+i]; if(!it) return;
+  putFile(f); const base=k==='item'?S.itemBase:S.detailBase; it.src=base.replace(/\/?$/,'/')+f.name;
+  toast('파일을 바꿨어요'); changed(true);
+}
+// 맥에서 고른 한글 파일명은 자모가 분리된(NFD) 형태라 서버 주소·같은 파일 비교가 어긋남 → 항상 NFC로 맞춤
+const nfc = f => !f || f.name===f.name.normalize('NFC') ? f : new File([f], f.name.normalize('NFC'), {type:f.type, lastModified:f.lastModified});
+const sameName = (src, n) => (src||'').split('/').pop().normalize('NFC')===n;
+function addFiles(list){
+  list = list.map(nfc);
+  if (pickKind==='banner'){ if(!list.length) return; const B=editBanners(); list.forEach(f=>{ putFile(f); B.push({src:S.thumbBase.replace(/\/?$/,'/')+f.name, alt:BNR_ALT}); }); toast(`배너 ${list.length}장을 추가했어요${B.length>1?' · 롤링으로 넘어가요':''}`); return changed(true); }
+  if (pickKind==='thumb'){ const f=list[0]; if(!f) return; putFile(f); S.thumb=S.thumbBase.replace(/\/?$/,'/')+f.name; toast('목록 썸네일을 넣었어요'); return changed(true); }
+  const base = pickKind==='item'?S.itemBase:S.detailBase;
+  list.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  let added=0; const same=[];
+  list.forEach(f=>{
+    putFile(f);
+    const L=listOf(pickKind), src=base.replace(/\/?$/,'/')+f.name;
+    const ex=L.find(x=>sameName(x.src,f.name));
+    if(ex){ ex.src=src; same.push(f.name); } else { L.push(pickKind==='detail'?{src,videos:[],links:[]}:{src}); added++; }
+  });
+  if (same.length) toast(`이미 올린 파일과 이름이 같아서 새로 추가하지 않았어요 (${same.length}개${added?` · ${added}개는 추가`:''}) · 다른 이미지면 파일 이름을 바꿔서 올려 주세요`, 4500);
+  else toast(`${added}개 이미지를 넣었어요`);
+  changed(true);
+}
+
+/* ---------- 상단 버튼 ---------- */
+$('#b-new').onclick=async()=>{ if(!(await ask('지금 입력한 내용(모든 카드·소개 페이지)을 지우고 새로 만들까요?\n(필요하면 먼저 "작업 파일 저장"을 눌러 주세요)',{ok:'새로 만들기'})))return; S=fix(blank()); changed(true); };
+// 작업 파일 = 지금 화면 그대로(모든 카드·소개 페이지·목록 순서·배너) + 올린 이미지·자료 파일을 zip 하나로
+const ymdNow = () => { const d=new Date(); return String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); };
+function usedNames(){
+  const img=new Set(), doc=new Set();
+  prods().forEach(p=>{ [p.thumb, ...(p.items||[]).map(x=>x.src), ...(p.details||[]).map(x=>x.src)].forEach(src=>{ if(localOf(src)) img.add(fname(src)); }); (p.links||[]).forEach(l=>{ if(l.file && docs.has(l.file)) doc.add(l.file); }); });
+  banners().forEach(x=>{ if(localOf(x.src)) img.add(fname(x.src)); });
+  return {img:[...img], doc:[...doc]};
+}
+$('#b-save').onclick=async()=>{
+  $('#fmenu').classList.remove('on'); syncCur();
+  const name=(S.fileName||'mall-detail').replace(/[^\w\-가-힣]/g,'_');
+  if(!window.JSZip){ download(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}), name+'_작업파일.json'); toast('zip 도구를 못 불러와서 글자만 저장했어요 (이미지는 다시 올려야 해요)'); return; }
+  toast('작업 파일을 만드는 중이에요…');
+  const zip=new JSZip(), u=usedNames();
+  zip.file('work.json', JSON.stringify(S,null,1));
+  u.img.forEach(n=>zip.file('images/'+n, files.get(n).blob));
+  u.doc.forEach(n=>zip.file('files/'+n, docs.get(n)));
+  download(await zip.generateAsync({type:'blob'}), `${name}_작업파일_${ymdNow()}.zip`);
+  toast(`작업 파일을 저장했어요 (이미지 ${u.img.length}장${u.doc.length?` · 자료 파일 ${u.doc.length}개`:''} 포함) · 나중에 '작업 파일 열기'로 이 화면 그대로 열려요`, 4000);
+};
+$('#b-open').onclick=()=>{ $('#fmenu').classList.remove('on'); $('#f-json').click(); };
+$('#b-file').onclick=e=>{ e.stopPropagation(); const m=$('#fmenu'); m.classList.toggle('on'); $('#b-file').setAttribute('aria-expanded', m.classList.contains('on')); };
+document.addEventListener('click', e=>{ if(!e.target.closest('#fmenu')) $('#fmenu').classList.remove('on'); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('#fmenu').classList.remove('on'); });
+async function openJson(f){ if(!f) return;
+  try{
+    let st, z=null;
+    if (/\.zip$/i.test(f.name) || /zip/.test(f.type)){
+      z = await JSZip.loadAsync(f); const w = z.file('work.json'); if(!w) throw new Error('work.json 없음');
+      st = JSON.parse(await w.async('string'));
+    } else st = JSON.parse(await f.text());
+    S = fix(Object.assign(blank(), st));
+    if (z){
+      const jobs=[];
+      z.forEach((path, ent)=>{ if(ent.dir) return;
+        const m=path.match(/^(images|files)\/(.+)$/); if(!m) return;
+        jobs.push(ent.async('blob').then(bl=>{ const ext=(m[2].split('.').pop()||'').toLowerCase(), type={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',pdf:'application/pdf',zip:'application/zip'}[ext]||bl.type; const fl=new File([bl], m[2], {type}); if(m[1]==='images') putFile(fl); else docs.set(m[2], fl); })); });
+      await Promise.all(jobs);
+    }
+    changed(true); toast('작업 파일을 열었어요'+(z?' · 이미지까지 그대로 불러왔어요':' (예전 형식이라 이미지는 다시 올려 주세요)'), 3500);
+  }catch(e){ note('작업 파일을 읽지 못했어요. 에디터에서 저장한 작업 파일(zip)인지 확인해 주세요.'); }
+}
+$('#imp-go').onclick=()=>{ try{ const q=fix(parseHtml($('#imp-text').value)), keep=S.pid; Object.assign(S, pick(q), {pid:keep, thumb:S.thumb, cardNo:S.cardNo, cardTit:S.cardTit, cardDesc:S.cardDesc}); $('#dlg-import').close(); changed(true); toast('HTML을 불러왔어요'); }catch(e){ note('HTML을 읽지 못했어요: '+e.message); } };
+
+// 다른 상품을 잠깐 S에 올려 놓고 fn 실행 (exportHtml·build·guide 등이 S 기준이라)
+async function withProd(p, fn){
+  if (p===S) return fn();
+  syncCur(); const keep=S.pid; Object.assign(S, pick(p));
+  try { return await fn(); } finally { Object.assign(S, pick(S.prods.find(x=>x.pid===keep))); }
+}
+function missOf(){
+  const miss=[]; if(!S.title)miss.push('상품명'); if(!S.price)miss.push('판매가'); if(!S.buyUrl)miss.push('구매하기 링크'); if(!S.details.length)miss.push('상세 이미지'); if(!S.thumb)miss.push('목록 썸네일 (목록에 카드가 안 들어가요)');
+  const vids=S.details.flatMap(d=>d.videos), noVid=vids.filter(v=>!ytId(v.id)).length; if(noVid)miss.push(`영상 ID ${noVid}곳 (주석으로 들어가요)`);
+  const noLk=S.details.reduce((n,d)=>n+d.links.filter(k=>!k.url.trim()).length,0); if(noLk)miss.push(`링크 영역 주소 ${noLk}곳`);
+  const lostDoc=S.links.filter(l=>l.file&&!docs.has(l.file)).length; if(lostDoc)miss.push(`다시 올려야 하는 자료 파일 ${lostDoc}개`);
+  const noDoc=S.links.filter(l=>(l.label||'').trim()&&!l.file&&!(l.url||'').trim()).length; if(noDoc)miss.push(`자료 버튼 파일·주소 ${noDoc}곳`);
+  const lost=[...S.items,...S.details].filter(x=>x.src&&!localOf(x.src)&&!/^https?:/.test(x.src)).length; if(lost)miss.push(`다시 올려야 하는 이미지 ${lost}장`);
+  if (S.thumb && !localOf(S.thumb) && !/^https?:/.test(S.thumb)) miss.push('다시 올려야 하는 목록 썸네일');
+  return miss;
+}
+/* ---------- 받는 파일: 한 장 안에 '확인용 화면 + 사이트 코드' ----------
+   복사 표시 사이 = 사이트에 넣을 코드(실제 서버 주소 그대로). 그 바깥 스크립트가 PC에서 열 때만 이미지·링크를 zip 안 파일로 바꿔 보여 준다. */
+const COPY_S = '<!-- ▼▼▼▼▼ 여기부터 복사 · 사이트에 넣을 코드 ▼▼▼▼▼ -->', COPY_E = '<!-- ▲▲▲▲▲ 여기까지 복사 ▲▲▲▲▲ -->';
+const COPY_NOTE = '<!-- 이 파일을 그대로 열면 사이트처럼 보이는 확인용 화면이에요. 개발 서버에는 아래 ▼ 표시부터 ▲ 표시 사이만 넣어 주세요. -->';
+function pvJs(F, H){
+  const js = v => JSON.stringify(v).replace(/</g,'\\u003c');
+  return `<script>/* 확인용 · 복사하지 마세요: PC에서 열 때 이미지·파일·페이지를 zip 안 파일로 연결해 보여 줘요. 위 복사 영역 코드는 바뀌지 않아요. */
+(function(){var F=${js(F)},H=${js(H)};
+function nm(u){u=(u||'').split('#')[0].split('?')[0];try{u=decodeURIComponent(u)}catch(e){}return u.split('/').pop().normalize('NFC')}
+document.querySelectorAll('img[src]').forEach(function(i){var n=nm(i.getAttribute('src'));if(F[n])i.setAttribute('src',F[n]);});
+document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href'),t=H[h];if(t){a.setAttribute('href',t[0]);if(t[1]){a.target='_blank';a.title=t[1];}return;}var n=nm(h);if(F[n])a.setAttribute('href',F[n]);});
+})();<\/script>`;
+}
+const pageFile = (F,H) => pageDoc(`${COPY_NOTE}\n${COPY_S}\n${exportHtml()}${COPY_E}\n${pvJs(F,H)}`, false);
+// 목록은 한 파일: 탭 4개를 모두 담고 화면에서 바꿔 보기. 바뀐 탭만 복사 영역 표시.
+const TAB_ALL = [['all','전체',0],['en','영어',1],['cn','중국어',2],['jp','일본어',3]];
+function listFile(changed, F, H){
+  const L = LANG[S.lang], first = changed.includes(S.lang) ? S.lang : changed[0];
+  const secs = TAB_ALL.map(([t,nm,c])=>{
+    const url = `https://www.neteacher.co.kr/${L.site}/mall?categoryType=${c}`;
+    const inner = t==='all'
+      ? `<!-- 전체 탭: 사이트는 영어 → 중국어 → 일본어 목록을 이어 붙여 보여 줘요 (2026-12-11 사이트 확인). 언어 탭만 고치면 같이 바뀌어요 · 확인용 -->\n${listPage(t,false)}`
+      : changed.includes(t)
+      ? `<!-- ▼▼▼▼▼ 여기부터 복사 · ${nm} 탭 (${url}) ▼▼▼▼▼ -->\n${listExport(t)}<!-- ▲▲▲▲▲ 여기까지 복사 · ${nm} 탭 ▲▲▲▲▲ -->`
+      : `<!-- ${nm} 탭: 바뀐 게 없어요 (사이트 그대로 · 확인용이라 복사하지 않아요) -->\n${listPage(t,false)}`;
+    return `<div class="pv-tab" data-tab="${c}"${t===first?'':' hidden'}>\n${inner}\n</div>`; }).join('\n');
+  const note = `<!-- 이 파일을 그대로 열면 사이트처럼 보이는 확인용 화면이에요. 탭을 누르면 화면이 바뀌어요.\n     개발 서버에는 ▼ 표시부터 ▲ 표시 사이만 넣어 주세요 (바뀐 탭: ${changed.map(t=>TAB_ALL.find(x=>x[0]===t)[1]).join('·')}). -->`;
+  const tabJs = `<script>/* 확인용 · 복사하지 마세요: 탭을 누르면 이 파일 안에서 화면만 바꿔요 */
+document.addEventListener('click',function(e){var a=e.target.closest('a[href*="#lang_tab"]');if(!a)return;var m=a.getAttribute('href').match(/categoryType=(\\d)/);if(!m)return;e.preventDefault();document.querySelectorAll('.pv-tab').forEach(function(s){s.hidden=s.getAttribute('data-tab')!==m[1];});scrollTo(0,0);});<\/script>`;
+  return listDoc(`${note}\n${secs}\n${pvJs(F,H)}\n${tabJs}`);
+}
+
+$('#b-dl').onclick=async()=>{
+  syncCur();
+  const list = [S, ...prods().filter(p=>p!==S && !isEmptyProd(p))], multi = list.length>1;
+  const miss=[];
+  for (const p of list) await withProd(p, ()=>{ const m=missOf(); if(m.length){ if(multi) miss.push(`[${pName(S)}]`); m.forEach(x=>miss.push((multi?'   ':'')+x)); } });
+  if(miss.length && !(await ask((multi?`상품 ${list.length}개를 한 번에 받아요.\n\n`:'')+'아직 비어 있는 항목이 있어요:\n· '+miss.join('\n· ')+'\n\n그래도 다운로드할까요?', {ok:'그래도 다운로드'}))) return;
+  if(!window.JSZip){ download(new Blob([pageFile({},{})],{type:'text/html'}),(S.fileName||'mall-detail')+'.html'); toast('zip 도구를 못 불러와서 지금 상품 HTML만 받았어요'); return; }
+  toast('이미지를 정리하는 중이에요…');
+  const zip=new JSZip(), rootPut=new Map(), used=new Set(), names=new Map(), hrefs=[];
+  list.forEach(p=>{ const n=(p.fileName||'mall-detail').replace(/[^\w\-가-힣]/g,'_'); let k=n, i=2; while(used.has(k)) k=n+'_'+(i++); used.add(k); names.set(p.pid,k); });
+  const first = names.get(S.pid), lp = multi ? '' : first+'_';
+  const tabs = LIST_ORDER.filter(l=>l===S.lang||pendingOf(l).length||isCustomOrder(l)).map(l=>[l,TAB_NAME[l]]).concat([['all','전체']]);
+  const listName = `${lp}목록.html`, changedTabs = tabs.map(([t])=>t).filter(t=>t!=='all');
+  const tabFiles = [`${listName} (복사 영역: ${changedTabs.map(t=>TAB_NAME[t]+' 탭').join('·')} · 전체 탭은 언어 탭을 이어 붙여 자동으로 바뀌어요)`];
+  let imgN=0, docN=0;
+  for (const p of list) await withProd(p, async ()=>{
+    const name=names.get(S.pid), pre=multi?name+'/':'', put=new Map();
+    for(const it of S.items){ const f=localOf(it.src); if(f) put.set(fname(it.src), f.blob); }
+    for(const d of S.details){ const f=localOf(d.src); if(!f) continue;
+      const parts=await sliceBlobs(d); if(parts.length) parts.forEach(x=>put.set(x.name,x.blob)); else put.set(fname(d.src), f.blob); }
+    const docPut = S.links.filter(l=>l.file && docs.has(l.file)), F={};
+    for(const n of put.keys()) F[n.normalize('NFC')]='images/'+n;
+    docPut.forEach(l=>{ F[l.file.normalize('NFC')]='files/'+l.file; });
+    zip.file(pre+name+'.html', pageFile(F,{}));
+    for(const [n,bl] of put) zip.file(pre+'images/'+n, bl);
+    docPut.forEach(l=>zip.file(pre+'files/'+l.file, docs.get(l.file)));
+    let card='';
+    if (S.thumb){
+      const f=localOf(S.thumb); if(f) rootPut.set(fname(S.thumb), f.blob);
+      const pos=posOf(S), custom=LIST_ORDER.some(isCustomOrder), L=LANG[S.lang];
+      card = liOf(L.site,S.lang,newItem(false),false);
+      hrefs.push([detailPath(), pre+name+'.html']);
+    }
+    zip.file(pre+'개발전달.txt', guide(name, put.size, {card, tabFiles: tabFiles.map(f=>(multi?'../':'')+f), thumbIn: multi?'../images/':'images/'}));
+    imgN+=put.size; docN+=docPut.length;
+  });
+  // 목록 페이지 파일 (모든 상품의 새 카드가 들어간 상태)
+  banners().forEach(x=>{ const f=localOf(x.src); if(f) rootPut.set(fname(x.src), f.blob); });
+  const LF={}, LH={}, site=LANG[S.lang].site, TABKEY=['all','en','cn','jp'];
+  for (const n of rootPut.keys()) LF[n.normalize('NFC')]='images/'+n;
+  hrefs.forEach(([a,b])=>{ LH[a]=[b]; });   // 새 카드 → 그 상품 파일
+  zip.file(listName, listFile(changedTabs, LF, LH));   // 탭은 파일 안에서 바꿔 봄
+  for(const [n,bl] of rootPut) zip.file('images/'+n, bl);
+  if (multi) zip.file('개발전달.txt', `수업교구몰 상품 ${list.length}개 + 목록 페이지
+
+■ 상품 (폴더마다 HTML·images·개발전달.txt)
+  · HTML은 열면 사이트처럼 보이는 확인용이고, 안의 "여기부터 복사" ~ "여기까지 복사" 사이가 사이트에 넣을 코드예요.
+${list.map(p=>`- ${names.get(p.pid)}/ : [${LANG[p.lang].name}] ${pName(p)} → 소개 페이지 https://www.neteacher.co.kr${detailPath(p)}${p.thumb?` · 목록 ${LANG[p.lang].name} ${posOf(p)+1}번째`:' · 목록 썸네일 없음'}`).join('\n')}
+
+■ 목록 페이지 (사이트 목록 ${siteDate()} 기준, 새 카드 ${LIST_ORDER.reduce((n,l)=>n+pendingOf(l).length,0)}개 포함)
+${tabFiles.map(f=>'- '+f).join('\n')}
+- images/ : 목록 썸네일·배너
+`);
+  const blob=await zip.generateAsync({type:'blob'});
+  const dt=new Date(), ymd=String(dt.getFullYear()).slice(2)+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0');
+  download(blob, multi ? `수업교구몰_상품${list.length}개_${ymd}.zip` : `${first}_${ymd}.zip`);
+  toast(`zip을 받았어요 (${multi?`상품 ${list.length}개 · `:''}HTML + 이미지 ${imgN+rootPut.size}장${docN?` + 자료 파일 ${docN}개`:''})`);
+};
+function guide(name,n,o={card:'',tabFiles:[],thumbIn:'images/'}){
+  const missImg=[...S.items,...S.details].filter(x=>x.src&&!localOf(x.src)).map(x=>x.src);
+  const cut=S.details.map((d,i)=>{const g=slicesOf(d);return g?`- 상세 ${i+1} (${fname(d.src)}) → ${g.length}장: ${g.map(x=>x.name).join(', ')}`:''}).filter(Boolean);
+  return `[${LANG[S.lang].name}] ${S.title} — 수업교구몰 상품 페이지
+
+■ 파일
+- ${name}.html : 열면 사이트처럼 보이는 확인용 화면이에요. 안의 "여기부터 복사" ~ "여기까지 복사" 사이(상단 상품 정보 view_box + 하단 상세 con_footer)를 개발 서버에 넣어 주세요. → 소개 페이지 https://www.neteacher.co.kr${detailPath()}
+  (복사 영역은 실제 서버 주소 그대로예요. 그 아래 스크립트는 PC 확인용이라 넣지 않아요.)
+- images/ : 이미지 ${n}장${S.links.some(l=>l.file)?`
+- files/ : 자료 버튼 파일 → ${docBase()} 에 올려 주세요
+${S.links.filter(l=>l.file).map(l=>`   · "${l.label||'연계 자료 다운로드'}" 버튼 : ${l.file} → ${l.url}${docs.has(l.file)?'':' (zip에 없음 · 다시 올려야 함)'}`).join('\n')}`:''}
+   · 상단 상품 이미지 → ${S.itemBase}
+   · 하단 상세 이미지 → ${S.detailBase}
+${missImg.length?`
+■ zip에 없는 이미지 (이미 서버에 있거나 따로 받아야 하는 주소)
+${missImg.map(s=>'- '+s).join('\n')}
+`:''}
+■ 수업교구몰 목록 카드
+${Array.isArray(S.banners)&&S.banners.length?`- 목록 상단 배너 ${banners().length}장${banners().length>1?' (롤링: 목록 파일 안의 .mall_bnr_roll 마크업·style·script, 4초 간격)':''} : ${banners().map(x=>x.src).join(' / ')} (영어·중국어·일본어 목록 공통)
+`:''}${S.thumb?`- 새 카드 <li> (아래 코드) : ${LANG[S.lang].name} 목록 ${posOf()+1}번째${posOf()===0?'(맨 앞, 왼쪽 첫 번째)':''}에 넣어요.${pendingOf(S.lang).length>1?` (이 목록에 새 카드 ${pendingOf(S.lang).length}개: ${pendingOf(S.lang).map(p=>`"${pName(p)}" ${posOf(p)+1}번째`).join(', ')})`:''}
+- ${o.tabFiles.join(' / ')} : 목록 페이지 전체(사이트 목록 ${siteDate()} 기준). 열면 확인용 화면, 복사 영역이 사이트 코드예요.${LIST_ORDER.some(isCustomOrder)?`
+- ※ 카드 순서를 바꾸거나 뺐어요(${LIST_ORDER.filter(isCustomOrder).map(l=>TAB_NAME[l]).join('·')}) → 목록 탭 파일의 순서대로 반영해 주세요.`:''}
+- 새 카드 링크 = 소개 페이지 ${detailPath()} → 상세 페이지를 이 번호로 올려 주세요. (다른 언어 사이트의 탭도 같은 카드를 경로만 바꿔 넣으면 돼요)
+- 썸네일 1000×1000 : ${S.thumb} (파일: ${o.thumbIn}${fname(S.thumb)})
+- 모바일 목록용 값: 상품명 "${S.title}" / 가격 ${S.price||'(미입력)'}원 / 태그 "${S.tag}"
+
+  새 카드 코드:
+  ${o.card}`:'- 목록 썸네일을 넣지 않았어요'}
+
+■ 영상
+${S.details.flatMap(d=>d.videos).map(v=>`- ${v.title||'영상'} : ${ytId(v.id)||'영상 ID 없음 → HTML에 주석으로 들어가 있음'}`).join('\n')||'- 없음'}
+${cut.length?`
+■ 통이미지 나눔 (에디터가 영상·링크를 피해서 잘랐어요)
+${cut.join('\n')}
+`:''}
+
+■ 이미지 위 링크 영역
+${S.details.flatMap((d,i)=>(d.links||[]).map((k,j)=>`- 상세 ${i+1} 링크 ${j+1} : ${k.url||'주소 없음'}`)).join('\n')||'- 없음'}
+`;
+}
+function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500); }
+
+/* ---------- 기존 HTML 읽기 ---------- */
+function parseHtml(text){
+  const doc=new DOMParser().parseFromString(text.replace(/<!--\s*(<div class="ytb_box"[\s\S]*?<\/div>)\s*-->/g,'$1'),'text/html');
+  const s=blank(); const q=x=>doc.querySelector(x); const tx=el=>el?el.textContent.trim():'';
+  const vb=q('.view_box'); if(vb){ const c=['cn','jp','en'].find(c=>vb.classList.contains(c)); if(c)s.lang=c; }
+  s.title=tx(q('.txt_box h4')); s.tag=tx(q('.txt_box .tag'));
+  const ps=[...doc.querySelectorAll('.txt_box > p')].filter(p=>!p.classList.contains('tag')); if(ps[0]) s.desc=ps[0].innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').trim();
+  doc.querySelectorAll('dl.detail dt').forEach(dt=>{ const dd=dt.nextElementSibling, k=tx(dt);
+    const bold=!!dd.querySelector(':scope > strong');
+    if(k.includes('구성')){s.comp=tx(dd); s.compBold=bold;} else if(k.includes('수량')){s.qty=tx(dd); s.qtyBold=bold; if(s.qty==='-')s.qty='';}
+    else if(k.includes('활용')){ s.uses=[...dd.querySelectorAll('li')].map(li=>tx(li).replace(/^\d+\)\s*/,'')); if(!s.uses.length)s.uses=['']; s.links=[...dd.querySelectorAll('a.btn_check')].map(a=>({label:tx(a),url:a.getAttribute('href')||''})); } });
+  const nl=[...doc.querySelectorAll('.req_know li')].map(tx); if(nl.length)s.notices=nl;
+  s.price=tx(q('.total strong')); const bo=q('.btn_order'); if(bo)s.buyUrl=bo.getAttribute('href')||'';
+  s.items=[...doc.querySelectorAll('.item_slide li img, .bxslider li img')].map(i=>({src:i.getAttribute('src')}));
+  const divs=[...doc.querySelectorAll('.con > div')];
+  s.head=false; s.details=[];
+  divs.forEach(dv=>{ const im=dv.querySelector(':scope > img'); if(!im) return; const src=im.getAttribute('src')||'';
+    if(/\/(cn_detail_01|detail_01)\.png$/.test(src)){ s.head=true; return; }
+    const it={src,videos:[],links:[]};
+    dv.querySelectorAll('.ytb_box').forEach(yb=>{ const st=yb.getAttribute('style')||'', g=k=>{const m=st.match(new RegExp(k+'\\s*:\\s*([\\d.]+)'));return m?parseFloat(m[1]):null};
+      const fr=yb.querySelector('iframe'); const id=fr?ytId(fr.getAttribute('src')||''):'';
+      it.videos.push({id:id==='VIDEO_ID'?'':id,title:fr?fr.getAttribute('title')||'':'',l:g('left')??12.5,t:g('top')??0,wp:g('width')??75,hp:g('padding-bottom')??42.18,radius:g('border-radius')||0}); });
+    const as=[...dv.querySelectorAll(':scope > a')];
+    if(as.length) it.links=as.map(a=>{ const st=(a.getAttribute('style')||'').trim(), g=k=>{const m=st.match(new RegExp('(?:^|;)\\s*'+k+'\\s*:\\s*([\\d.]+)%'));return m?parseFloat(m[1]):null};
+      const o={url:a.getAttribute('href')||'', blank:a.getAttribute('target')==='_blank'};
+      const l=g('left'),t=g('top'),wp=g('width'),hp=g('padding-bottom');
+      if(l!=null&&t!=null&&wp!=null&&hp!=null&&!/margin|bottom:|height/.test(st.replace('padding-bottom',''))) Object.assign(o,{l,t,wp,hp}); else o.raw=st;
+      return o; });
+    s.details.push(it); });
+  const fi=[...s.items,...s.details][0]; if(fi){ const p=fi.src.replace(/[^/]+$/,''); }
+  if(s.items[0]) s.itemBase=s.items[0].src.replace(/[^/]+$/,'')||s.itemBase;
+  if(s.details[0]) s.detailBase=s.details[0].src.replace(/[^/]+$/,'')||s.detailBase;
+  if(!s.title && !s.details.length) throw new Error('view_box 나 con 영역을 찾지 못했어요');
+  return s;
+}
+
+/* ---------- 시작 ---------- */
+renderForm();
+pv.addEventListener('load',()=>{});
+renderPreview();
+})();
+</script>
+</body>
+</html>
