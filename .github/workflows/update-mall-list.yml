@@ -1,0 +1,34 @@
+# 필요할 때만 실행: 엔이티처 수업교구몰 목록을 사이트에서 읽어
+# mockups/ne-mall-detail-editor/mall-list.json 을 갱신하고, 바뀌었으면 Pages 를 다시 배포해요.
+# (평소에는 에디터의 '이 목록을 최종으로 저장'으로 받은 mall-list.json 을 올리면 돼요)
+name: 교구몰 목록 갱신
+
+on:
+  workflow_dispatch:        # Actions 탭 > 교구몰 목록 갱신 > Run workflow 로 바로 실행
+
+permissions:
+  contents: write
+  actions: write            # 갱신 후 deploy.yml 을 실행하려면 필요
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 목록 읽기
+        run: python3 mockups/ne-mall-detail-editor/update_mall_list.py
+      - name: 바뀌었으면 커밋하고 배포
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add mockups/ne-mall-detail-editor/mall-list.json
+          if git diff --cached --quiet; then echo "바뀐 목록 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "교구몰 목록 자동 갱신"
+          git push
+          # 봇이 푸시한 커밋은 deploy.yml 을 자동으로 깨우지 않아서 직접 실행
+          gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
