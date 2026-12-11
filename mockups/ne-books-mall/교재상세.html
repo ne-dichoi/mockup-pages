@@ -9,6 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="css/layout.css?v=20260815hh">
+<style>
+  /* ===== [샘플] 표지 이미지 없을 때 → 회색 NE Books BI 플레이스홀더 =====
+     B00140000003(Audio CD 등)처럼 표지 src 가 비어 회색만 보이는 경우 대비.
+     트리거: .dh-cover 에 is-empty 부여(=표지 없음). 자동화 시 표지 src 비었거나
+     onerror 시 is-empty 를 붙이면 됨. 색=--ph-bi, 폭=박스의 56%(책 이미지와 동일). */
+  .dh-cover{--ph-bi:#CBCBCB;}
+  .dh-cover.is-empty .dh-cover-book img,
+  .dh-cover.is-empty .dh-cover-book .prev{display:none;}      /* 표지 없음: 책·미리보기 숨김 */
+  .dh-cover.is-empty::after{content:"";position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);width:56%;max-width:300px;aspect-ratio:158.78 / 28.74;
+    background:var(--ph-bi);
+    -webkit-mask:url('assets/header_logo.svg') center/contain no-repeat;
+            mask:url('assets/header_logo.svg') center/contain no-repeat;}
+</style>
 <script src="js/layout.js?v=20260815hg" defer></script>
 <script src="js/search.js?v=20260815hg" defer></script>
 <script>
@@ -47,9 +61,10 @@
     <!-- HERO -->
     <section class="dt-hero">
       <!-- cover -->
-      <div class="dh-cover">
+      <!-- [샘플] 표지 없음 상태: .dh-cover 에 is-empty → 회색 BI 플레이스홀더 노출. 실제 표지 있으면 is-empty 제거 -->
+      <div class="dh-cover is-empty">
         <span class="dh-cover-book">
-          <img src="assets/best_1.png" alt="Bricks Reading 150 · L1">
+          <img src="assets/best_1.png" alt="Bricks Reading 150 · L1" onerror="this.closest('.dh-cover').classList.add('is-empty')">
           <span class="prev"><img src="assets/ic_res_view.svg" alt="미리보기"></span>
         </span>
         <div class="dh-cbtns only-mo">

@@ -14,6 +14,14 @@
 <script src="js/layout.js?v=20260815hf" defer></script>
 <script src="js/search.js?v=20260815hf" defer></script>
 <style>
+  /* ===== [샘플] 썸네일 이미지 없을 때 → 회색 NE Books BI 플레이스홀더 =====
+     트리거: .pcover 에 is-empty 부여(=표지 없음, 자동화 시 src 비었거나 onerror). 색=--ph-bi, 폭=박스의 56%. */
+  .pcover{--ph-bi:#CBCBCB;}
+  .pcover.is-empty > img{display:none;}
+  .pcover.is-empty::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:56%;max-width:150px;aspect-ratio:158.78 / 28.74;background:var(--ph-bi);
+    -webkit-mask:url('assets/header_logo.svg') center/contain no-repeat;
+            mask:url('assets/header_logo.svg') center/contain no-repeat;}
   /* [검토] 교재목록 시리즈 알약: 박스 크기 고정 + 첫 알약 좌측은 콘텐츠(제목/사이드바)에 정렬 + 오른쪽은 화면 끝까지, 넘치면 가로스크롤 — 데스크톱만, 모바일 스크롤 유지 */
   @media (min-width:768px){
     /* 밴드/컨테이너는 뷰포트 풀폭(좌우 클립 없음). 초기 좌측 오프셋은 cat-row 안쪽 패딩으로 → 처음엔 타이틀 아래 정렬, 밀면 알약이 좌우 화면 끝까지 끊김 없이 스크롤 */
@@ -142,7 +150,8 @@
 
             <!-- Product 1 - HOT -->
             <article class="prow">
-              <div class="pcover"><span class="pcorner hot">HOT</span><img src="assets/best_1.png" alt="Phonics Code 1"></div>
+              <!-- [샘플] 표지 없음 상태: .pcover 에 is-empty → 회색 BI 플레이스홀더. 실제 표지 있으면 is-empty 제거 -->
+              <div class="pcover is-empty"><span class="pcorner hot">HOT</span><img src="assets/best_1.png" alt="Phonics Code 1" onerror="this.closest('.pcover').classList.add('is-empty')"></div>
               <div class="pinfo">
                 <div class="pbrand-row">
                   <img class="pbrand" src="assets/logo_ne_small.svg" alt="NE능률">
