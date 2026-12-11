@@ -497,7 +497,7 @@
   .bm-series.bm-y .bm-s-more,.bm-series.bm-y .bm-pill,.bm-series.bm-y .bm-book .nm,.bm-series.bm-y .bm-book .pr{color:#1d1717;}
   .bm-series.bm-y .bm-pill.on{background:#1d1717;color:#fff;}
   .bm-series.bm-y .bm-book .cart{background-color:#1d1717;}
-  .bm-s-title{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.32;letter-spacing:-.01em;word-break:keep-all;} /* 24px */
+  .bm-s-title{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.32;letter-spacing:-.01em;word-break:keep-all;} /* 22px: 모바일 배너 제목 통일(시리즈·프로모션 .bm-pbn .t 와 동일) → 종류마다 크기 안 튐 */
   .bm-s-more{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-size:10px;color:#fff;text-decoration:none;opacity:.8;} /* 10px · opacity 80% */
   .bm-s-more .t{text-decoration:underline;text-underline-offset:3px;}
   .bm-s-more::after{content:"›";font-size:12px;}
@@ -521,7 +521,7 @@
   .bm-pbn{flex:0 0 86vw;aspect-ratio:335/150;scroll-snap-align:center;box-sizing:border-box;border-radius:12px;padding:22px;display:flex;align-items:center;position:relative;color:#fff;text-decoration:none;overflow:hidden;background-color:#3269a4;background-repeat:no-repeat;background-position:right center;background-size:cover;} /* index 배너와 동일: 86vw · 335/150 · radius12 · gap12 */
   .bm-pbn .tx{display:flex;flex-direction:column;gap:8px;z-index:1;max-width:64%;}
   .bm-pbn .lb{align-self:flex-start;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;}
-  .bm-pbn .t{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.32;word-break:keep-all;}
+  .bm-pbn .t{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.32;word-break:keep-all;} /* 22px: 모바일 배너 제목 통일(시리즈 .bm-s-title 와 동일) */
   .bm-pbn .deco{position:absolute;right:0;top:0;bottom:0;width:38%;z-index:0;}
   .bm-pbn .deco i{position:absolute;border-radius:50%;background:rgba(255,255,255,.2);}
   .bm-pbn .deco i:nth-child(1){width:52%;aspect-ratio:1;right:8%;top:16%;}
