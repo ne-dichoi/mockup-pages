@@ -171,8 +171,12 @@
 .m2-cat-head{display:flex;align-items:center;gap:24px;margin-bottom:16px;flex-wrap:wrap;}
 .m2-cat-head .m2-t{font-family:var(--display);font-size:32px;font-weight:700;color:var(--ink);letter-spacing:-.02em;}
 .m2-cat-head .m2-tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
-.m2-cat-head .m2-tab{font-size:14px;color:#a9a9a9;cursor:pointer;padding:6px 14px;border-radius:999px;white-space:nowrap;}
+.m2-cat-head .m2-tab{font-size:14px;color:#a9a9a9;cursor:pointer;padding:6px 14px;border-radius:999px;white-space:nowrap;text-align:center;}
 .m2-cat-head .m2-tab.on{background:var(--ink);color:#fff;font-weight:700;}
+/* 탭 들쑥날쑥 방지: 활성(.on) 시 font-weight 700 으로 글자폭이 늘어 옆 탭이 밀리는 현상 제거.
+   각 탭이 비활성일 때도 "볼드 상태의 폭"을 미리 확보하도록 숨김 ghost(볼드 동일 텍스트)를 깔아둠.
+   → 디자인(비활성 일반/활성 볼드)은 그대로, 폭만 고정되어 클릭해도 가로로 안 움직임. data-label 필요. */
+.m2-cat-head .m2-tab::after{content:attr(data-label);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700;pointer-events:none;}
 .m2-row-wrap{position:relative;}
 .m2-row{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;padding-bottom:4px;}
 .m2-row.dragging{cursor:grabbing;scroll-behavior:auto;}
@@ -987,7 +991,7 @@
         +'</article>';
     }
     catsEl.innerHTML=ROWS.map(function(r,ri){
-      var tabs=r.tabs.map(function(t,ti){return '<span class="m2-tab'+(ti===0?' on':'')+'">'+esc(t)+'</span>';}).join('');
+      var tabs=r.tabs.map(function(t,ti){return '<span class="m2-tab'+(ti===0?' on':'')+'" data-label="'+esc(t)+'">'+esc(t)+'</span>';}).join('');
       var cards=''; for(var i=0;i<8;i++) cards+=bookCard(i,r.title);
       return '<div class="m2-cat" id="mcat-'+ri+'">'
         +'<div class="m2-cat-head"><span class="m2-t">'+esc(r.cat)+'</span><span class="m2-tabs">'+tabs+'</span></div>'
