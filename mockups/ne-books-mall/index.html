@@ -181,9 +181,10 @@
 .m2-row-wrap{position:relative;}
 .m2-row{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab;padding-bottom:4px;}
 .m2-row.dragging{cursor:grabbing;scroll-behavior:auto;}
-/* PC(마우스=hover+fine)에서는 상품 행에 grab 커서(손 모양)를 숨김 → 드래그 스와이프 대신 큰 화면+좌우 화살표로 보게 유도. 폰·태블릿(터치)은 그대로 스와이프 */
+/* PC(마우스)도 가로 드래그-이동 지원 → grab 커서 노출(좌우 화살표와 병행). 폰·태블릿(터치)은 네이티브 스와이프 */
 @media (hover:hover) and (pointer:fine){
-  .m2-row, .m2-row.dragging{cursor:default;}
+  .m2-row{cursor:grab;}
+  .m2-row.dragging{cursor:grabbing;}
 }
 /* 터치 기기(폰·태블릿)에서는 좌우 화살표 숨김 → 스와이프로 이동. PC(마우스)는 화면 크기와 무관하게 화살표 노출(hover 시) */
 @media (hover:none) and (pointer:coarse){
@@ -1030,10 +1031,17 @@
       wrap.classList.toggle('can-next', row.scrollLeft < max-1);
     }
     /* 드래그 스크롤 */
-    /* 터치는 네이티브 overflow-x 스크롤(관성)에 맡김 — 커스텀 포인터 드래그 제거(setPointerCapture가 터치 관성 스크롤을 가로채 뻑뻑하던 문제 해결). PC는 좌우 화살표로 이동 */
+    /* 터치는 네이티브 overflow-x 스크롤(관성)에 맡김. PC 마우스는 아래 커스텀 드래그로 이동(좌우 화살표와 병행) — 마우스만 처리해 터치 관성에 영향 없음 */
     catsEl.querySelectorAll('.m2-row').forEach(function(row){
       row.addEventListener('scroll',function(){ updateArrows(row); },{passive:true});
       updateArrows(row);
+      var down=false,sx=0,sl=0,moved=false;
+      row.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0)return; down=true;moved=false;sx=e.clientX;sl=row.scrollLeft; });
+      row.addEventListener('pointermove',function(e){ if(!down||e.pointerType!=='mouse')return; var dx=e.clientX-sx; if(!moved&&Math.abs(dx)>4){moved=true;row.classList.add('dragging');row.setPointerCapture&&row.setPointerCapture(e.pointerId);} if(moved)row.scrollLeft=sl-dx; });
+      function end(){ if(!down)return; down=false; row.classList.remove('dragging'); }
+      row.addEventListener('pointerup',end); row.addEventListener('pointercancel',end);
+      row.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();} },true);
+      row.addEventListener('dragstart',function(e){ e.preventDefault(); }); /* 이미지·링크 네이티브 드래그가 스크롤을 끊는 것 방지 */
     });
     placeArrows();
     window.addEventListener('resize',function(){ placeArrows(); catsEl.querySelectorAll('.m2-row').forEach(updateArrows); });
