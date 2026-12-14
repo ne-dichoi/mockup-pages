@@ -894,6 +894,10 @@ a:hover .mega-new{text-decoration:none;}
 .rev-title{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:8px;cursor:pointer;}
 .rev-desc{font-size:14px;color:#666;line-height:1.6;cursor:pointer;}
 .rev-meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:4px;font-size:13px;color:#a9a9a9;}
+.rev-more{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;margin:32px auto 0;height:44px;padding:0 28px;background:#fff;border:1px solid var(--ink);border-radius:8px;color:var(--ink);font-size:14px;font-weight:500;line-height:1;cursor:pointer;transition:background .15s;}
+.rev-more:hover{background:var(--gray-bg);}
+.rev-more .rev-more-n{color:#4d4e4d;font-weight:400;}
+.rev-more-ic{width:16px;height:16px;display:block;}
 .ntable.ntable-wide th{width:200px;}
 .rev-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:40px 20px;background:rgba(0,0,0,.45);}
 .rev-modal.open{display:flex;}
@@ -3795,6 +3799,11 @@ body.bsheet-lock{overflow:hidden;}
   .page-detail .dh-cover .prev{position:absolute;right:-24px;bottom:-20px;width:56px;height:56px;z-index:2;
     background:var(--ink);border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.22);}
   .page-detail .dh-cover .prev img{width:24px;height:24px;}
+  /* 표지 없음(모바일): 커버 영역 유지 + 영역 안 흐릿한 BI만, 버튼과 겹치지 않게 */
+  .page-detail .dh-cover.is-empty::after{content:none;}
+  .page-detail .dh-cover.is-empty .dh-cover-book{display:flex;align-items:center;justify-content:center;width:227px;max-width:100%;aspect-ratio:3/4;background:none;border:0;box-shadow:none;}
+  .page-detail .dh-cover.is-empty .dh-cover-book::after{content:"";display:block;width:80%;max-width:200px;aspect-ratio:158.78 / 28.74;background:var(--ph-bi);
+    -webkit-mask:url('../assets/header_logo.svg') center/contain no-repeat;mask:url('../assets/header_logo.svg') center/contain no-repeat;}
   /* 음원듣기/모바일학습 (커버 안, 책 아래 가운데) */
   .dh-cbtns{display:flex;gap:8px;justify-content:center;width:100%;}
   .dh-cbtns .dcb{flex:none;padding:7px 13px;border:1px solid #e5e5ea;border-radius:8px;background:transparent;box-shadow:none;
@@ -3918,6 +3927,7 @@ body.bsheet-lock{overflow:hidden;}
   .page-detail #s-review .rev-notice p{font-size:14px;line-height:1.7;}
   .page-detail #s-review .rev-notice p + p{margin-top:16px;}
   .page-detail #s-review .rev-write{width:100%;text-align:center;box-sizing:border-box;padding:12px 24px;font-size:14px;line-height:22px;}
+  .page-detail #s-review .rev-more{width:100%;}
   /* 후기 아이템: 별점+작성자/날짜+화살표 한 줄 → 제목 아래 줄바꿈 */
   .page-detail #s-review .rev-row{flex-wrap:wrap;gap:0 12px;align-items:center;padding:24px 0;}
   .page-detail #s-review .rev-body{display:contents;}
