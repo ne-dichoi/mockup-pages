@@ -676,6 +676,9 @@ a:hover .mega-new{text-decoration:none;}
 .dh-buy .tip:hover .tip-pop{display:block;}
 .dt-body .dh-buy .tip-pop{top:calc(100% + 12px);bottom:auto;}
 .dt-body .dh-buy .tip-pop::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff; filter:drop-shadow(0 -6px 5px rgba(0,0,0,.06));}
+/* 탭영역 우측 구매박스: 화면 오른쪽 끝이라 말풍선을 아이콘 기준 왼쪽으로 펼침(우측 잘림 방지) */
+.dt-body .dh-buy .tip-pop{left:auto;right:-16px;}
+.dt-body .dh-buy .tip-pop::after{left:auto;right:16px;}
 .dh-buy .tip-pop h5{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:14px;}
 .dh-buy .tip-pop ul{list-style:none;padding:0;margin:0;}
 .dh-buy .tip-pop li{font-size:14px;color:#666;line-height:1.9;white-space:nowrap;}
@@ -691,7 +694,7 @@ a:hover .mega-new{text-decoration:none;}
 .dsec-h{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;}
 .dsec h3{font-family:var(--display);font-weight:800;font-size:24px;}
 .dsec-h .more{font-size:13px;color:#8a8a8a;display:flex;align-items:center;gap:4px;}
-.rfilter{display:flex;gap:10px;flex-wrap:nowrap;margin-bottom:16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;}
+.rfilter{display:flex;gap:10px;flex-wrap:nowrap;margin-bottom:16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-user-select:none;user-select:none;}/* user-select:none → 탭 텍스트 선택이 마우스 가로 드래그-스크롤을 가로채지 않게(다른 작동 밴드와 동일) */
 .rfilter::-webkit-scrollbar{display:none;}
 .rfilter a{flex:none;white-space:nowrap;font-size:14px;font-weight:500;color:#a9a9a9;padding:8px 16px;border-radius:9999px;cursor:pointer;}
 .rfilter a:hover{background:var(--ink);color:#fff;}
