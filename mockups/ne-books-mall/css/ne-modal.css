@@ -1,0 +1,46 @@
+/* ============================================================
+   NE_Books 공용 모달 (Figma node 678:8022 기준)
+   - 독립 컴포넌트: 기존 팝업(.rev-modal/.lex-sheet/.qty-sheet 등)과 클래스가 달라 영향 없음
+   - 공용 layout.css/tokens.css 미수정 (별도 파일로 격리)
+   - 스펙: 흰 카드 / border 1px #eee / radius 16 / padding 40(토큰, Figma 41은 드리프트) / gap 24
+           제목 22/700 #1D1717(+X닫기 우측) · 본문 Pretendard 14/lh22 #666 · 버튼 44(아웃라인#1D1717 / 레드#E83828)
+   ============================================================ */
+.ne-modal-dim{
+  position:fixed; inset:0; z-index:1000;
+  background:rgba(0,0,0,.45);
+  display:none; align-items:center; justify-content:center;
+  padding:20px;
+}
+.ne-modal-dim.on{ display:flex; }
+
+.ne-modal{
+  width:100%; max-width:460px;
+  background:#fff; border:1px solid #eee; border-radius:16px;
+  padding:40px;
+  display:flex; flex-direction:column; gap:24px;
+  box-shadow:0 16px 48px rgba(0,0,0,.18);
+  font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo',sans-serif; /* 본문=Pretendard */
+}
+.ne-modal-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+/* 제목=Paperlogy(디자인시스템 --display) */
+.ne-modal-title{ margin:0; font-family:'Paperlogy','Pretendard','Noto Sans KR',sans-serif; font-size:22px; line-height:1.2; font-weight:700; color:#1D1717; word-break:keep-all; }
+.ne-modal-x{ flex:none; width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+  border:0; background:none; cursor:pointer; border-radius:8px; color:#1D1717; padding:0; }
+.ne-modal-x svg{ width:26px; height:26px; display:block; }
+
+.ne-modal-body{ margin:0; font-size:14px; line-height:22px; color:#666; word-break:keep-all; }
+
+.ne-modal-btns{ display:flex; gap:8px; }
+.ne-modal-btn{ flex:1 0 0; min-width:120px; height:44px;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:8px; font-size:14px; font-weight:500; letter-spacing:-0.14px;
+  cursor:pointer; font-family:inherit; }
+.ne-modal-btn.sub{ background:#fff; border:1px solid #1D1717; color:#1D1717; }
+.ne-modal-btn.main{ background:#E83828; border:0; color:#fff; }
+
+/* 모바일: 버튼 min-width 완화(좁은 화면에서 2버튼 유지) */
+@media (max-width:420px){
+  .ne-modal{ padding:28px 24px; }
+  .ne-modal-title{ font-size:20px; }
+  .ne-modal-btn{ min-width:0; }
+}
