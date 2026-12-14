@@ -561,10 +561,9 @@ a:hover .mega-new{text-decoration:none;}
   .page-study .pcover-cart{right:28px;bottom:16px;width:42px;height:42px;}
   .page-study .pcover .pcover-cart img{width:18px;height:18px;}
   .page-study .ptitle{font-size:22px;margin-top:16px;line-height:1.25;}
-  .page-study .pres-item{width:88px;height:92px;padding:14px 6px;}
-  .page-study .pres-ic.qr{width:34px;height:34px;}
-  .page-study .pres-item{justify-content:center;}
-  .page-study .pres-lb{margin-top:12px;line-height:1.1;}
+  .page-study .pres-item{width:88px;height:88px;padding:14px 6px;}
+  .page-study .pres-ic,.page-study .pres-ic.qr{width:34px;height:34px;}/* 좁은 폭: QR뿐 아니라 모든 자료 아이콘을 함께 축소 */
+  .page-study .pres-lb{line-height:1.1;}/* margin-top:auto(기본) 상속 → 2줄 라벨이 아이콘에 자연스럽게 붙어 기본 폭과 동일한 간격 */
   .page-study .pres-tutor{width:94px;height:92px;}
   /* 교재 상세: 좁은 폭 → 커버 축소 + 오른쪽 정보 폭 확대 */
   .page-detail .dt-hero{grid-template-columns:400px minmax(0,1fr);column-gap:40px;padding-bottom:56px;}
