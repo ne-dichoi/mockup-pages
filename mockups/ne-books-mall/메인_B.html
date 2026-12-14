@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/layout.css?v=20260815hj">
 <script src="js/layout.js?v=20260815he" defer></script>
 <script src="js/search.js?v=20260815he" defer></script>
-<link rel="stylesheet" href="css/main-b.css?v=20260815gy">
+<link rel="stylesheet" href="css/main-b.css?v=20260815gz">
 </head>
 <body class="page-index page-main2">
 
@@ -34,9 +34,9 @@
             <a class="mb-cat-item" href="리스트_교재구매.html" data-cat="2"><span class="lb">고등 영어</span><span class="chev" aria-hidden="true"></span></a>
           </div>
           <div class="mb-cat-grp">
-            <a class="mb-cat-item" href="세미나상세.html" data-cat="3"><span class="lb">혼강 세미나</span><span class="chev" aria-hidden="true"></span></a>
-            <a class="mb-cat-item" href="리스트_교재구매.html" data-cat="4"><span class="lb">예비 중등 추천</span><span class="chev" aria-hidden="true"></span></a>
-            <a class="mb-cat-item" href="#" data-cat="5"><span class="lb">온라인 레벨테스트</span><span class="chev" aria-hidden="true"></span></a>
+            <a class="mb-cat-item" href="#" data-cat="3"><span class="lb">NE Books 교재몰 오픈</span><span class="chev" aria-hidden="true"></span></a>
+            <a class="mb-cat-item" href="#" data-cat="4"><span class="lb">문법 문제 출제 서비스</span><span class="chev" aria-hidden="true"></span></a>
+            <a class="mb-cat-item" href="#" data-cat="5"><span class="lb">어휘 시험 출제 서비스</span><span class="chev" aria-hidden="true"></span></a>
           </div>
         </nav>
       </aside>
@@ -823,12 +823,12 @@
     var catNav=document.getElementById('mbCatNav');
     var catItems=catNav?[].slice.call(catNav.querySelectorAll('.mb-cat-item')):[];
     var CATS=[
-      {type:'series',theme:'g',more:'ELT 전체보기',title:'스스로 읽는 힘을 키워주는 Phonics Code',series:['Phonics Code','Read it','Subject Link','주니어 리딩튜터','능률Voca초등']},
+      {type:'series',theme:'g',more:'ELT 전체보기',title:'스스로 읽는 힘을 키우는 ELT 시리즈',series:['Phonics Code','Read it','Subject Link','주니어 리딩튜터','능률Voca초등']},
       {type:'series',theme:'b',more:'초/중등 전체보기',title:'내신부터 서술형까지, 중등 영어 완성',series:['중학영문법총정리','능률VOCA','리딩튜터','열중 중학영어','1316 GRAMMAR']},
       {type:'series',theme:'y',more:'고등 전체보기',title:'수능 실전 감각을 키우는 고등 라인업',series:['올림포스','능률VOCA 수능','빠른독해 바른독해','수능만만','블랙라벨']},
-      {type:'event',theme:'p',label:'SEMINAR',title:'2학기, 함께 준비하는 혼공 강의 세미나',sub:'신학기 수업 전략을 한 자리에서 만나보세요.',cta:'세미나 신청하기',href:'세미나상세.html',img:'evbn_3.png'},
-      {type:'event',theme:'o',label:'예비중 추천',title:'중학 대비, 지금 시작하세요',sub:'예비중 필수 교재를 한 번에 준비하세요.',cta:'추천 교재 보기',href:'리스트_교재구매.html',img:'evbn_2.png'},
-      {type:'event',theme:'b',label:'이벤트',title:'온라인 영어 레벨테스트 NELT 무료체험',sub:'수준별 진단으로 딱 맞는 학습을 시작하세요.',cta:'무료체험 하기',href:'https://www.netutor.co.kr/english/pages/membership/nelt_q.asp',img:'evbn_1.png'}
+      {type:'event',bg:'#FFF7EB',ink:'#1D1717',label:'이벤트',title:'오픈 기념 이벤트\nNE Books 교재몰',sub:'오픈 전에는 알림 신청하고 즉석 추첨 결과를 바로 확인하고,\n오픈 후에는 축하 메시지를 남기고 추첨에 응모하세요.',cta:'',href:'#',img:'fig_gfx_open_t.png'},
+      {type:'event',bg:'#95A1D6',ink:'#1D1717',label:'NEW',title:'문법 문제 출제 서비스\n지금 2개월 무료',sub:'교과서·교재 기반 출제부터 쌍둥이 문항 생성까지,\n초·중고 학년별 수준과 문항 난이도를 자유롭게 설정하세요',cta:'',href:'#',img:'fig_gfx_grammar_t.png'},
+      {type:'event',bg:'#1B2A4E',ink:'#FFFFFF',label:'NEW',title:'전단원 시험지를 한번에\n어휘 시험 출제 서비스',sub:'교재 한 권의 전 단원 시험지를 한 번에 출제하세요',cta:'',href:'#',img:'fig_gfx_vocab_t.png'}
     ];
     function bookHTML(nm,i){
       return '<div class="mb-bn-book"><div class="cv"><img src="assets/'+COVERS[i%COVERS.length]+'" alt=""><button type="button" class="cart" aria-label="장바구니 담기"></button></div>'
@@ -837,13 +837,13 @@
     function seriesBooks(cat,si){ var s=cat.series[si],out=''; for(var i=0;i<5;i++){ out+=bookHTML(s+' '+(i+1),i); } return out; }
     function bannerHTML(cat,ci){
       if(cat.type==='event'){
-        var ebg=cat.img?(';background-image:url(assets/'+cat.img+');background-repeat:no-repeat;background-position:right center;background-size:auto 100%'):'';
-        var edeco=cat.img?'':'<div class="mb-ev-deco" aria-hidden="true"><i></i><i></i><i></i></div>';
-        return '<article class="mb-bn '+cat.theme+' mb-bn-event" data-href="'+cat.href+'" style="cursor:pointer'+ebg+'">'
+        var ebg=cat.img?(';background-image:url(assets/'+cat.img+');background-repeat:no-repeat;background-position:right center;background-size:auto 100%;background-origin:border-box'):'';
+        return '<article class="mb-bn mb-bn-event" data-href="'+cat.href+'" style="cursor:pointer;background-color:'+(cat.bg||'#ececec')+';color:'+(cat.ink||'#1d1717')+ebg+'">'
           +'<div class="mb-ev-tx"><span class="mb-ev-lb">'+esc(cat.label)+'</span>'
-          +'<h3 class="mb-ev-t">'+esc(cat.title)+'</h3><p class="mb-ev-sub">'+esc(cat.sub)+'</p>'
-          +'<a class="mb-ev-cta" href="'+cat.href+'">'+esc(cat.cta)+'</a></div>'
-          +edeco+'</article>';
+          +'<h3 class="mb-ev-t">'+esc(cat.title).replace(/\n/g,'<br>')+'</h3>'
+          +(cat.sub?'<p class="mb-ev-sub">'+esc(cat.sub).replace(/\n/g,'<br>')+'</p>':'')
+          +(cat.cta?'<a class="mb-ev-cta" href="'+cat.href+'">'+esc(cat.cta)+'</a>':'')+'</div>'
+          +'</article>';
       }
       var tabs=cat.series.map(function(t,ti){return '<button type="button" class="mb-tab'+(ti===0?' on':'')+'" data-si="'+ti+'">'+esc(t)+'</button>';}).join('');
       return '<article class="mb-bn '+cat.theme+'" data-ci="'+ci+'">'
@@ -1000,7 +1000,7 @@
     function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
     /* 시리즈 배너: 서브탭(ELT/초중등/고등)으로 테마·시리즈 전환, pill로 표지 교체 */
     var SERIES=[
-      {cat:'ELT',theme:'bm-g',title:'스스로 읽는 힘을 키워주는 Phonics Code',more:'ELT 전체보기',pills:['Phonics Code','Read it','Subject Link','주니어 리딩튜터','능률Voca초등']},
+      {cat:'ELT',theme:'bm-g',title:'스스로 읽는 힘을 키우는 ELT 시리즈',more:'ELT 전체보기',pills:['Phonics Code','Read it','Subject Link','주니어 리딩튜터','능률Voca초등']},
       {cat:'초/중등 영어',theme:'bm-b',title:'내신부터 서술형까지, 중등 영어 완성',more:'초/중등 전체보기',pills:['중학영문법총정리','능률VOCA','리딩튜터','열중 중학영어','1316 GRAMMAR']},
       {cat:'고등 영어',theme:'bm-y',title:'수능 실전 감각을 키우는 고등 라인업',more:'고등 전체보기',pills:['올림포스','능률VOCA 수능','빠른독해 바른독해','수능만만','블랙라벨']}
     ];
@@ -1040,15 +1040,15 @@
     playCat();
     /* 프로모션 배너 (하단): 둥근 카드 peek 캐러셀 */
     var PROMOS=[
-      {img:'evbn_1.png',color:'#3269a4',lb:'이벤트',t:'온라인 영어 레벨테스트\nNELT 무료체험',href:'https://www.netutor.co.kr/english/pages/membership/nelt_q.asp'},
-      {img:'evbn_3.png',color:'#6c4bd1',lb:'세미나',t:'2학기, 함께 준비하는\n혼공 강의 세미나',href:'세미나상세.html'},
-      {img:'evbn_2.png',color:'#f0821e',lb:'예비중 추천',t:'중학 대비,\n지금 시작하세요',href:'리스트_교재구매.html'}
+      {img:'fig_gfx_open_t.png',color:'#FFF7EB',ink:'#1D1717',lb:'이벤트',t:'NE Books\n오픈이벤트',href:'#'},
+      {img:'fig_gfx_grammar_t.png',color:'#95A1D6',ink:'#1D1717',lb:'NEW',t:'문법 문제 출제\n2개월 무료',href:'#'},
+      {img:'fig_gfx_vocab_t.png',color:'#1B2A4E',ink:'#FFFFFF',lb:'NEW',t:'어휘 시험 출제\n무료 제공',href:'#'}
     ];
     var track=document.getElementById('bmPromoTrack'), n=PROMOS.length;
     function pbnHTML(p,i){
-      var bg=p.img?('background-image:url(assets/'+p.img+');background-color:'+p.color):('background-color:'+p.color);
+      var bg=p.img?('background-image:url(assets/'+p.img+');background-color:'+p.color+';background-size:auto 100%'):('background-color:'+p.color);
       var deco=p.img?'':'<div class="deco" aria-hidden="true"><i></i><i></i><i></i></div>';
-      return '<a class="bm-pbn" href="'+p.href+'"'+(/^https?:/.test(p.href)?' target="_blank" rel="noopener"':'')+' style="'+bg+'"><div class="tx"><span class="lb">'+esc(p.lb)+'</span><span class="t">'+esc(p.t).replace(/\n/g,'<br>')+'</span></div>'+deco+'<span class="bm-pbn-ind">'+((i%n)+1)+' / '+n+'</span></a>';
+      return '<a class="bm-pbn" href="'+p.href+'"'+(/^https?:/.test(p.href)?' target="_blank" rel="noopener"':'')+' style="color:'+(p.ink||'#fff')+';'+bg+'"><div class="tx"><span class="lb">'+esc(p.lb)+'</span><span class="t">'+esc(p.t).replace(/\n/g,'<br>')+'</span></div>'+deco+'<span class="bm-pbn-ind">'+((i%n)+1)+' / '+n+'</span></a>';
     }
     /* 무한 루프 + 양쪽 peek(index 상단 롤링과 동일): 3세트(클론) 렌더 후 '가운데 세트'에서 시작 →
        항상 왼쪽=이전 배너, 오른쪽=다음 배너가 노출. 오른쪽→왼쪽으로 끊김 없이 순환(가장자리 도달 시 가운데로 순간 복귀). */
