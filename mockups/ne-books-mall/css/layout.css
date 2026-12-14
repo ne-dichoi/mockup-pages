@@ -873,10 +873,9 @@ a:hover .mega-new{text-decoration:none;}
 .sel-actions .chk{width:16px;height:16px;border:1px solid #d9d9d9;border-radius:5px;background:#fff; appearance:none;-webkit-appearance:none;margin:0;cursor:pointer;flex:none;}
 .sel-actions .chk:hover{border-color:#b9b9b9;}
 .sel-actions .btn{border:1px solid #4d4e4d;border-radius:8px;padding:16px 24px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;}
-.rev-top{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:0 0 24px 0;border-bottom:1px solid var(--line);}
-.rev-notice{flex:1 1 auto;min-width:0;}
-.rev-notice p{font-size:14px;color:#666;line-height:1.7;}
-.rev-notice .hl{color:var(--red);}
+/* 후기 헤더: 안내문구 제거 후, 헤더(타이틀+버튼) 바로 아래에 구분선. 타이틀 밑선을 버튼 하단선에 맞춰 하단 정렬 */
+#s-review .dsec-h{margin-bottom:0;padding-bottom:24px;border-bottom:1px solid var(--line);align-items:flex-end;}
+#s-review .dsec-h h3{line-height:1;}/* 24px 글씨 line-box 여백 제거 → 글자 밑선이 버튼 하단선과 일치 */
 .rev-write{flex:none;background:transparent;border:1px solid #4d4e4d;color:var(--ink);font-size:14px;font-weight:500;padding:16px 24px;border-radius:8px;white-space:nowrap;cursor:pointer;}
 .rev-write:hover{background:var(--gray-bg);}
 .rev-item{border-bottom:1px solid var(--line);}
