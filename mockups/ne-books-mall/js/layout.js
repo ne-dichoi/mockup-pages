@@ -905,3 +905,41 @@
     if(act){ e.preventDefault(); openWin(); return; }
   });
 })();
+
+/* 교재 표지 없음 → 회색 박스 + NE Books BI 플레이스홀더 (메인 .m2-card .box; 리스트/상세와 동일) */
+(function(){
+  function markEmpty(img){
+    if(!img || !img.closest) return;
+    var box=img.closest('.box');
+    if(box && box.closest('.m2-card')) box.classList.add('is-empty');
+  }
+  /* 로드 실패(깨진 이미지): error는 버블링 안 하므로 캡처 단계에서 수신 */
+  document.addEventListener('error',function(e){
+    var t=e.target;
+    if(t && t.tagName==='IMG') markEmpty(t);
+  },true);
+  function scan(root){
+    var imgs=(root||document).querySelectorAll('.m2-card .box>img');
+    for(var i=0;i<imgs.length;i++){
+      var img=imgs[i], src=img.getAttribute('src');
+      if(!src || src==='#' || (img.complete && img.naturalWidth===0)) markEmpty(img);
+    }
+  }
+  function init(){
+    scan(document);
+    /* JS로 뒤늦게 렌더되는 카드(캐러셀/찜/최근본 등) 대비 */
+    if(window.MutationObserver && document.body){
+      var pending=false;
+      var mo=new MutationObserver(function(muts){
+        for(var i=0;i<muts.length;i++){
+          if(muts[i].addedNodes && muts[i].addedNodes.length){
+            if(!pending){ pending=true; requestAnimationFrame(function(){ pending=false; scan(document); }); }
+            break;
+          }
+        }
+      });
+      mo.observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();

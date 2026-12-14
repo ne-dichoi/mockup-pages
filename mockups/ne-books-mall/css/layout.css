@@ -898,6 +898,9 @@ a:hover .mega-new{text-decoration:none;}
 .rev-more:hover{background:var(--gray-bg);}
 .rev-more .rev-more-n{color:#4d4e4d;font-weight:400;}
 .rev-more-ic{width:16px;height:16px;display:block;}
+/* 메인 상품 카드(.m2-card .box): 표지 없음 → 회색 박스 안에 NE Books BI (리스트/상세와 동일) */
+.m2-card .box.is-empty>img{display:none;}
+.m2-card .box.is-empty::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56%;max-width:132px;aspect-ratio:158.78 / 28.74;background:#CBCBCB;-webkit-mask:url('../assets/header_logo.svg') center/contain no-repeat;mask:url('../assets/header_logo.svg') center/contain no-repeat;}
 .ntable.ntable-wide th{width:200px;}
 .rev-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:40px 20px;background:rgba(0,0,0,.45);}
 .rev-modal.open{display:flex;}
