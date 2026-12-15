@@ -349,7 +349,7 @@ function build(preview, only){
   const lis = items.map(i=>`<li style="flex:0 0 100%;max-width:100%"><img src="${esc(src(i.src))}" alt="" loading="lazy"></li>`).join('');
   const pager = items.map((i,k)=>`<a data-slide-index="${k}" href="#"${k===0?' class="active"':''}><img src="${esc(src(i.src))}" alt="" loading="lazy"></a>`).join('');
   const uses = S.uses.map(u=>u.trim()).filter(Boolean).map((u,k)=>`<li>${esc(/^\d+\)/.test(u)?u:(k+1)+') '+u)}</li>`).join('');
-  const links = S.links.filter(l=>l.label||l.url).map(l=>`<a href="${esc(l.url)}" class="btn_check">${esc(l.label||'연계 자료 다운로드')}</a>`).join('');
+  const links = S.links.filter(l=>l.label||l.url).map(l=>`<a href="${esc(l.url)}"${l.url&&!isOurFile(l.url)?' target="_blank" rel="noreferrer"':''} class="btn_check">${esc(l.label||'연계 자료 다운로드')}</a>`).join('');
   const notices = S.notices.map(n=>n.trim()).filter(Boolean).map(n=>`<li>${esc(n)}</li>`).join('');
   const desc = esc(S.desc).replace(/\n/g,'<br>');
   const top =
@@ -1005,6 +1005,8 @@ function prodRows(editor){
     <button type="button" class="add" data-prod-add>+ 새 카드 추가</button>
     ${many?'<div class="note">카드마다 소개 페이지가 따로 만들어져요. <b>편집</b>을 누르거나 미리보기의 새 카드를 누르면 그 카드로 바뀌어요.</div>':''}`;
 }
+const linkMode = l => l.mode || (l.file ? 'file' : (l.url ? 'url' : 'file'));
+const isOurFile = u => /^https?:\/\/([\w-]+\.)*neungyule\.com\//.test(u||'');   // 사내 서버(upfile·pic) 파일은 지금처럼 같은 창
 function docRow(l,i){
   const f = l.file ? docs.get(l.file) : null, kb = f ? (f.size>1048576 ? (f.size/1048576).toFixed(1)+'MB' : Math.max(1,Math.round(f.size/1024))+'KB') : '';
   const badName = l.file && /[\s#?%&+]/.test(l.file);
@@ -1014,9 +1016,11 @@ function docRow(l,i){
         <button type="button" class="ico" data-doc="${i}" style="flex:none;padding:0 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>파일 변경</button><button type="button" class="ico x" data-doc-del="${i}" title="파일 삭제" aria-label="파일 삭제">✕</button></div>
       ${badName?'<div class="warn">파일 이름에 띄어쓰기나 특수문자(# ? % & +)가 있어요. 링크가 깨질 수 있으니 _ 로 바꿔서 다시 올려 주세요. (예: NE능률_탕후루중국어_자료.zip)</div>':''}`
     : `<div class="drop" data-doc="${i}" role="button" tabindex="0"><div class="big">내 PC의 자료 파일 올리기</div><div class="small">zip·pdf 등 · 눌러서 고르거나 끌어다 놓기</div></div>`;
-  return `${fileBox}
-    ${l.file?'':`<details class="adv" style="margin-top:8px"${l.url?' open':''}><summary>이미 서버에 있는 파일이면 주소 넣기</summary>
-      <input type="url" data-link-url="${i}" value="${esc(l.url)}" placeholder="${DOC_BASE}....zip"></details>`}`;
+  const mode = linkMode(l);
+  const seg = `<div class="seg" style="margin-bottom:8px">${[['file','내 PC 파일 올리기'],['url','링크 주소 넣기']].map(([k,t])=>`<button type="button" data-link-mode="${i}:${k}" class="${mode===k?'on':''}">${t}</button>`).join('')}</div>`;
+  if (mode==='url') return `${seg}<input type="url" data-link-url="${i}" value="${esc(l.url)}" placeholder="https://... (구글 드라이브·자료실·서버 파일 주소)">
+    <div class="note">누르면 이 주소가 열리거나 받아져요. 다른 사이트 주소면 새 창으로 열려요.</div>`;
+  return `${seg}${fileBox}`;
 }
 function bannerRow(){
   const list = banners(), n = list.length, edited = Array.isArray(S.banners) && S.banners.length;
@@ -1173,6 +1177,7 @@ document.addEventListener('click', async e=>{
   if (b.id==='add-use'){ S.uses.push(''); return changed(true); }
   if (d.delUse!=null){ S.uses.splice(+d.delUse,1); if(!S.uses.length)S.uses.push(''); return changed(true); }
   if (b.id==='add-link'){ S.links.push({label:'연계 자료 다운로드',url:''}); return changed(true); }
+  if (d.linkMode){ const [i,m]=d.linkMode.split(':'), l=S.links[+i]; if(l && linkMode(l)!==m){ if(m==='url'){ if(l.file){ l.file=''; l.url=''; } } else { l.url=''; } l.mode=m; } return changed(true); }
   if (d.docDel!=null){ const l=S.links[+d.docDel]; if(l){ l.file=''; l.url=''; } return changed(true); }
   if (d.delLink!=null){ S.links.splice(+d.delLink,1); return changed(true); }
   if (b.id==='add-notice'){ S.notices.push('- '); return changed(true); }
@@ -1244,7 +1249,7 @@ let replaceTarget='', docTarget=-1;
 function putDoc(f, i){
   f = nfc(f);
   const l = S.links[i]; if (!l || !f) return;
-  docs.set(f.name, f); l.file = f.name; l.url = docBase() + f.name.replace(/ /g,'%20');   // 사이트의 기존 자료처럼 한글 파일명은 그대로
+  docs.set(f.name, f); l.file = f.name; l.mode = 'file'; l.url = docBase() + f.name.replace(/ /g,'%20');   // 사이트의 기존 자료처럼 한글 파일명은 그대로
   toast(`자료 파일 "${f.name}" 을 넣었어요 · 다운로드 zip에 같이 들어가요`); changed(true);
 }
 document.addEventListener('change', e=>{ if (e.target.id==='f-doc' && e.target.files[0]) putDoc(e.target.files[0], docTarget); });
