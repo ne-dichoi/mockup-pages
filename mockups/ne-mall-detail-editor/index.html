@@ -230,7 +230,11 @@ const sample = () => ({
 
 // 상품(새 카드 + 소개 페이지)은 여러 개. 지금 편집 중인 상품 값은 S 바로 아래에, 전체 목록은 S.prods(지금 상품은 저장 때 동기화).
 const newPid = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const PROD_KEYS = [...Object.keys(blank()), 'cardNo','cardTit','cardDesc','pid','existing'];
+const PROD_KEYS = [...Object.keys(blank()), 'cardNo','cardTit','cardDesc','pid','existing','base','footRaw'];
+// 불러온 기존 상품이 처음 그대로인지 (그대로면 다운로드에서 빠짐)
+const SIG_SKIP = ['pid','base','existing','cardNo','cardTit','cardDesc','fileName'];
+const prodSig = p => JSON.stringify(PROD_KEYS.filter(k=>!SIG_SKIP.includes(k)).map(k=>p[k]));
+const untouched = p => !!(p && p.existing && p.base && p.base===prodSig(p));
 const pick = p => JSON.parse(JSON.stringify(Object.fromEntries(PROD_KEYS.map(k=>[k,p[k]]))));
 // 예전 형식(video 1개) → videos 배열
 function fix(st){ if(!st.pid) st.pid=newPid(); if(!Array.isArray(st.prods)) st.prods=[];
@@ -330,7 +334,7 @@ async function sliceBlobs(d){
 const lkStyle = k => k.raw!=null ? k.raw : `display:block;position:absolute;left:${r2(k.l)}%;top:${r2(k.t)}%;width:${r2(k.wp)}%;padding-bottom:${r2(k.hp)}%`;
 const isOn = v => v!==false;
 /* ---------- HTML 생성 ---------- */
-function build(preview){
+function build(preview, only){
   const L = LANG[S.lang]||LANG.cn;
   const src = s => preview ? viewSrc(s) : s;
   const items = S.items.filter(i=>i.src);
@@ -397,7 +401,10 @@ function build(preview){
       });
     }
   });
-  const bottom = `<div class="con_footer"><div class="con">\n${divs.join('\n')}\n</div></div>`;
+  if (only==='top') return top.slice(`<div class="view_box ${S.lang}">`.length).replace(/^\n/,'');   // 기존 상품: view_box 안 상단(.clear)만
+  const bottom = S.footRaw
+    ? (preview ? `<div class="ed-locked"><em class="ed-locked-tag">기존 하단 상세 · 사이트 그대로예요 (에디터에서 고치지 않아요)</em>${S.footRaw}</div>` : S.footRaw)
+    : `<div class="con_footer"><div class="con">\n${divs.join('\n')}\n</div></div>`;
   return `${top}\n${bottom}\n</div>`;
 }
 const SITE_CSS = `
@@ -441,8 +448,12 @@ ul,ol,dl,dd,p,h4{margin:0;padding:0;list-style:none}a{text-decoration:none}
 .mall_wrap .con_footer>.con>div{position:relative}
 .mall_wrap .con_footer>.con>div .ytb_box{width:75%;padding-bottom:42.18%}
 .mall_wrap .con_footer>.con>div iframe{width:100%;height:100%;position:absolute;top:0;left:0}
-.mall_wrap iframe{border:0}.mall_wrap .con_footer>.con img{display:block;width:100%}`;
+.mall_wrap iframe{border:0}.mall_wrap .con_footer>.con img{display:block;width:100%}
+.mall_wrap .en_footer{border-top:1px solid #7e7e7e}.mall_wrap .en_footer .teps{display:flex;justify-content:center;gap:8px;padding:24px 0 0}.mall_wrap .en_footer .teps li a{display:block;padding:10px 28px;border-radius:30px;background:#f2f2f2;color:#1e1e1e;font-weight:500}.mall_wrap .en_footer .teps li.on a{background:#694bc8;color:#fff}
+.mall_wrap .en_footer .con{width:800px;margin:0 auto}.mall_wrap .en_footer .con>div,.mall_wrap .en_footer .con{position:relative}.mall_wrap .en_footer .con img{display:block;width:100%}
+.mall_wrap .video_item{position:absolute;left:12.5%;width:75%;padding-bottom:42.18%}.mall_wrap .video_item iframe{position:absolute;top:0;left:0;width:100%;height:100%}`;
 const EDIT_CSS = `
+.ed-locked{position:relative;opacity:.55;pointer-events:none}.ed-locked-tag{position:sticky;top:8px;display:block;width:max-content;margin:12px auto -40px;z-index:5;background:#1E1E1E;color:#fff;font:700 14px/32px sans-serif;font-style:normal;padding:0 16px;border-radius:16px;opacity:1}
 .ytb_box{cursor:move}
 .ed-frame{position:absolute;inset:0;outline:3px dashed #e33;outline-offset:-3px;background:rgba(255,40,40,.10);pointer-events:none}
 .ed-handle{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;background:#e33;border:2px solid #fff;border-radius:50%;cursor:nwse-resize}
@@ -597,11 +608,15 @@ async function openExisting(l, n){
   if (had){ loadProd(had.pid); return go(); }
   const D = await loadDetails(), html = D && D.pages && D.pages[l] && D.pages[l][String(n)];
   if (!html) return note(`"${unesc(it[2])}" 소개 페이지 내용을 아직 못 받았어요.\n\n저장소 Actions 탭 › 교구몰 목록 갱신 › Run workflow 를 한 번 눌러 주세요. 사이트의 소개 페이지를 읽어 와요.`);
-  if (/class="en_footer"|class="content_box type2"|\btab=\d/.test(html)) return note(`"${unesc(it[2])}" 소개 페이지는 아래쪽이 탭(구성물·후기·관련 영상)으로 된 다른 형식이라 에디터로 고칠 수 없어요.\n\n이 상품은 퍼블리싱 담당자에게 수정 요청해 주세요. (목록 문구는 ✎로 고칠 수 있어요)`);
   let s; try { s = parseHtml(html); } catch(e){ return note('소개 페이지를 읽지 못했어요. 사이트 구조가 달라졌을 수 있어요.'); }
-  if (!(await ask(`"${unesc(it[2])}" 소개 페이지를 불러와서 고칠까요?\n\n지금 사이트 내용(${(D.date||'').slice(0,10)} 기준)이 입력 칸에 채워져요. 다운로드하면 ${LANG[l].site}/mall/${n} 페이지를 바꿀 파일이 나와요.`, {ok:'불러오기'}))) return;
+  if (!(await ask(`"${unesc(it[2])}" 소개 페이지를 불러와서 고칠까요?\n\n지금 사이트 내용(${(D.date||'').slice(0,10)} 기준)이 입력 칸에 채워져요. 상단(상품 사진·상품 정보)만 고칠 수 있고, 하단 상세는 사이트 그대로예요.`, {ok:'불러오기'}))) return;
+  const foot = new DOMParser().parseFromString(html,'text/html').querySelector('.view_box > .con_footer, .view_box > .en_footer');
+  s.footRaw = foot ? foot.outerHTML : ''; s.details = []; s.head = false;   // 하단은 사이트 그대로 (고치지 않음)
+  const imgSize = src => new Promise(r=>{ const im=new Image(); im.onload=()=>r({w:im.naturalWidth,h:im.naturalHeight}); im.onerror=()=>r(null); im.src=src; });
+  for (const d of s.details) for (const v of d.videos) if (v.b!=null){ const z=await imgSize(d.src); v.t = z&&z.h ? Math.max(0, Math.round((100 - v.b - v.hp*z.w/z.h)*100)/100) : 0; }   // 사이트가 아래 기준(bottom)으로 둔 영상 → 위 기준으로
+  s.details.forEach(d=>d.videos.forEach(v=>{ delete v.b; }));
   leaveCur(); if (isEmptyProd(S)) S.prods = S.prods.filter(q=>q.pid!==S.pid);   // 비어 있던 새 카드는 지움
-  const p = Object.assign(s, {lang:l, pid:newPid(), cardNo:'', cardTit:'', cardDesc:'', thumb, thumbBase:thumb.replace(/[^/?]+(\?.*)?$/,''), fileName:`${LANG[l].site}_mall_${n}`, existing:true});
+  const p = Object.assign(s, {lang:l, pid:newPid(), cardNo:'', cardTit:'', cardDesc:'', thumb, thumbBase:thumb.replace(/[^/?]+(\?.*)?$/,''), fileName:`${LANG[l].site}_mall_${n}`, existing:true}); p.base = prodSig(p);
   S.prods.push(pick(p)); Object.assign(S, pick(p)); S.listView = l;
   toast('기존 소개 페이지를 불러왔어요. 바꿀 곳만 고쳐 주세요.'); go();
 }
@@ -835,7 +850,8 @@ function _renderForm(){
     ${prods().length>1?`<label>만드는 상품 <small>· 카드마다 소개 페이지가 따로예요</small></label>
     <div class="seg" style="flex-wrap:wrap">${prods().map(p=>`<button type="button" data-prod="${p.pid}" class="${p===S?'on':''}">${esc(pName(p))}<small style="opacity:.6"> · ${LANG[p.lang].name}</small></button>`).join('')}</div>`:''}
     <label>언어 (이 상품이 들어갈 목록 · 색상 · 상단 공통 이미지)</label>
-    <div class="seg" id="seg-lang">${Object.entries(LANG).map(([k,v])=>`<button type="button" data-lang="${k}" class="${S.lang===k?'on':''}">${v.name}</button>`).join('')}</div>
+    ${S.existing?`<div class="note" style="margin-top:0">기존 상품이라 언어는 ${LANG[S.lang].name}로 고정이에요. · 소개 페이지 ${detailPath()}</div>`:''}
+    <div class="seg" id="seg-lang"${S.existing?' style="display:none"':''}>${Object.entries(LANG).map(([k,v])=>`<button type="button" data-lang="${k}" class="${S.lang===k?'on':''}">${v.name}</button>`).join('')}</div>
     ${field('파일 이름 (영문, 다운로드 파일명)','fileName',{ph:'tanghulu-chinese'})}
   </section>
   <section>
@@ -880,7 +896,10 @@ function _renderForm(){
       ${field('구매하기 링크 (G마켓 상품 주소)','buyUrl',{ph:'https://item.gmarket.co.kr/Item?goodscode=...'})}
     </div>
   </section>
-  <section>
+  ${S.existing?`<section>
+    <h2>하단 상세 이미지 <small>사이트 그대로</small></h2>
+    <div class="note" style="margin-top:0">기존 페이지라 하단 상세는 <b>사이트에 있는 그대로</b> 두고, 위 상단(상품 사진·상품 정보)만 바꿔요. 미리보기 아래쪽 흐린 부분이 지금 사이트 하단이에요.<br>하단 상세를 바꾸려면 퍼블리싱 담당자에게 요청해 주세요.</div>
+  </section>`:`<section>
     <h2>하단 상세 이미지 <small>폭 800px · 위에서 아래 순서</small></h2>
     <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:24px"><input type="checkbox" id="f_head" ${S.head?'checked':''}> 맨 위에 공통 이미지(1등 교과서 출판사 NE능률) 넣기 ${LANG[S.lang].head?'':'<span class="badge">영어는 공통 이미지 없음</span>'}</label>
     <div class="item grp"><div class="item-h"><b>상세 이미지</b><span>${S.details.length?`· ${S.details.length}장 · 위에서 아래 순서`:''}</span></div>
@@ -888,7 +907,7 @@ function _renderForm(){
       <div class="drop" data-pick="detail" role="button" tabindex="0" style="${S.details.length?'margin-top:8px':'margin-top:12px'}"><div class="big"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M16 5h6"/><path d="M19 2v6"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>상세 이미지 (폭 800px) 추가하기</div><div class="small">피그마 통이미지 한 장도 돼요 · 눌러서 고르거나 끌어다 놓기</div></div>
     </div>
     <div class="note">통이미지는 다운로드할 때 영상·링크를 피해 여러 장으로 나눠져요. (미리보기의 초록 점선)<br>이미지는 창을 닫으면 사라져요. 이어서 하려면 <b>작업 파일 ▾ › 저장하기</b>로 받아 두세요.</div>
-  </section>
+  </section>`}
   <input type="file" id="f-img" accept="image/*" multiple hidden><input type="file" id="f-one" accept="image/*" hidden><input type="file" id="f-doc" hidden>`;
 }
 let openTxt = '';   // 문구 편집을 펼친 기존 카드 'lang:번호'
@@ -961,10 +980,10 @@ function prodRows(editor){
     const del = (cur && isEmptyProd(p) && !many) ? '' : `<button type="button" class="ico x" data-prod-del="${p.pid}" title="카드 삭제" aria-label="카드 삭제">✕</button>`;
     if (cur) return `<div class="item" style="padding:16px${many?';box-shadow:inset 0 0 0 2px var(--red)':''}">
       <div class="item-h"><b>${p.existing?`기존 상품 · ${esc(pName(p))}`:many?`새 카드 ${i+1}`:'새 카드'}</b>${many?'<span class="badge ok">편집 중</span>':''}<span class="sp"></span>${del}</div>
-      ${p.existing?`<div class="note" style="margin-top:0">사이트에 이미 있는 상품이라 목록 카드는 그대로예요 (${LANG[p.lang].name} 목록 ${posOf(p)+1}번째 · 소개 페이지 ${detailPath(p)}). <b>② 소개 페이지</b>에서 바꿀 곳만 고쳐요. 목록 문구는 아래 카드 순서의 <b>✎</b>로 고쳐요.</div>`:editor}</div>`;
+      ${p.existing?`<div class="note" style="margin-top:0">사이트에 이미 있는 상품이라 목록 카드는 그대로예요 (${LANG[p.lang].name} 목록 ${posOf(p)+1}번째 · 소개 페이지 ${detailPath(p)}). <b>② 소개 페이지</b>에서 바꿀 곳만 고쳐요. 목록 문구는 아래 카드 순서의 <b>✎</b>로 고쳐요.</div><div class="note" style="color:${untouched(p)?'var(--muted)':'var(--red)'}">${untouched(p)?'아직 고친 곳이 없어요 · 이대로면 다운로드에서 빠져요':'고친 곳이 있어요 · 다운로드하면 이 소개 페이지 교체 파일이 들어가요'}</div>`:editor}</div>`;
     return `<div class="item" style="padding:10px 14px"><div class="row" style="gap:10px">
       ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
-      <div class="meta" style="flex:1;min-width:0"><b style="font-size:14px">${p.existing?'기존 상품':'새 카드 '+(i+1)} · ${esc(pName(p))}</b><span class="note" style="margin:0">${p.thumb?`${LANG[p.lang].name} 목록 ${posOf(p)+1}번째${inBase(p)?' · 최종 저장됨':''}`:'썸네일 없음 · 목록에 안 보여요'}</span></div>
+      <div class="meta" style="flex:1;min-width:0"><b style="font-size:14px">${p.existing?'기존 상품':'새 카드 '+(i+1)} · ${esc(pName(p))}</b><span class="note" style="margin:0">${p.existing?(untouched(p)?'고친 곳 없음 · 다운로드에서 빠짐':'소개 페이지 고침 · 다운로드에 들어감'):p.thumb?`${LANG[p.lang].name} 목록 ${posOf(p)+1}번째${inBase(p)?' · 최종 저장됨':''}`:'썸네일 없음 · 목록에 안 보여요'}</span></div>
       <button type="button" class="ico" data-prod="${p.pid}" style="flex:none;padding:0 12px">편집</button>${del}
     </div></div>`; }).join('')}</div>
     <button type="button" class="add" data-prod-add>+ 새 카드 추가</button>
@@ -1329,7 +1348,9 @@ document.querySelectorAll('img[src]').forEach(function(i){var n=nm(i.getAttribut
 document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href'),t=H[h];if(t){a.setAttribute('href',t[0]);if(t[1]){a.target='_blank';a.title=t[1];}return;}var n=nm(h);if(F[n])a.setAttribute('href',F[n]);});
 })();<\/script>`;
 }
-const pageFile = (F,H) => pageDoc(`${COPY_NOTE}\n${COPY_S}\n${exportHtml()}${COPY_E}\n${pvJs(F,H)}`, false);
+const pageFile = (F,H) => S.footRaw
+  ? pageDoc(`<!-- 이 파일을 그대로 열면 사이트처럼 보이는 확인용 화면이에요. 기존 페이지라 view_box 안 맨 위 <div class="clear"> 블록(상단 사진·상품 정보)만 바꿔요.\n     개발 서버에는 아래 ▼ 표시부터 ▲ 표시 사이만 넣어 주세요. 하단 상세(con_footer/en_footer)는 사이트 그대로 둬요. -->\n<div class="view_box ${S.lang}">\n${COPY_S}\n${build(false,'top')}\n${COPY_E}\n<!-- 아래 하단 상세는 사이트 그대로예요 (확인용 · 복사하지 않아요) -->\n${S.footRaw}\n</div>\n${pvJs(F,H)}`, false)
+  : pageDoc(`${COPY_NOTE}\n${COPY_S}\n${exportHtml()}${COPY_E}\n${pvJs(F,H)}`, false);
 // 목록은 한 파일: 탭 4개를 모두 담고 화면에서 바꿔 보기. 바뀐 탭만 복사 영역 표시.
 const TAB_ALL = [['all','전체',0],['en','영어',1],['cn','중국어',2],['jp','일본어',3]];
 function listFile(changed, F, H){
@@ -1350,7 +1371,11 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href*="#
 
 $('#b-dl').onclick=async()=>{
   syncCur();
-  const list = [S, ...prods().filter(p=>p!==S && !isEmptyProd(p))], multi = list.length>1;
+  const all = [S, ...prods().filter(p=>p!==S && !isEmptyProd(p))], skipped = all.filter(untouched);
+  const list = all.filter(p=>!untouched(p)), multi = list.length>1;
+  const listTouched = LIST_ORDER.some(l=>pendingOf(l).length||isListChanged(l)) || (Array.isArray(S.banners)&&S.banners.length);
+  if (!list.length && !listTouched) return note(skipped.length ? `불러온 기존 소개 페이지(${skipped.map(pName).join(', ')})에서 고친 곳이 없어요.\n고친 곳이 없는 페이지는 다운로드에 넣지 않아요.` : '다운로드할 내용이 없어요.');
+  if (skipped.length) toast(`고친 곳이 없는 기존 소개 페이지 ${skipped.length}개는 빼고 받아요`);
   const miss=[];
   for (const p of list) await withProd(p, ()=>{ const m=missOf(); if(m.length){ if(multi) miss.push(`[${pName(S)}]`); m.forEach(x=>miss.push((multi?'   ':'')+x)); } });
   if(miss.length && !(await ask((multi?`상품 ${list.length}개를 한 번에 받아요.\n\n`:'')+'아직 비어 있는 항목이 있어요:\n· '+miss.join('\n· ')+'\n\n그래도 다운로드할까요?', {ok:'그래도 다운로드'}))) return;
@@ -1358,7 +1383,7 @@ $('#b-dl').onclick=async()=>{
   toast('이미지를 정리하는 중이에요…');
   const zip=new JSZip(), rootPut=new Map(), used=new Set(), names=new Map(), hrefs=[];
   list.forEach(p=>{ const n=(p.fileName||'mall-detail').replace(/[^\w\-가-힣]/g,'_'); let k=n, i=2; while(used.has(k)) k=n+'_'+(i++); used.add(k); names.set(p.pid,k); });
-  const first = names.get(S.pid), lp = multi ? '' : first+'_';
+  const first = list.length ? names.get((list.includes(S)?S:list[0]).pid) : 'mall', lp = multi ? '' : first+'_';
   const tabs = LIST_ORDER.filter(l=>l===S.lang||pendingOf(l).length||isListChanged(l)).map(l=>[l,TAB_NAME[l]]).concat([['all','전체']]);
   const listName = `${lp}목록.html`, changedTabs = tabs.map(([t])=>t).filter(t=>t!=='all');
   let imgN=0, docN=0; const prodMd=[], allUps=[], rootUps=[], summary=[];
@@ -1445,12 +1470,12 @@ function mdProduct(no, name, file, ups){   // 지금 S = 이 상품
   return `## ${no}. 소개 페이지 — [${LANG[S.lang].name}] ${pName(S)}
 
 - **주소**: https://www.neteacher.co.kr${detailPath()} ${inBase(S)?'(기존 번호 · 페이지 교체)':'(새 페이지)'}
-- **넣을 코드**: \`${file}\` 안의 \`▼ 여기부터 복사\` ~ \`▲ 여기까지 복사\` 사이 (상단 상품 정보 view_box + 하단 상세 con_footer). 그 아래 스크립트는 PC 확인용이라 넣지 않아요.
+- **넣을 코드**: ${S.footRaw?`\`${file}\` 안의 \`▼ 여기부터 복사\` ~ \`▲ 여기까지 복사\` 사이 = **view_box 안 맨 위 \`<div class="clear">\` 블록(상단 사진·상품 정보)만** 이걸로 바꿔 주세요. **하단 상세(${/en_footer/.test(S.footRaw)?'en_footer':'con_footer'})는 사이트 그대로** 둬요.`:`\`${file}\` 안의 \`▼ 여기부터 복사\` ~ \`▲ 여기까지 복사\` 사이 (상단 상품 정보 view_box + 하단 상세 con_footer). 그 아래 스크립트는 PC 확인용이라 넣지 않아요.`}
 - **올릴 파일**: ${ups.length}개 (아래 "서버에 올릴 파일" 표)
 ${btns.length?`- **자료 버튼**: ${btns.map(l=>`"${l.label||'연계 자료 다운로드'}" → ${l.url||docBase()+l.file}${l.file&&!docs.has(l.file)?' (zip에 없음 · 다시 받아야 해요)':''}`).join(' / ')}
-`:''}- **영상**: ${vids.length?vids.map(v=>`${v.title||'영상'} (${ytId(v.id)||'ID 없음 → HTML에 주석'})`).join(' / '):'없음'}
+`:''}${S.footRaw?'':`- **영상**: ${vids.length?vids.map(v=>`${v.title||'영상'} (${ytId(v.id)||'ID 없음 → HTML에 주석'})`).join(' / '):'없음'}
 - **이미지 위 링크**: ${lks.length?'\n'+lks.map(x=>'  '+x).join('\n'):'없음'}
-${cut.length?`- **통이미지 나눔** (영상·링크를 피해 에디터가 잘랐어요)\n${cut.map(x=>'  '+x).join('\n')}\n`:''}${missImg.length?`- **zip에 없는 이미지** (이미 서버에 있거나 따로 받아야 해요)\n${missImg.map(x=>'  - '+x).join('\n')}\n`:''}${S.thumb?`- **모바일 목록용 값**: 상품명 "${S.title}" / 가격 ${S.price||'(미입력)'}원 / 태그 "${S.tag}"\n`:''}`;
+`}${cut.length?`- **통이미지 나눔** (영상·링크를 피해 에디터가 잘랐어요)\n${cut.map(x=>'  '+x).join('\n')}\n`:''}${missImg.length?`- **zip에 없는 이미지** (이미 서버에 있거나 따로 받아야 해요)\n${missImg.map(x=>'  - '+x).join('\n')}\n`:''}${S.thumb?`- **모바일 목록용 값**: 상품명 "${S.title}" / 가격 ${S.price||'(미입력)'}원 / 태그 "${S.tag}"\n`:''}`;
 }
 function mdList(changed, listName){
   const site=LANG[S.lang].site, out=[];
@@ -1494,7 +1519,7 @@ function parseHtml(text){
     const it={src,videos:[],links:[]};
     dv.querySelectorAll('.ytb_box').forEach(yb=>{ const st=yb.getAttribute('style')||'', g=k=>{const m=st.match(new RegExp(k+'\\s*:\\s*([\\d.]+)'));return m?parseFloat(m[1]):null};
       const fr=yb.querySelector('iframe'); const id=fr?ytId(fr.getAttribute('src')||''):'';
-      it.videos.push({id:id==='VIDEO_ID'?'':id,title:fr?fr.getAttribute('title')||'':'',l:g('left')??12.5,t:g('top')??0,wp:g('width')??75,hp:g('padding-bottom')??42.18,radius:g('border-radius')||0}); });
+      it.videos.push({id:id==='VIDEO_ID'?'':id,title:fr?fr.getAttribute('title')||'':'',l:g('left')??12.5,t:g('top')??0,b:g('top')==null?g('bottom'):null,wp:g('width')??75,hp:g('padding-bottom')??42.18,radius:g('border-radius')||0}); });
     const as=[...dv.querySelectorAll(':scope > a')];
     if(as.length) it.links=as.map(a=>{ const st=(a.getAttribute('style')||'').trim(), g=k=>{const m=st.match(new RegExp('(?:^|;)\\s*'+k+'\\s*:\\s*([\\d.]+)%'));return m?parseFloat(m[1]):null};
       const o={url:a.getAttribute('href')||'', blank:a.getAttribute('target')==='_blank'};
