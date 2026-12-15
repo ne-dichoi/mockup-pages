@@ -238,7 +238,7 @@ function fix(st){ if(!st.pid) st.pid=newPid(); if(!Array.isArray(st.prods)) st.p
   delete st.cardsBy;
   st.prods = st.prods.filter(x=>x&&x.pid).map(x=>x.pid===st.pid ? x : pick(fix(Object.assign(blank(), x, {prods:[]}))));
   if (st.order && typeof st.order==='object') Object.keys(st.order).forEach(l=>{ if(!Array.isArray(st.order[l])) return; const q = l===st.lang ? st : st.prods.find(x=>x.lang===l && x.pid!==st.pid); st.order[l]=st.order[l].map(k=>k==='NEW' ? (q?'N:'+q.pid:null) : k).filter(k=>k!=null); });
-  const N=v=>typeof v==='string'?v.normalize('NFC'):v; st.thumb=N(st.thumb); (st.items||[]).forEach(x=>x.src=N(x.src)); (st.details||[]).forEach(x=>x.src=N(x.src)); (st.banners||[]).forEach(x=>x.src=N(x.src)); (st.links||[]).forEach(x=>{ x.file=N(x.file); x.url=N(x.url); }); if(st.thumb==null) st.thumb=''; if(!st.cardPos) st.cardPos='first'; delete st.list; if(!st.docBase) st.docBase=DOC_BASE; if(!st.cardsBy||typeof st.cardsBy!=='object') st.cardsBy={}; if(st.banner){ st.banners=[{src:st.banner, alt:st.bannerAlt||'NE능률 수업교구몰'}]; } delete st.banner; delete st.bannerAlt; if(!Array.isArray(st.banners)) st.banners=null; if(st.cardNo==null) st.cardNo=''; if(st.cardTit==null) st.cardTit=''; if(st.cardDesc==null) st.cardDesc=''; if(!st.order||typeof st.order!=='object') st.order={}; if(!st.removed||typeof st.removed!=='object') st.removed={}; if(!st.thumbBase) st.thumbBase='https://pic.neungyule.com/neteacher/pc/mall/'; (st.details||[]).forEach(d=>{ if(d.video){ d.videos=[d.video]; delete d.video; } if(!d.videos) d.videos=[]; if(!d.links) d.links=[]; }); return st; }
+  const N=v=>typeof v==='string'?v.normalize('NFC'):v; st.thumb=N(st.thumb); (st.items||[]).forEach(x=>x.src=N(x.src)); (st.details||[]).forEach(x=>x.src=N(x.src)); (st.banners||[]).forEach(x=>x.src=N(x.src)); (st.links||[]).forEach(x=>{ x.file=N(x.file); x.url=N(x.url); }); if(st.thumb==null) st.thumb=''; if(!st.cardPos) st.cardPos='first'; delete st.list; if(!st.docBase) st.docBase=DOC_BASE; if(!st.cardsBy||typeof st.cardsBy!=='object') st.cardsBy={}; if(st.banner){ st.banners=[{src:st.banner, alt:st.bannerAlt||'NE능률 수업교구몰'}]; } delete st.banner; delete st.bannerAlt; if(!Array.isArray(st.banners)) st.banners=null; if(st.cardNo==null) st.cardNo=''; if(st.cardTit==null) st.cardTit=''; if(st.cardDesc==null) st.cardDesc=''; if(!st.order||typeof st.order!=='object') st.order={}; if(!st.removed||typeof st.removed!=='object') st.removed={}; if(!st.retext||typeof st.retext!=='object') st.retext={}; if(!st.thumbBase) st.thumbBase='https://pic.neungyule.com/neteacher/pc/mall/'; (st.details||[]).forEach(d=>{ if(d.video){ d.videos=[d.video]; delete d.video; } if(!d.videos) d.videos=[]; if(!d.links) d.links=[]; }); return st; }
 let S = fix(load() || blank());
 let tab = 'card';
 
@@ -643,13 +643,18 @@ function orderedKeys(lang){
   nk.slice().reverse().forEach(k=>{ if(!out.includes(k)) out.unshift(k); });
   return out;
 }
+// 기존 카드 문구 수정: S.retext[lang][번호] = {tit, desc} (원래 문구와 같으면 지움). 최종 저장하면 목록에 반영되고 비워져요.
+const retextOf = l => (S.retext && S.retext[l]) || {};
+const retextKeys = l => Object.keys(retextOf(l)).map(Number).filter(k=>siteList(l).some(x=>x[0]===k) && !removedOf(l).includes(k));
+const isRetext = l => retextKeys(l).length>0;
+const isListChanged = l => isCustomOrder(l) || isRetext(l);
 const isCustomOrder = lang => removedOf(lang).some(k=>siteList(lang).some(x=>x[0]===k)) || JSON.stringify(orderedKeys(lang)) !== JSON.stringify(newKeys(lang).concat(siteList(lang).map(x=>x[0])));
 // withGone: 편집 칸에서만 ✕ 한 카드(회색)도 같이 보여 줌. 미리보기·다운로드에는 안 나옴.
 function itemsOf(lang, preview, withGone){
   const byNo = new Map(siteList(lang).map(x=>[x[0],x])), gone = removedOf(lang);
   return orderedKeys(lang).filter(k=>withGone || !gone.includes(k)).map(k=>{
     if (typeof k==='string'){ const p=prodById(k.slice(2)); const it=newItem(preview,p); it.isNew=true; it.pid=p.pid; it.isCur=p===S; return it; }
-    const it = byNo.get(k).slice(); if (gone.includes(k)) it.isGone=true; return it;
+    const it = byNo.get(k).slice(); if (gone.includes(k)) it.isGone=true; const r=retextOf(lang)[k]; if (r){ it.orig=[it[2],it[3]]; if(r.tit!=null) it[2]=esc(r.tit); if(r.desc!=null) it[3]=esc(r.desc.replace(/\s*\n\s*/g,' ')); it.isEdited=true; } return it;
   });
 }
 // tab: 'all' | 'en' | 'cn' | 'jp'  (사이트 경로는 지금 고른 언어 기준)
@@ -667,7 +672,8 @@ function listExport(tab){
   수업교구몰 목록 · ${nm} 탭 — https://www.neteacher.co.kr/${L.site}/mall?categoryType=${tab==='all'?0:L.cat}
   · 배너·탭·기존 카드는 사이트 목록(${siteDate()} · ${siteSrcName()}) 기준이에요.${(tab==='all'?LIST_ORDER:[tab]).flatMap(pendingOf).map(p=>`
   · 새 카드 "${pName(p)}" : ${LANG[p.lang].name} 목록 ${posOf(p)+1}번째 · 소개 페이지 ${detailPath(p)} · 썸네일 ${p.thumb}`).join('')}${LIST_ORDER.some(isCustomOrder)?`
-  · 카드 순서를 바꾸거나 뺀 목록이 있어요(${LIST_ORDER.filter(isCustomOrder).map(l=>TAB_NAME[l]).join('·')}). 이 파일의 순서대로 반영해 주세요.`:''}
+  · 카드 순서를 바꾸거나 뺀 목록이 있어요(${LIST_ORDER.filter(isCustomOrder).map(l=>TAB_NAME[l]).join('·')}). 이 파일의 순서대로 반영해 주세요.`:''}${LIST_ORDER.filter(isRetext).map(l=>`
+  · ${TAB_NAME[l]} 기존 카드 문구 수정: ${retextKeys(l).map(k=>`${k}번 "${unesc(siteList(l).find(x=>x[0]===k)[2])}"`).join(', ')} → 이 파일의 문구로 바꿔 주세요.`).join('')}
   · 반영할 때 사이트 목록이 이 파일과 다르면, 사이트 목록은 그대로 두고 새 카드 <li> 만 이 파일의 자리대로 넣어 주세요.
   · 새 카드 링크는 각 소개 페이지예요. 상세 페이지를 그 번호로 올려 주세요.
 ============================================================= -->
@@ -861,6 +867,16 @@ function _renderForm(){
   </section>
   <input type="file" id="f-img" accept="image/*" multiple hidden><input type="file" id="f-one" accept="image/*" hidden><input type="file" id="f-doc" hidden>`;
 }
+let openTxt = '';   // 문구 편집을 펼친 기존 카드 'lang:번호'
+function txtEditor(l,x){
+  const k=x[0], o=x.orig||[x[2],x[3]], tit=unesc(x[2]), desc=unesc(x[3]);
+  return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+    <label style="margin-top:0" for="rt_tit_${l}_${k}">카드 상품명</label><input type="text" id="rt_tit_${l}_${k}" data-rt-tit="${l}:${k}" value="${esc(tit)}" placeholder="${esc(unesc(o[0]))}">
+    <label for="rt_desc_${l}_${k}">카드 소개 문구</label><textarea id="rt_desc_${l}_${k}" data-rt-desc="${l}:${k}" rows="4" placeholder="${esc(unesc(o[1]))}">${esc(desc)}</textarea>
+    <div class="note">고친 문구는 미리보기에 바로 보이고, 다운로드한 목록 파일에 들어가요. 링크·썸네일·소개 페이지는 그대로예요.</div>
+    ${x.isEdited?`<div class="note" style="color:var(--ink)">원래 문구: <b>${o[0]}</b> · ${o[1]}</div><button type="button" class="ico" data-rt-reset="${l}:${k}" style="margin-top:8px;width:100%">원래 문구로</button>`:''}
+  </div>`;
+}
 function renderListForm(F){
   ensureLists(); tryLive();
   const v = S.listView, L = LANG[S.lang];
@@ -895,18 +911,19 @@ function renderListForm(F){
   </section>
   ${langs.map(l=>{ const items=itemsOf(l,true,true), n=items.length, gn=items.filter(x=>x.isGone).length; return `<section>
     <h2>${TAB_NAME[l]} 카드 순서 <small>${n-gn}개${gn?` · 뺄 카드 ${gn}개`:''}</small></h2>
-    <div class="note" style="margin-top:0">위에서부터 목록 왼쪽 위 순서예요. ▲▼로 자리를 바꾸고 ✕로 뺄 수 있어요.${isCustomOrder(l)?' <b style="color:var(--red)">· 순서 바꿈</b>':''}</div>
+    <div class="note" style="margin-top:0">위에서부터 목록 왼쪽 위 순서예요. ▲▼로 자리를 바꾸고 ✕로 뺄 수 있어요. 기존 카드 문구는 <b>✎</b>로 고쳐요.${isCustomOrder(l)?' <b style="color:var(--red)">· 순서 바꿈</b>':''}${isRetext(l)?` <b style="color:var(--red)">· 문구 수정 ${retextKeys(l).length}개</b>`:''}</div>
     ${gn?`<div class="warn">회색 카드 ${gn}개는 미리보기·다운로드에서 빠져 있어요. <b>최종 저장하면 목록에서 삭제돼요.</b> 잘못 뺐으면 <b>↺</b>로 되살려 주세요.</div>`:''}
     <div class="list" style="margin-top:12px">${items.map((x,i)=>{ const nw=!!x.isNew, img=nw?x[1]:x[1];
       const gone=!!x.isGone;
       return `<div class="item" style="padding:12px 14px${nw?';box-shadow:inset 0 0 0 2px var(--red)'+(x.isCur?'':';background:#fff'):''}${gone?';background:#E9E9E9':''}"><div class="row" style="gap:10px">
         ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px${gone?';opacity:.4;filter:grayscale(1)':''}">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
-        <div class="meta" style="flex:1;min-width:0${gone?';opacity:.45;text-decoration:line-through':''}"><b style="font-size:14px">${i+1}. ${nw?x[2]||'(새 상품)':x[2]}</b><span class="note" style="margin:0">${nw?`새 카드${x.isCur?' · 편집 중':''}`:gone?'뺄 카드 · 최종 저장 때 삭제':'기존 카드'}</span></div>
+        <div class="meta" style="flex:1;min-width:0${gone?';opacity:.45;text-decoration:line-through':''}"><b style="font-size:14px">${i+1}. ${nw?x[2]||'(새 상품)':x[2]}</b><span class="note" style="margin:0${x.isEdited&&!gone?';color:var(--red)':''}">${nw?`새 카드${x.isCur?' · 편집 중':''}`:gone?'뺄 카드 · 최종 저장 때 삭제':x.isEdited?'기존 카드 · 문구 수정함':'기존 카드'}</span></div>
+        ${nw||gone?'':`<button type="button" class="ico" data-otxt="${l}:${x[0]}" style="width:36px;flex:none;padding:0${openTxt===l+':'+x[0]?';border-color:var(--ink)':''}" title="문구 수정" aria-label="문구 수정" aria-expanded="${openTxt===l+':'+x[0]}">✎</button>`}
         <button type="button" class="ico" data-oup="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===0?'disabled':''} aria-label="앞으로">▲</button>
         <button type="button" class="ico" data-odown="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===n-1?'disabled':''} aria-label="뒤로">▼</button>
         ${nw?'':gone?`<button type="button" class="ico x" data-oback="${l}:${x[0]}" title="되살리기" aria-label="되살리기" style="font-size:17px">↺</button>`:`<button type="button" class="ico x" data-odel="${l}:${x[0]}" title="목록에서 빼기" aria-label="목록에서 빼기">✕</button>`}
-        </div></div>`; }).join('')}</div>
-    ${l===S.lang?(!pendingOf(l).length&&!isCustomOrder(l)&&langProds(l).some(inBase)?`<div class="note" style="margin-top:12px;color:var(--ink)">✓ 새 카드가 들어간 목록이 최종 저장돼 있어요.</div>`:`<button type="button" class="primary" data-final style="margin-top:12px;width:100%;height:48px">이 목록을 최종으로 저장</button><div class="note">사이트에 반영할 최종 목록이 되면 눌러요. 다음부터 이 목록(새 카드 포함)이 기본 목록이 되고, 공유용 mall-list.json 파일도 내려받아져요.</div>`):''}
+        </div>${!nw&&!gone&&openTxt===l+':'+x[0]?txtEditor(l,x):''}</div>`; }).join('')}</div>
+    ${l===S.lang?(!pendingOf(l).length&&!isListChanged(l)&&langProds(l).some(inBase)?`<div class="note" style="margin-top:12px;color:var(--ink)">✓ 새 카드가 들어간 목록이 최종 저장돼 있어요.</div>`:`<button type="button" class="primary" data-final style="margin-top:12px;width:100%;height:48px">이 목록을 최종으로 저장</button><div class="note">사이트에 반영할 최종 목록이 되면 눌러요. 다음부터 이 목록(새 카드 포함)이 기본 목록이 되고, 공유용 mall-list.json 파일도 내려받아져요.</div>`):''}
     ${isCustomOrder(l)?`<button type="button" class="ico" data-oreset="${l}" style="margin-top:8px;width:100%">${TAB_NAME[l]} 순서·뺀 카드 처음대로 (사이트 순서${pendingOf(l).length?' + 새 카드 맨 앞':''})</button>`:''}
   </section>`; }).join('')}
   <input type="file" id="f-img" accept="image/*" multiple hidden><input type="file" id="f-one" accept="image/*" hidden><input type="file" id="f-doc" hidden>`;
@@ -1046,6 +1063,12 @@ document.addEventListener('input', e=>{
   if (d.linkUrl!=null){ S.links[+d.linkUrl].url=t.value; return changed(false); }
   if (d.src){ const [k,i]=d.src.split(':'); listOf(k)[+i].src=t.value; const th=t.parentElement.querySelector('.thumb'); if(th) th.src=viewSrc(t.value); return changed(false); }
   if (d.balt!=null){ editBanners()[+d.balt].alt=t.value; return changed(false); }
+  if (d.rtTit!=null || d.rtDesc!=null){ const [l,k0]=(d.rtTit??d.rtDesc).split(':'), k=+k0, it=siteList(l).find(x=>x[0]===k); if(!it) return;
+    if(!S.retext) S.retext={}; const m=S.retext[l]=S.retext[l]||{}, r=m[k]=m[k]||{};
+    if (d.rtTit!=null){ if(t.value===unesc(it[2])) delete r.tit; else r.tit=t.value; }
+    else { if(t.value.replace(/\s*\n\s*/g,' ')===unesc(it[3])) delete r.desc; else r.desc=t.value; }
+    if (r.tit==null && r.desc==null) delete m[k]; if (!Object.keys(m).length) delete S.retext[l];
+    return changed(false); }
   if (d.lkUrl!=null){ const [i,j]=d.lkUrl.split(':').map(Number); S.details[i].links[j].url=t.value; return changed(false); }
   for (const k of ['l','t','wp','hp']){ const key='lk'+k[0].toUpperCase()+k.slice(1); if(d[key]!=null){ const [i,j]=d[key].split(':').map(Number); S.details[i].links[j][k]=parseFloat(t.value)||0; return changed(false);} }
   const VI = x => { const [i,k]=x.split(':').map(Number); return S.details[i].videos[k]; };
@@ -1055,6 +1078,7 @@ document.addEventListener('input', e=>{
 });
 document.addEventListener('change', e=>{
   if ((e.target.id==='f_cardTit'||e.target.id==='f_cardNo') && formMode==='list'){ const y=$('#form').scrollTop; renderForm(); setTimeout(()=>{ $('#form').scrollTop=y; }); }
+  if ((e.target.dataset.rtTit!=null||e.target.dataset.rtDesc!=null) && formMode==='list'){ const y=$('#form').scrollTop; renderForm(); setTimeout(()=>{ $('#form').scrollTop=y; }); }
   if (e.target.id==='f_head'){ S.head=e.target.checked; changed(false); }
   if (e.target.id==='b_compBold'){ S.compBold=e.target.checked; changed(false); }
   if (e.target.id==='b_qtyBold'){ S.qtyBold=e.target.checked; changed(false); }
@@ -1104,6 +1128,8 @@ document.addEventListener('click', async e=>{
   if (d.oreset){ if(S.order) delete S.order[d.oreset]; if(S.removed) delete S.removed[d.oreset]; return changed(true); }
   if (d.odel){ const [l,k]=d.odel.split(':'), it=siteList(l).find(x=>x[0]===+k); if(!it) return;
     if(!S.removed) S.removed={}; (S.removed[l]=S.removed[l]||[]).push(+k); return changed(true); }
+  if (d.otxt){ openTxt = openTxt===d.otxt ? '' : d.otxt; renderForm(); if(openTxt){ const el=document.querySelector(`[data-rt-tit="${openTxt}"]`); if(el) el.focus(); } return; }
+  if (d.rtReset){ const [l,k]=d.rtReset.split(':'); if(S.retext&&S.retext[l]){ delete S.retext[l][+k]; if(!Object.keys(S.retext[l]).length) delete S.retext[l]; } return changed(true); }
   if (d.oback){ const [l,k]=d.oback.split(':'); if(S.removed&&S.removed[l]) S.removed[l]=S.removed[l].filter(x=>x!==+k); return changed(true); }
   if (b.hasAttribute('data-site-load')){ const raw=($('#site-src').value||'').trim(), msg=$('#site-msg');
     const say = h => { msg.innerHTML=h; msg.style.display='block'; };
@@ -1121,12 +1147,12 @@ document.addEventListener('click', async e=>{
     if(!n) return say('목록 카드를 찾지 못했어요. <b>수업교구몰 목록 페이지</b>의 소스(코드)를 <b>전부</b> 붙여넣었는지 확인해 주세요. 화면 글자를 복사한 것은 안 돼요.');
     setSite(out,'paste'); toast(`사이트 목록을 새로 불러왔어요 (영어 ${out.en.length} · 중국어 ${out.cn.length} · 일본어 ${out.jp.length})`); return changed(true); }
   if (b.hasAttribute('data-final')){
-    if (!pendingOf(S.lang).length && !LIST_ORDER.some(isCustomOrder)) return note('목록에 새로 들어갈 카드가 없어요. 새 카드 썸네일을 먼저 올려 주세요.');
+    if (!pendingOf(S.lang).length && !LIST_ORDER.some(isListChanged)) return note('목록에 새로 들어갈 카드나 바뀐 내용이 없어요. 새 카드 썸네일을 먼저 올려 주세요.');
     const goneNames = LIST_ORDER.flatMap(l=>siteList(l).filter(x=>removedOf(l).includes(x[0])).map(x=>`· [${TAB_NAME[l]}] ${unesc(x[2])}`));
     if (!(await ask(`${LANG[S.lang].name} 목록을 지금 보이는 순서로 최종 저장할까요?\n다음부터 이 목록이 기본 목록이 돼요.`+(goneNames.length?`\n\n⚠ 회색으로 뺀 카드 ${goneNames.length}개는 목록에서 삭제돼요.\n${goneNames.join('\n')}`:''), {ok:'최종 저장'}))) return;
     const list = {}; LIST_ORDER.forEach(l=>{ list[l] = itemsOf(l,false).map(x=>[x[0],x[1],x[2],x[3]]); });
     const lastNo = {}; LIST_ORDER.forEach(l=>{ lastNo[l] = Math.max(usedMax(l), ...list[l].map(x=>+x[0]).filter(n=>!isNaN(n))); });
-    setSite(list,'saved'); SITE.lastNo=lastNo; SITE.banners=banners().map(x=>({src:x.src, alt:x.alt||BNR_ALT})); S.banners=null; try{ localStorage.setItem(LIST_KEY, JSON.stringify(SITE)); }catch(e){} LIST_ORDER.forEach(l=>{ if(S.order) delete S.order[l]; if(S.removed) delete S.removed[l]; });
+    setSite(list,'saved'); SITE.lastNo=lastNo; SITE.banners=banners().map(x=>({src:x.src, alt:x.alt||BNR_ALT})); S.banners=null; try{ localStorage.setItem(LIST_KEY, JSON.stringify(SITE)); }catch(e){} LIST_ORDER.forEach(l=>{ if(S.order) delete S.order[l]; if(S.removed) delete S.removed[l]; if(S.retext) delete S.retext[l]; }); openTxt='';
     download(new Blob([JSON.stringify({date:SITE.date, lastNo:SITE.lastNo, banners:SITE.banners, list:SITE.list}, null, 1)],{type:'application/json'}), 'mall-list.json');
     toast('최종 목록으로 저장했어요. 내려받은 mall-list.json 을 깃의 에디터 폴더에 올리면 모두에게 반영돼요.');
     return changed(true); }
@@ -1307,7 +1333,7 @@ $('#b-dl').onclick=async()=>{
   const zip=new JSZip(), rootPut=new Map(), used=new Set(), names=new Map(), hrefs=[];
   list.forEach(p=>{ const n=(p.fileName||'mall-detail').replace(/[^\w\-가-힣]/g,'_'); let k=n, i=2; while(used.has(k)) k=n+'_'+(i++); used.add(k); names.set(p.pid,k); });
   const first = names.get(S.pid), lp = multi ? '' : first+'_';
-  const tabs = LIST_ORDER.filter(l=>l===S.lang||pendingOf(l).length||isCustomOrder(l)).map(l=>[l,TAB_NAME[l]]).concat([['all','전체']]);
+  const tabs = LIST_ORDER.filter(l=>l===S.lang||pendingOf(l).length||isListChanged(l)).map(l=>[l,TAB_NAME[l]]).concat([['all','전체']]);
   const listName = `${lp}목록.html`, changedTabs = tabs.map(([t])=>t).filter(t=>t!=='all');
   const tabFiles = [`${listName} (복사 영역: ${changedTabs.map(t=>TAB_NAME[t]+' 탭').join('·')} · 전체 탭은 언어 탭을 이어 붙여 자동으로 바뀌어요)`];
   let imgN=0, docN=0;
@@ -1372,7 +1398,8 @@ ${missImg.length?`
 ${missImg.map(s=>'- '+s).join('\n')}
 `:''}
 ■ 수업교구몰 목록 카드
-${Array.isArray(S.banners)&&S.banners.length?`- 목록 상단 배너 ${banners().length}장${banners().length>1?' (롤링: 목록 파일 안의 .mall_bnr_roll 마크업·style·script, 4초 간격)':''} : ${banners().map(x=>x.src).join(' / ')} (영어·중국어·일본어 목록 공통)
+${LIST_ORDER.filter(isRetext).map(l=>`- ${TAB_NAME[l]} 기존 카드 문구 수정 (${retextKeys(l).map(k=>k+'번').join('·')}) : ${o.tabFiles[0].split(' (')[0]} ${TAB_NAME[l]} 탭의 문구로 바꿔 주세요.
+`).join('')}${Array.isArray(S.banners)&&S.banners.length?`- 목록 상단 배너 ${banners().length}장${banners().length>1?' (롤링: 목록 파일 안의 .mall_bnr_roll 마크업·style·script, 4초 간격)':''} : ${banners().map(x=>x.src).join(' / ')} (영어·중국어·일본어 목록 공통)
 `:''}${S.thumb?`- 새 카드 <li> (아래 코드) : ${LANG[S.lang].name} 목록 ${posOf()+1}번째${posOf()===0?'(맨 앞, 왼쪽 첫 번째)':''}에 넣어요.${pendingOf(S.lang).length>1?` (이 목록에 새 카드 ${pendingOf(S.lang).length}개: ${pendingOf(S.lang).map(p=>`"${pName(p)}" ${posOf(p)+1}번째`).join(', ')})`:''}
 - ${o.tabFiles.join(' / ')} : 목록 페이지 전체(사이트 목록 ${siteDate()} 기준). 열면 확인용 화면, 복사 영역이 사이트 코드예요.${LIST_ORDER.some(isCustomOrder)?`
 - ※ 카드 순서를 바꾸거나 뺐어요(${LIST_ORDER.filter(isCustomOrder).map(l=>TAB_NAME[l]).join('·')}) → 목록 탭 파일의 순서대로 반영해 주세요.`:''}
