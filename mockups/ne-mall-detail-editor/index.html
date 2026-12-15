@@ -230,7 +230,7 @@ const sample = () => ({
 
 // 상품(새 카드 + 소개 페이지)은 여러 개. 지금 편집 중인 상품 값은 S 바로 아래에, 전체 목록은 S.prods(지금 상품은 저장 때 동기화).
 const newPid = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const PROD_KEYS = [...Object.keys(blank()), 'cardNo','cardTit','cardDesc','pid'];
+const PROD_KEYS = [...Object.keys(blank()), 'cardNo','cardTit','cardDesc','pid','existing'];
 const pick = p => JSON.parse(JSON.stringify(Object.fromEntries(PROD_KEYS.map(k=>[k,p[k]]))));
 // 예전 형식(video 1개) → videos 배열
 function fix(st){ if(!st.pid) st.pid=newPid(); if(!Array.isArray(st.prods)) st.prods=[];
@@ -583,6 +583,28 @@ function delProd(id){
   if (next) Object.assign(S, pick(next)); else { const l=S.lang; Object.assign(S, pick(Object.assign(blank(),{lang:l,pid:newPid(),cardNo:'',cardTit:'',cardDesc:''}))); syncCur(); }
   S.listView=S.lang;
 }
+// ---- 기존 상품 소개 페이지 고치기: 에디터 옆 mall-detail.json(Actions가 사이트에서 읽어 둔 소개 페이지)을 불러와 입력 칸에 채움 ----
+let DETAIL = null, detailTried = false;
+async function loadDetails(){
+  if (DETAIL || detailTried) return DETAIL; detailTried = true;
+  try { const r = await fetch('mall-detail.json?t='+Date.now(), {cache:'no-store'}); if (r.ok){ const j = await r.json(); if (j && j.pages) DETAIL = j; } } catch(e){}
+  return DETAIL;
+}
+async function openExisting(l, n){
+  const it = siteList(l).find(x=>+x[0]===+n); if (!it) return;
+  const thumb = unesc(it[1]), had = prods().find(p=>p.lang===l && p.thumb===thumb);
+  const go = () => { save(); formMode=''; document.querySelector('[data-tab=pv]').click(); };
+  if (had){ loadProd(had.pid); return go(); }
+  const D = await loadDetails(), html = D && D.pages && D.pages[l] && D.pages[l][String(n)];
+  if (!html) return note(`"${unesc(it[2])}" 소개 페이지 내용을 아직 못 받았어요.\n\n저장소 Actions 탭 › 교구몰 목록 갱신 › Run workflow 를 한 번 눌러 주세요. 사이트의 소개 페이지를 읽어 와요.`);
+  if (/class="en_footer"|class="content_box type2"|\btab=\d/.test(html)) return note(`"${unesc(it[2])}" 소개 페이지는 아래쪽이 탭(구성물·후기·관련 영상)으로 된 다른 형식이라 에디터로 고칠 수 없어요.\n\n이 상품은 퍼블리싱 담당자에게 수정 요청해 주세요. (목록 문구는 ✎로 고칠 수 있어요)`);
+  let s; try { s = parseHtml(html); } catch(e){ return note('소개 페이지를 읽지 못했어요. 사이트 구조가 달라졌을 수 있어요.'); }
+  if (!(await ask(`"${unesc(it[2])}" 소개 페이지를 불러와서 고칠까요?\n\n지금 사이트 내용(${(D.date||'').slice(0,10)} 기준)이 입력 칸에 채워져요. 다운로드하면 ${LANG[l].site}/mall/${n} 페이지를 바꿀 파일이 나와요.`, {ok:'불러오기'}))) return;
+  leaveCur(); if (isEmptyProd(S)) S.prods = S.prods.filter(q=>q.pid!==S.pid);   // 비어 있던 새 카드는 지움
+  const p = Object.assign(s, {lang:l, pid:newPid(), cardNo:'', cardTit:'', cardDesc:'', thumb, thumbBase:thumb.replace(/[^/?]+(\?.*)?$/,''), fileName:`${LANG[l].site}_mall_${n}`, existing:true});
+  S.prods.push(pick(p)); Object.assign(S, pick(p)); S.listView = l;
+  toast('기존 소개 페이지를 불러왔어요. 바꿀 곳만 고쳐 주세요.'); go();
+}
 // 목록에서 언어 바꾸기 = 그 언어의 상품으로 이동 (없으면 빈 상품을 하나 만듦)
 function switchLang(l){
   if (!l || l===S.lang){ S.listView=S.lang; return; }
@@ -609,7 +631,7 @@ function newItem(preview, p=S){
   const tit = (p.cardTit||'').trim() || p.title, desc = (p.cardDesc||'').trim() || p.desc;
   return [cardNo(p), esc(preview ? viewSrc(p.thumb) : p.thumb), esc(tit), esc((desc||'').replace(/\s*\n\s*/g,' '))];
 }
-const posOf = (p=S) => orderedKeys(p.lang).indexOf('N:'+p.pid);
+const posOf = (p=S) => { const k=orderedKeys(p.lang), i=k.indexOf('N:'+p.pid); if (i>=0) return i; const mine=p.thumb && siteList(p.lang).find(x=>x[1]===esc(p.thumb)); return mine ? k.indexOf(mine[0]) : -1; };
 // 카드 순서: 기본은 사이트 순서 + 새 카드 맨 앞(왼쪽 첫 번째).
 // 순서를 바꾸면 S.order[lang] = [번호 | 'N:상품id', ...] 로 저장. 새 카드는 나중에 만든 것이 앞. 사이트에 새로 생긴 카드는 맨 앞, 사라진 카드는 빠짐.
 // 목록 상단 배너: S.banners(편집한 목록, 없으면 null) → 최종 저장/공유 목록의 배너 → 사이트 기본. 2장 이상이면 롤링.
@@ -705,6 +727,7 @@ ul.mall_thumb_list .txt_box .desc{font-size:16px;color:#5e5e5e;line-height:26px;
 li.ed-new .img_box{outline:4px solid #E83828;outline-offset:-4px}
 li.ed-new a{cursor:pointer}li.ed-new:hover .img_box{outline-color:#B8241A}
 li.ed-new .txt_box:after{content:"눌러서 소개 페이지 만들기 →";display:block;margin-top:8px;color:#E83828;font:700 14px/20px sans-serif}
+body.ed-pv ul.mall_thumb_list li:not(.ed-new) a{cursor:pointer}body.ed-pv ul.mall_thumb_list li:not(.ed-new) a:hover .img_box{outline:4px solid #1E1E1E;outline-offset:-4px}body.ed-pv ul.mall_thumb_list li:not(.ed-new) a:hover .txt_box:after{content:"눌러서 소개 페이지 고치기 →";display:block;margin-top:8px;color:#1E1E1E;font:700 14px/20px sans-serif}
 li.ed-new:before{content:"새 카드";position:absolute;z-index:2;left:12px;top:12px;background:#E83828;color:#fff;font:700 13px/26px sans-serif;padding:0 10px;border-radius:13px}`;
 const TAB_COLOR = {cn:'#ffaade', jp:'#5cd7f6', en:'#ffeb60'};
 function listDoc(body){
@@ -734,6 +757,7 @@ function renderPreview(){
     };
     fit();
     doc.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit));
+    if (tab==='card' && doc.body) doc.body.classList.add('ed-pv');
     if (tab!=='card') bindDrag(doc);
     else doc.addEventListener('click', e=>{
       const a = e.target.closest('a'); if (!a) return; e.preventDefault();
@@ -742,7 +766,7 @@ function renderPreview(){
       if (a.closest('#lang_tab')){ const c=(href.match(/categoryType=(\d)/)||[])[1], l={1:'en',2:'cn',3:'jp'}[c];
         if (!l) return toast('전체 탭은 영어·중국어·일본어 목록을 이어 붙여 다운로드 때 자동으로 만들어져요');
         switchLang(l); return changed(true); }
-      if (a.closest('.mall_thumb_list')) window.open('https://www.neteacher.co.kr'+href, '_blank', 'noopener');
+      if (a.closest('.mall_thumb_list')){ const m=href.match(/\/mall\/(\d+)\?categoryType=(\d)/), l=m&&{1:'en',2:'cn',3:'jp'}[m[2]]; if (l) openExisting(l, +m[1]); }
     });
   }, 120);
 }
@@ -911,7 +935,7 @@ function renderListForm(F){
   </section>
   ${langs.map(l=>{ const items=itemsOf(l,true,true), n=items.length, gn=items.filter(x=>x.isGone).length; return `<section>
     <h2>${TAB_NAME[l]} 카드 순서 <small>${n-gn}개${gn?` · 뺄 카드 ${gn}개`:''}</small></h2>
-    <div class="note" style="margin-top:0">위에서부터 목록 왼쪽 위 순서예요. ▲▼로 자리를 바꾸고 ✕로 뺄 수 있어요. 기존 카드 문구는 <b>✎</b>로 고쳐요.${isCustomOrder(l)?' <b style="color:var(--red)">· 순서 바꿈</b>':''}${isRetext(l)?` <b style="color:var(--red)">· 문구 수정 ${retextKeys(l).length}개</b>`:''}</div>
+    <div class="note" style="margin-top:0">위에서부터 목록 왼쪽 위 순서예요. ▲▼로 자리를 바꾸고 ✕로 뺄 수 있어요. 기존 카드 문구는 <b>✎</b>, 소개 페이지는 <b>소개</b>(또는 미리보기에서 그 카드)를 눌러 고쳐요.${isCustomOrder(l)?' <b style="color:var(--red)">· 순서 바꿈</b>':''}${isRetext(l)?` <b style="color:var(--red)">· 문구 수정 ${retextKeys(l).length}개</b>`:''}</div>
     ${gn?`<div class="warn">회색 카드 ${gn}개는 미리보기·다운로드에서 빠져 있어요. <b>최종 저장하면 목록에서 삭제돼요.</b> 잘못 뺐으면 <b>↺</b>로 되살려 주세요.</div>`:''}
     <div class="list" style="margin-top:12px">${items.map((x,i)=>{ const nw=!!x.isNew, img=nw?x[1]:x[1];
       const gone=!!x.isGone;
@@ -919,6 +943,7 @@ function renderListForm(F){
         ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px${gone?';opacity:.4;filter:grayscale(1)':''}">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
         <div class="meta" style="flex:1;min-width:0${gone?';opacity:.45;text-decoration:line-through':''}"><b style="font-size:14px">${i+1}. ${nw?x[2]||'(새 상품)':x[2]}</b><span class="note" style="margin:0${x.isEdited&&!gone?';color:var(--red)':''}">${nw?`새 카드${x.isCur?' · 편집 중':''}`:gone?'뺄 카드 · 최종 저장 때 삭제':x.isEdited?'기존 카드 · 문구 수정함':'기존 카드'}</span></div>
         ${nw||gone?'':`<button type="button" class="ico" data-otxt="${l}:${x[0]}" style="width:36px;flex:none;padding:0${openTxt===l+':'+x[0]?';border-color:var(--ink)':''}" title="문구 수정" aria-label="문구 수정" aria-expanded="${openTxt===l+':'+x[0]}">✎</button>`}
+        ${nw||gone?'':`<button type="button" class="ico" data-oopen="${l}:${x[0]}" style="flex:none;padding:0 8px;font-size:12px" title="소개 페이지 고치기">소개</button>`}
         <button type="button" class="ico" data-oup="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===0?'disabled':''} aria-label="앞으로">▲</button>
         <button type="button" class="ico" data-odown="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===n-1?'disabled':''} aria-label="뒤로">▼</button>
         ${nw?'':gone?`<button type="button" class="ico x" data-oback="${l}:${x[0]}" title="되살리기" aria-label="되살리기" style="font-size:17px">↺</button>`:`<button type="button" class="ico x" data-odel="${l}:${x[0]}" title="목록에서 빼기" aria-label="목록에서 빼기">✕</button>`}
@@ -935,11 +960,11 @@ function prodRows(editor){
   return `<div class="list" style="margin-top:4px">${list.map((p,i)=>{ const cur=p===S, img=p.thumb?viewSrc(p.thumb):'';
     const del = (cur && isEmptyProd(p) && !many) ? '' : `<button type="button" class="ico x" data-prod-del="${p.pid}" title="카드 삭제" aria-label="카드 삭제">✕</button>`;
     if (cur) return `<div class="item" style="padding:16px${many?';box-shadow:inset 0 0 0 2px var(--red)':''}">
-      <div class="item-h"><b>${many?`새 카드 ${i+1}`:'새 카드'}</b>${many?'<span class="badge ok">편집 중</span>':''}<span class="sp"></span>${del}</div>
-      ${editor}</div>`;
+      <div class="item-h"><b>${p.existing?`기존 상품 · ${esc(pName(p))}`:many?`새 카드 ${i+1}`:'새 카드'}</b>${many?'<span class="badge ok">편집 중</span>':''}<span class="sp"></span>${del}</div>
+      ${p.existing?`<div class="note" style="margin-top:0">사이트에 이미 있는 상품이라 목록 카드는 그대로예요 (${LANG[p.lang].name} 목록 ${posOf(p)+1}번째 · 소개 페이지 ${detailPath(p)}). <b>② 소개 페이지</b>에서 바꿀 곳만 고쳐요. 목록 문구는 아래 카드 순서의 <b>✎</b>로 고쳐요.</div>`:editor}</div>`;
     return `<div class="item" style="padding:10px 14px"><div class="row" style="gap:10px">
       ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
-      <div class="meta" style="flex:1;min-width:0"><b style="font-size:14px">새 카드 ${i+1} · ${esc(pName(p))}</b><span class="note" style="margin:0">${p.thumb?`${LANG[p.lang].name} 목록 ${posOf(p)+1}번째${inBase(p)?' · 최종 저장됨':''}`:'썸네일 없음 · 목록에 안 보여요'}</span></div>
+      <div class="meta" style="flex:1;min-width:0"><b style="font-size:14px">${p.existing?'기존 상품':'새 카드 '+(i+1)} · ${esc(pName(p))}</b><span class="note" style="margin:0">${p.thumb?`${LANG[p.lang].name} 목록 ${posOf(p)+1}번째${inBase(p)?' · 최종 저장됨':''}`:'썸네일 없음 · 목록에 안 보여요'}</span></div>
       <button type="button" class="ico" data-prod="${p.pid}" style="flex:none;padding:0 12px">편집</button>${del}
     </div></div>`; }).join('')}</div>
     <button type="button" class="add" data-prod-add>+ 새 카드 추가</button>
@@ -1128,6 +1153,7 @@ document.addEventListener('click', async e=>{
   if (d.oreset){ if(S.order) delete S.order[d.oreset]; if(S.removed) delete S.removed[d.oreset]; return changed(true); }
   if (d.odel){ const [l,k]=d.odel.split(':'), it=siteList(l).find(x=>x[0]===+k); if(!it) return;
     if(!S.removed) S.removed={}; (S.removed[l]=S.removed[l]||[]).push(+k); return changed(true); }
+  if (d.oopen){ const [l,k]=d.oopen.split(':'); return openExisting(l, +k); }
   if (d.otxt){ openTxt = openTxt===d.otxt ? '' : d.otxt; renderForm(); if(openTxt){ const el=document.querySelector(`[data-rt-tit="${openTxt}"]`); if(el) el.focus(); } return; }
   if (d.rtReset){ const [l,k]=d.rtReset.split(':'); if(S.retext&&S.retext[l]){ delete S.retext[l][+k]; if(!Object.keys(S.retext[l]).length) delete S.retext[l]; } return changed(true); }
   if (d.oback){ const [l,k]=d.oback.split(':'); if(S.removed&&S.removed[l]) S.removed[l]=S.removed[l].filter(x=>x!==+k); return changed(true); }
