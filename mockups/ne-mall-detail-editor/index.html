@@ -606,7 +606,8 @@ async function openExisting(l, n){
   const it = siteList(l).find(x=>+x[0]===+n); if (!it) return;
   const thumb = unesc(it[1]), had = prods().find(p=>p.lang===l && p.thumb===thumb);
   const go = () => { save(); formMode=''; document.querySelector('[data-tab=pv]').click(); };
-  if (had){ loadProd(had.pid); return go(); }
+  const tidy = keep => { S.prods = S.prods.filter(q=>q.pid===keep || !untouched(q)); };   // 보기만 하고 안 고친 기존 상품은 작업에서 뺌
+  if (had){ loadProd(had.pid); tidy(had.pid); return go(); }
   const D = await loadDetails(), html = D && D.pages && D.pages[l] && D.pages[l][String(n)];
   if (!html) return note(`"${unesc(it[2])}" 소개 페이지 내용을 아직 못 받았어요.\n\n저장소 Actions 탭 › 교구몰 목록 갱신 › Run workflow 를 한 번 눌러 주세요. 사이트의 소개 페이지를 읽어 와요.`);
   let s; try { s = parseHtml(html); } catch(e){ return note('소개 페이지를 읽지 못했어요. 사이트 구조가 달라졌을 수 있어요.'); }
@@ -617,7 +618,7 @@ async function openExisting(l, n){
   s.details.forEach(d=>d.videos.forEach(v=>{ delete v.b; }));
   leaveCur(); if (isEmptyProd(S)) S.prods = S.prods.filter(q=>q.pid!==S.pid);   // 비어 있던 새 카드는 지움
   const p = Object.assign(s, {lang:l, pid:newPid(), cardNo:'', cardTit:'', cardDesc:'', thumb, thumbBase:thumb.replace(/[^/?]+(\?.*)?$/,''), fileName:`${LANG[l].site}_mall_${n}`, existing:true}); p.base = prodSig(p);
-  S.prods.push(pick(p)); Object.assign(S, pick(p)); S.listView = l;
+  tidy(''); S.prods.push(pick(p)); Object.assign(S, pick(p)); S.listView = l;
   toast(`"${unesc(it[2])}" 소개 페이지예요 · 상단만 고치면 돼요`); go();
 }
 // 목록에서 언어 바꾸기 = 그 언어의 상품으로 이동 (없으면 빈 상품을 하나 만듦)
@@ -846,12 +847,12 @@ function _renderForm(){
   if (formMode==='list') return renderListForm(F);
   F.innerHTML = `
   <section>
-    ${(()=>{ const vis=prods().filter(p=>p===S||!isEmptyProd(p)); return (S.existing
+    ${(()=>{ const vis=S.existing?[]:prods().filter(p=>p===S||(!isEmptyProd(p)&&!p.existing)); return (S.existing
       ? `<h2>기존 상품 <small>${LANG[S.lang].name} 목록</small></h2>
     <div style="font-size:20px;font-weight:700;color:var(--ink);margin-top:4px">${esc(pName(S))}</div>
     <div class="note">사이트에 있는 소개 페이지예요. <b>상단(상품 사진·상품 정보)만</b> 고치면 돼요. 하단 상세는 사이트 그대로예요.</div>`
       : `<h2>기본 정보</h2>`) + (vis.length>1?`<label>만드는 상품 <small>· 카드마다 소개 페이지가 따로예요</small></label>
-    <div class="seg" style="flex-wrap:wrap">${vis.map(p=>`<button type="button" data-prod="${p.pid}" class="${p===S?'on':''}">${esc(pName(p))}<small style="opacity:.6"> · ${p.existing?'기존 · ':''}${LANG[p.lang].name}</small></button>`).join('')}</div>`:''); })()}
+    <div class="seg" style="flex-wrap:wrap">${vis.map(p=>`<button type="button" data-prod="${p.pid}" class="${p===S?'on':''}">${esc(pName(p))}<small style="opacity:.6"> · ${LANG[p.lang].name}</small></button>`).join('')}</div>`:''); })()}
     <div${S.existing?' style="display:none"':''}>
     <label>언어 (이 상품이 들어갈 목록 · 색상 · 상단 공통 이미지)</label>
     <div class="seg" id="seg-lang">${Object.entries(LANG).map(([k,v])=>`<button type="button" data-lang="${k}" class="${S.lang===k?'on':''}">${v.name}</button>`).join('')}</div>
@@ -977,7 +978,7 @@ function renderListForm(F){
 }
 function prodRows(editor){
   // 카드마다 한 덩어리: 편집 중인 카드는 펼쳐서(썸네일 → 상품명 → 소개 문구 → 소개 페이지 연결), 나머지는 한 줄로 접어 둠. 맨 아래 + 새 카드 추가
-  const list = langProds(S.lang); if (!list.includes(S)) list.push(S);
+  const list = langProds(S.lang).filter(p=>!p.existing); if (!S.existing && !list.includes(S)) list.push(S);   // 불러온 기존 상품은 여기 안 보임 (바뀐 건 zip README에만)
   const many = list.length>1;
   return `<div class="list" style="margin-top:4px">${list.map((p,i)=>{ const cur=p===S, img=p.thumb?viewSrc(p.thumb):'';
     const del = (cur && isEmptyProd(p) && !many) ? '' : `<button type="button" class="ico x" data-prod-del="${p.pid}" title="카드 삭제" aria-label="카드 삭제">✕</button>`;
