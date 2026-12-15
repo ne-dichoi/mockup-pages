@@ -846,13 +846,17 @@ function _renderForm(){
   if (formMode==='list') return renderListForm(F);
   F.innerHTML = `
   <section>
-    <h2>기본 정보</h2>
-    ${prods().length>1?`<label>만드는 상품 <small>· 카드마다 소개 페이지가 따로예요</small></label>
-    <div class="seg" style="flex-wrap:wrap">${prods().map(p=>`<button type="button" data-prod="${p.pid}" class="${p===S?'on':''}">${esc(pName(p))}<small style="opacity:.6"> · ${LANG[p.lang].name}</small></button>`).join('')}</div>`:''}
+    ${(()=>{ const vis=prods().filter(p=>p===S||!isEmptyProd(p)); return (S.existing
+      ? `<h2>기존 상품 <small>${LANG[S.lang].name} 목록</small></h2>
+    <div style="font-size:20px;font-weight:700;color:var(--ink);margin-top:4px">${esc(pName(S))}</div>
+    <div class="note">사이트에 있는 소개 페이지예요. <b>상단(상품 사진·상품 정보)만</b> 고치면 돼요. 하단 상세는 사이트 그대로예요.</div>`
+      : `<h2>기본 정보</h2>`) + (vis.length>1?`<label>만드는 상품 <small>· 카드마다 소개 페이지가 따로예요</small></label>
+    <div class="seg" style="flex-wrap:wrap">${vis.map(p=>`<button type="button" data-prod="${p.pid}" class="${p===S?'on':''}">${esc(pName(p))}<small style="opacity:.6"> · ${p.existing?'기존 · ':''}${LANG[p.lang].name}</small></button>`).join('')}</div>`:''); })()}
+    <div${S.existing?' style="display:none"':''}>
     <label>언어 (이 상품이 들어갈 목록 · 색상 · 상단 공통 이미지)</label>
-    ${S.existing?`<div class="note" style="margin-top:0">기존 상품이라 언어는 ${LANG[S.lang].name}로 고정이에요. · 소개 페이지 ${detailPath()}</div>`:''}
-    <div class="seg" id="seg-lang"${S.existing?' style="display:none"':''}>${Object.entries(LANG).map(([k,v])=>`<button type="button" data-lang="${k}" class="${S.lang===k?'on':''}">${v.name}</button>`).join('')}</div>
+    <div class="seg" id="seg-lang">${Object.entries(LANG).map(([k,v])=>`<button type="button" data-lang="${k}" class="${S.lang===k?'on':''}">${v.name}</button>`).join('')}</div>
     ${field('파일 이름 (영문, 다운로드 파일명)','fileName',{ph:'tanghulu-chinese'})}
+    </div>
   </section>
   <section>
     <h2>상단 상품 이미지 <small>950×814 · 상세 페이지 왼쪽 슬라이드</small></h2>
