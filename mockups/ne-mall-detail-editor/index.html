@@ -207,7 +207,7 @@ const DOC_BASE = 'https://upfile.neungyule.com/file_neteacher/mall/';
 const docBase = () => (S.docBase||DOC_BASE).replace(/\/?$/,'/');
 const files = new Map();   // filename -> {blob, url}  (이번 세션에서 고른 로컬 이미지)
 
-const blank = () => ({
+const blank = () => ({ existing:false, base:'', footRaw:'',
   fileName:'', lang:'cn', title:'', tag:'', desc:'', comp:'', qty:'', compBold:true, qtyBold:true, uses:[''],
   links:[], notices:['- 교구 구성 및 내용 문의: NE능률 1833-8368'], price:'', buyUrl:'',
   itemBase: PIC+'form/', items:[],
@@ -231,7 +231,7 @@ const sample = () => ({
 
 // 상품(새 카드 + 소개 페이지)은 여러 개. 지금 편집 중인 상품 값은 S 바로 아래에, 전체 목록은 S.prods(지금 상품은 저장 때 동기화).
 const newPid = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const PROD_KEYS = [...Object.keys(blank()), 'cardNo','cardTit','cardDesc','pid','existing','base','footRaw'];
+const PROD_KEYS = [...Object.keys(blank()), 'cardNo','cardTit','cardDesc','pid'];
 // 불러온 기존 상품이 처음 그대로인지 (그대로면 다운로드에서 빠짐)
 const SIG_SKIP = ['pid','base','existing','cardNo','cardTit','cardDesc','fileName'];
 const prodSig = p => JSON.stringify(PROD_KEYS.filter(k=>!SIG_SKIP.includes(k)).map(k=>p[k]));
@@ -243,7 +243,7 @@ function fix(st){ if(!st.pid) st.pid=newPid(); if(!Array.isArray(st.prods)) st.p
   delete st.cardsBy;
   st.prods = st.prods.filter(x=>x&&x.pid).map(x=>x.pid===st.pid ? x : pick(fix(Object.assign(blank(), x, {prods:[]}))));
   if (st.order && typeof st.order==='object') Object.keys(st.order).forEach(l=>{ if(!Array.isArray(st.order[l])) return; const q = l===st.lang ? st : st.prods.find(x=>x.lang===l && x.pid!==st.pid); st.order[l]=st.order[l].map(k=>k==='NEW' ? (q?'N:'+q.pid:null) : k).filter(k=>k!=null); });
-  const N=v=>typeof v==='string'?v.normalize('NFC'):v; st.thumb=N(st.thumb); (st.items||[]).forEach(x=>x.src=N(x.src)); (st.details||[]).forEach(x=>x.src=N(x.src)); (st.banners||[]).forEach(x=>x.src=N(x.src)); (st.links||[]).forEach(x=>{ x.file=N(x.file); x.url=N(x.url); }); if(st.thumb==null) st.thumb=''; if(!st.cardPos) st.cardPos='first'; delete st.list; if(!st.docBase) st.docBase=DOC_BASE; if(!st.cardsBy||typeof st.cardsBy!=='object') st.cardsBy={}; if(st.banner){ st.banners=[{src:st.banner, alt:st.bannerAlt||'NE능률 수업교구몰'}]; } delete st.banner; delete st.bannerAlt; if(!Array.isArray(st.banners)) st.banners=null; if(st.cardNo==null) st.cardNo=''; if(st.cardTit==null) st.cardTit=''; if(st.cardDesc==null) st.cardDesc=''; if(!st.order||typeof st.order!=='object') st.order={}; if(!st.removed||typeof st.removed!=='object') st.removed={}; if(!st.retext||typeof st.retext!=='object') st.retext={}; if(!st.thumbBase) st.thumbBase='https://pic.neungyule.com/neteacher/pc/mall/'; (st.details||[]).forEach(d=>{ if(d.video){ d.videos=[d.video]; delete d.video; } if(!d.videos) d.videos=[]; if(!d.links) d.links=[]; }); return st; }
+  const N=v=>typeof v==='string'?v.normalize('NFC'):v; st.thumb=N(st.thumb); (st.items||[]).forEach(x=>x.src=N(x.src)); (st.details||[]).forEach(x=>x.src=N(x.src)); (st.banners||[]).forEach(x=>x.src=N(x.src)); (st.links||[]).forEach(x=>{ x.file=N(x.file); x.url=N(x.url); }); if(st.thumb==null) st.thumb=''; if(!st.cardPos) st.cardPos='first'; delete st.list; if(!st.docBase) st.docBase=DOC_BASE; if(!st.cardsBy||typeof st.cardsBy!=='object') st.cardsBy={}; if(st.banner){ st.banners=[{src:st.banner, alt:st.bannerAlt||'NE능률 수업교구몰'}]; } delete st.banner; delete st.bannerAlt; if(!Array.isArray(st.banners)) st.banners=null; if(st.cardNo==null) st.cardNo=''; if(st.cardTit==null) st.cardTit=''; if(st.cardDesc==null) st.cardDesc=''; if(!st.order||typeof st.order!=='object') st.order={}; if(!st.removed||typeof st.removed!=='object') st.removed={}; if(!st.retext||typeof st.retext!=='object') st.retext={}; [st,...(st.prods||[])].forEach(q=>{ if(q&&q.existing&&!q.base&&!q.footRaw) q.existing=false; }); if(!st.thumbBase) st.thumbBase='https://pic.neungyule.com/neteacher/pc/mall/'; (st.details||[]).forEach(d=>{ if(d.video){ d.videos=[d.video]; delete d.video; } if(!d.videos) d.videos=[]; if(!d.links) d.links=[]; }); return st; }
 let S = fix(load() || blank());
 let tab = 'card';
 
@@ -983,7 +983,7 @@ function prodRows(editor){
     const del = (cur && isEmptyProd(p) && !many) ? '' : `<button type="button" class="ico x" data-prod-del="${p.pid}" title="카드 삭제" aria-label="카드 삭제">✕</button>`;
     if (cur) return `<div class="item" style="padding:16px${many?';box-shadow:inset 0 0 0 2px var(--red)':''}">
       <div class="item-h"><b>${p.existing?`기존 상품 · ${esc(pName(p))}`:many?`새 카드 ${i+1}`:'새 카드'}</b>${many?'<span class="badge ok">편집 중</span>':''}<span class="sp"></span>${del}</div>
-      ${p.existing?`<div class="note" style="margin-top:0">사이트에 이미 있는 상품이라 목록 카드는 그대로예요 (${LANG[p.lang].name} 목록 ${posOf(p)+1}번째 · 소개 페이지 ${detailPath(p)}). <b>② 소개 페이지</b>에서 바꿀 곳만 고쳐요. 목록 문구는 아래 카드 순서의 <b>✎</b>로 고쳐요.</div><div class="note" style="color:${untouched(p)?'var(--muted)':'var(--red)'}">${untouched(p)?'아직 고친 곳이 없어요 · 이대로면 다운로드에서 빠져요':'고친 곳이 있어요 · 다운로드하면 이 소개 페이지 교체 파일이 들어가요'}</div>`:editor}</div>`;
+      ${p.existing?`<div class="note" style="margin-top:0;color:${untouched(p)?'var(--muted)':'var(--red)'}">${untouched(p)?'고친 곳 없음':'고친 곳 있음 · 다운로드에 들어가요'}</div>`:editor}</div>`;
     return `<div class="item" style="padding:10px 14px"><div class="row" style="gap:10px">
       ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
       <div class="meta" style="flex:1;min-width:0"><b style="font-size:14px">${p.existing?'기존 상품':'새 카드 '+(i+1)} · ${esc(pName(p))}</b><span class="note" style="margin:0">${p.existing?(untouched(p)?'고친 곳 없음 · 다운로드에서 빠짐':'소개 페이지 고침 · 다운로드에 들어감'):p.thumb?`${LANG[p.lang].name} 목록 ${posOf(p)+1}번째${inBase(p)?' · 최종 저장됨':''}`:'썸네일 없음 · 목록에 안 보여요'}</span></div>
