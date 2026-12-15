@@ -149,6 +149,7 @@
   dialog .df button{flex:1 1 0}
   dialog textarea{min-height:260px;font:12px/1.5 Menlo,Consolas,monospace}
   @media (max-width:900px){main{flex-direction:column}#form{width:100%;height:50vh;border-left:0;border-top:1px solid var(--line);order:2}}
+.thumb.oopen{cursor:pointer;transition:box-shadow .15s}.thumb.oopen:hover{box-shadow:0 0 0 2px var(--ink)}
 </style>
 </head>
 <body>
@@ -957,15 +958,14 @@ function renderListForm(F){
   </section>
   ${langs.map(l=>{ const items=itemsOf(l,true,true), n=items.length, gn=items.filter(x=>x.isGone).length; return `<section>
     <h2>${TAB_NAME[l]} 카드 순서 <small>${n-gn}개${gn?` · 뺄 카드 ${gn}개`:''}</small></h2>
-    <div class="note" style="margin-top:0">위에서부터 목록 왼쪽 위 순서예요. ▲▼로 자리를 바꾸고 ✕로 뺄 수 있어요. 기존 카드 문구는 <b>✎</b>, 소개 페이지는 <b>소개</b>(또는 미리보기에서 그 카드)를 눌러 고쳐요.${isCustomOrder(l)?' <b style="color:var(--red)">· 순서 바꿈</b>':''}${isRetext(l)?` <b style="color:var(--red)">· 문구 수정 ${retextKeys(l).length}개</b>`:''}</div>
+    <div class="note" style="margin-top:0">위에서부터 목록 왼쪽 위 순서예요. ▲▼로 자리를 바꾸고 ✕로 뺄 수 있어요. 기존 카드 문구는 <b>✎</b>, 소개 페이지는 <b>썸네일</b>(또는 미리보기에서 그 카드)을 눌러 고쳐요.${isCustomOrder(l)?' <b style="color:var(--red)">· 순서 바꿈</b>':''}${isRetext(l)?` <b style="color:var(--red)">· 문구 수정 ${retextKeys(l).length}개</b>`:''}</div>
     ${gn?`<div class="warn">회색 카드 ${gn}개는 미리보기·다운로드에서 빠져 있어요. <b>최종 저장하면 목록에서 삭제돼요.</b> 잘못 뺐으면 <b>↺</b>로 되살려 주세요.</div>`:''}
     <div class="list" style="margin-top:12px">${items.map((x,i)=>{ const nw=!!x.isNew, img=nw?x[1]:x[1];
       const gone=!!x.isGone;
       return `<div class="item" style="padding:12px 14px${nw?';box-shadow:inset 0 0 0 2px var(--red)'+(x.isCur?'':';background:#fff'):''}${gone?';background:#E9E9E9':''}"><div class="row" style="gap:10px">
-        ${img?`<img class="thumb" src="${esc(img)}" alt="" style="width:40px;height:40px${gone?';opacity:.4;filter:grayscale(1)':''}">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
+        ${img?`<img class="thumb${nw||gone?'':' oopen'}" src="${esc(img)}" alt=""${nw||gone?'':` data-oopen="${l}:${x[0]}" title="눌러서 소개 페이지 고치기" role="button" tabindex="0"`} style="width:40px;height:40px${gone?';opacity:.4;filter:grayscale(1)':''}">`:'<div class="thumb" style="width:40px;height:40px"></div>'}
         <div class="meta" style="flex:1;min-width:0${gone?';opacity:.45;text-decoration:line-through':''}"><b style="font-size:14px">${i+1}. ${nw?x[2]||'(새 상품)':x[2]}</b><span class="note" style="margin:0${x.isEdited&&!gone?';color:var(--red)':''}">${nw?`새 카드${x.isCur?' · 편집 중':''}`:gone?'뺄 카드 · 최종 저장 때 삭제':x.isEdited?'기존 카드 · 문구 수정함':'기존 카드'}</span></div>
         ${nw||gone?'':`<button type="button" class="ico" data-otxt="${l}:${x[0]}" style="width:36px;flex:none;padding:0${openTxt===l+':'+x[0]?';border-color:var(--ink)':''}" title="문구 수정" aria-label="문구 수정" aria-expanded="${openTxt===l+':'+x[0]}">✎</button>`}
-        ${nw||gone?'':`<button type="button" class="ico" data-oopen="${l}:${x[0]}" style="flex:none;padding:0 8px;font-size:12px" title="소개 페이지 고치기">소개</button>`}
         <button type="button" class="ico" data-oup="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===0?'disabled':''} aria-label="앞으로">▲</button>
         <button type="button" class="ico" data-odown="${l}:${i}" style="width:36px;flex:none;padding:0" ${i===n-1?'disabled':''} aria-label="뒤로">▼</button>
         ${nw?'':gone?`<button type="button" class="ico x" data-oback="${l}:${x[0]}" title="되살리기" aria-label="되살리기" style="font-size:17px">↺</button>`:`<button type="button" class="ico x" data-odel="${l}:${x[0]}" title="목록에서 빼기" aria-label="목록에서 빼기">✕</button>`}
@@ -1146,6 +1146,7 @@ document.addEventListener('change', e=>{
 document.addEventListener('click', async e=>{
   const dc=e.target.closest('[data-doc]'); if(dc){ docTarget=+dc.dataset.doc; const inp=$('#f-doc'); inp.value=''; inp.click(); return; }
   const dz=e.target.closest('.drop[data-pick]'); if(dz){ pickKind=dz.dataset.pick; $('#f-img').click(); return; }
+  const op=e.target.closest('img[data-oopen]'); if(op){ const [l,k]=op.dataset.oopen.split(':'); return openExisting(l, +k); }
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
   if (d.lang){ S.lang=d.lang; S.listView=d.lang; return changed(true); }
   if (d.prod){ loadProd(d.prod); changed(true); $('#form').scrollTop=0; return; }
