@@ -621,6 +621,10 @@ a:hover .mega-new{text-decoration:none;}
 .dh-cover img{width:56%;height:auto;box-shadow:4.1px 7.4px 16.4px rgba(0,0,0,.18);border-radius:3px;}
 .dh-cover .prev{position:absolute;right:20px;bottom:20px;width:52px;height:52px;background:var(--ink);border-radius:999px; display:flex;align-items:center;justify-content:center;}
 .dh-cover .prev img{width:24px;height:24px;}
+/* 이미지형 대표이미지(세트·홍보 이미지 등 '책 한 권 표지'가 아닌 경우): .dh-cover 에 is-image
+   → 책 표지 효과(56% 폭·그림자·모서리) 없이 회색 박스 안에 이미지를 그대로 맞춰 넣음(비율 유지·잘림 없음) */
+.dh-cover.is-image{padding:40px;box-sizing:border-box;overflow:hidden;}
+.dh-cover.is-image .dh-cover-book > img{width:100%;height:100%;object-fit:contain;box-shadow:none;border-radius:0;}
 .dh-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .dh-brand{height:14px;width:auto;}
 .badge{border-radius:9999px;font-size:12px;font-weight:500;padding:4px 12px;white-space:nowrap;}
@@ -3805,6 +3809,11 @@ body.bsheet-lock{overflow:hidden;}
   .page-detail .dh-cover .prev{position:absolute;right:-24px;bottom:-20px;width:56px;height:56px;z-index:2;
     background:var(--ink);border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.22);}
   .page-detail .dh-cover .prev img{width:24px;height:24px;}
+  /* 이미지형 대표이미지(모바일): 책 폭 227px 대신 카드 폭 가득, 그림자·모서리 없음 */
+  .page-detail .dh-cover.is-image{padding:32px 20px 24px;overflow:hidden;}
+  .page-detail .dh-cover.is-image .dh-cover-book{display:block;width:100%;aspect-ratio:1/1;}
+  .page-detail .dh-cover.is-image .dh-cover-book > img{width:100%;height:100%;object-fit:contain;box-shadow:none;border-radius:0;}
+  .page-detail .dh-cover.is-image .prev{right:16px;bottom:16px;}
   /* 표지 없음(모바일): 커버 영역 유지 + 영역 안 흐릿한 BI만, 버튼과 겹치지 않게 */
   .page-detail .dh-cover.is-empty::after{content:none;}
   .page-detail .dh-cover.is-empty .dh-cover-book{display:flex;align-items:center;justify-content:center;width:227px;max-width:100%;aspect-ratio:3/4;background:none;border:0;box-shadow:none;}
