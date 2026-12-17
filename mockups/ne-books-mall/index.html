@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Pretendard (design font) via CDN, with Noto Sans KR fallback -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/layout.css?v=20260815hq">
+<link rel="stylesheet" href="css/layout.css?v=20260815hr">
 <script src="js/layout.js?v=20260815hf" defer></script>
 <script src="js/search.js?v=20260815he" defer></script>
 <style>
@@ -984,7 +984,9 @@
   if(catsEl){
     function bookCard(i,title){
       return '<article class="m2-card">'
-        +'<div class="box"><img src="assets/'+covers[i%covers.length]+'" alt=""><button type="button" class="cart" aria-label="장바구니 담기"></button></div>'
+        +(i===2 /* [샘플] 이미지형(세트·일반상품): img.is-image */
+          ?'<div class="box"><img class="is-image" src="assets/set_sync_mini.png" alt=""><button type="button" class="cart" aria-label="장바구니 담기"></button></div>'
+          :'<div class="box"><img src="assets/'+covers[i%covers.length]+'" alt=""><button type="button" class="cart" aria-label="장바구니 담기"></button></div>')
         +'<a class="name" href="교재상세.html">'+esc(title)+'</a>'
         +'<div class="price"><span class="dc">10%</span><span class="now">13,500원</span><span class="was">15,000원</span></div>'
         +'</article>';

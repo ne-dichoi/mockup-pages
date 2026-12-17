@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Pretendard (design font) via CDN, with Noto Sans KR fallback -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/layout.css?v=20260815hq">
+<link rel="stylesheet" href="css/layout.css?v=20260815hr">
 <script src="js/layout.js?v=20260815hf" defer></script>
 <script src="js/search.js?v=20260815hf" defer></script>
 <style>
@@ -229,7 +229,7 @@
 
             <!-- Product 3 -->
             <article class="prow">
-              <div class="pcover"><img src="assets/best_3.png" alt="Phonics Code 3"></div>
+              <div class="pcover"><!-- [샘플] 이미지형(세트·일반상품): img.is-image --><img class="is-image" src="assets/set_sync_mini.png" alt="수능SYNC mini 세트"></div>
               <div class="pinfo">
                 <div class="pbrand-row">
                   <img class="pbrand" src="assets/logo_ne_small.svg" alt="NE능률">
@@ -517,7 +517,7 @@
     var BASE=[
       {img:'best_1.png', badge:'HOT', bcls:'hot', course:'Coursebook', level:'유치~초등(저)', title:'Phonics Code 1 : Student Book', hal:'10%', jeok:'5%', was:'15,000원', now:'13,500원', tags:['#사이트워드','#초등','#파닉스','#리딩','#세이펜','#기초영어','#리더스'], state:'buy', mat:true},
       {img:'best_2.png', badge:'NEW', bcls:'new', course:'Coursebook', level:'유치~초등(저)', title:'Phonics Code 2 : Student Book', hal:'10%', jeok:'5%', was:'15,000원', now:'13,500원', tags:['#사이트워드','#초등','#파닉스','#리딩','#세이펜','#기초영어','#리더스'], state:'buy', mat:true},
-      {img:'best_3.png', badge:null, bcls:'', course:'Coursebook', level:'유치~초등(저)', title:'Phonics Code 3 : Student Book', hal:'', jeok:'', was:'', now:'15,000원', tags:['#사이트워드','#초등','#파닉스','#리딩','#세이펜','#기초영어','#리더스'], state:'textbook', mat:false},
+      {img:'set_sync_mini.png', isImg:true, badge:null, bcls:'', course:'Coursebook', level:'유치~초등(저)', title:'Phonics Code 3 : Student Book', hal:'', jeok:'', was:'', now:'15,000원', tags:['#사이트워드','#초등','#파닉스','#리딩','#세이펜','#기초영어','#리더스'], state:'textbook', mat:false},
       {img:'best_4.png', badge:'일시품절', bcls:'soldout', course:'Coursebook', level:'유치~초등(저)', title:'Phonics Code 4 : Student Book', hal:'10%', jeok:'5%', was:'15,000원', now:'13,500원', tags:['#사이트워드','#초등','#파닉스','#리딩','#세이펜','#기초영어','#리더스'], state:'soldout', mat:true},
       {img:'best_3.png', badge:'절판', bcls:'off', course:'Coursebook', level:'유치~초등(저)', title:'Phonics Code 5 : Student Book', hal:'', jeok:'', was:'', now:'15,000원', tags:['#사이트워드','#초등','#파닉스','#리딩','#세이펜','#기초영어','#리더스'], state:'off', mat:true},
       /* 신규입고 예정이었으나 일시품절 → 판매상태 배지 우선 노출(NEW 배지 미노출) 데모 */
@@ -543,7 +543,7 @@
       var tags=p.tags.map(function(t){ return '<span>'+t+'</span>'; }).join('');
       return '<article class="mcard">'
         +'<div class="mc-top">'
-          +'<div class="mc-cover">'+badge+'<img src="assets/'+p.img+'" alt=""></div>'
+          +'<div class="mc-cover">'+badge+'<img'+(p.isImg?' class="is-image"':'')+' src="assets/'+p.img+'" alt=""></div>'
           +'<div class="mc-info">'
             +'<div class="mc-ht"><div class="mc-tags"><span class="mc-tag course">'+p.course+'</span><span class="mc-tag level">'+p.level+'</span></div>'
             +'<h3 class="mc-title">'+p.title+'</h3></div>'

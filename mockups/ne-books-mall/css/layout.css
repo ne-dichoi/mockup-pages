@@ -4226,3 +4226,15 @@ body.bsheet-lock{overflow:hidden;}
   body.page-my #subFloat .qcs-menu,
   body.page-my #subFloat .qcs-dim{display:none !important;}
 }
+
+/* ===== 이미지형 썸네일(카드 공통): 책 한 권 표지가 아닌 이미지(세트·일반상품 등) → <img class="is-image">
+   표지 효과(171:223 크롭·그림자·모서리) 없이 회색 박스 안에 비율 유지(잘림 없음) + 사방 여백 8%.
+   단권 교재 표지는 클래스 없이 기존 그대로. 교재상세 대표이미지는 .dh-cover.is-image (위 참고) */
+img.is-image{object-fit:contain!important;box-shadow:none!important;border-radius:0!important;filter:none!important;
+  aspect-ratio:1 / 1!important;width:84%!important;height:auto!important;max-width:none!important;max-height:84%!important;}
+/* 절대배치형 카드(메인·연관교재·찜/최근본·베스트): 박스 정중앙 */
+:is(.m2-card .box,.rel-card .img,.bs-card .img,#tab-wish .wl-grid .mb-cover,#tab-home .mb-grid .mb-cover) img.is-image{
+  top:50%!important;left:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;}
+/* 검색결과: 래퍼(.sr-book)가 표지 비율로 잡혀 있어 래퍼째 정사각 84%로 */
+.sr-book:has(> img.is-image){top:8%!important;bottom:8%!important;aspect-ratio:1 / 1!important;}
+.sr-book > img.is-image{width:100%!important;max-height:none!important;}
