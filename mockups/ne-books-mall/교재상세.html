@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/layout.css?v=20260815hp">
+<link rel="stylesheet" href="css/layout.css?v=20260815hq">
 <style>
   /* ===== [샘플] 표지 이미지 없을 때 → 회색 NE Books BI 플레이스홀더 =====
      B00140000003(Audio CD 등)처럼 표지 src 가 비어 회색만 보이는 경우 대비.
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!/[?&]demo=image\b/.test(location.search)) return;
   var c=document.querySelector('.dh-cover'); if(!c) return;
   c.classList.remove('is-empty'); c.classList.add('is-image');
-  var im=c.querySelector('.dh-cover-book > img'); if(im) im.src='assets/banner_books.png';
+  var im=c.querySelector('.dh-cover-book > img'); if(im) im.src='assets/set_sync_mini.png';
 });
 </script>
 <script src="js/layout.js?v=20260815hg" defer></script>
