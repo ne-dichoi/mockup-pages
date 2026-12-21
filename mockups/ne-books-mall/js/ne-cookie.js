@@ -36,23 +36,22 @@
   /* ② 쿠키 설정 SB-03 + 안내 표 SB-04 */
   +'<div class="ck-dim" id="ckSet" aria-hidden="true">'
   +  '<div class="ck-set" role="dialog" aria-modal="true" aria-labelledby="ckSetTit">'
-  +    '<div class="ck-set-head"><div><h2 id="ckSetTit">쿠키 설정</h2><p>항목별로 사용 여부를 선택할 수 있습니다.</p></div>'
+  +    '<div class="ck-set-head"><div><h2 id="ckSetTit">쿠키 설정</h2></div>'
   +      '<button type="button" class="ne-modal-x" data-ck="close" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>'
   +    '<div class="ck-set-body">'
   +      '<div class="ck-item"><div class="ck-item-top"><h3>필수 쿠키</h3><span class="ck-always">항상 사용</span></div>'
-  +        '<p>로그인 유지, 장바구니, 보안 등 사이트 운영에 꼭 필요한 쿠키입니다.</p></div>'
+  +        '<p>로그인 유지, 장바구니, 보안 등 사이트 운영에 꼭 필요한 쿠키</p></div>'
   +      '<div class="ck-item" id="ckAdItem"><div class="ck-item-top"><h3>광고 쿠키 (Meta Pixel)<small>제3자 제공·국외 이전 동의</small></h3>'
   +        '<div class="ck-tg-wrap"><span class="ck-tg-state" id="ckTgState">꺼짐</span><label class="ck-tg"><input type="checkbox" id="ckAd" aria-label="광고 쿠키 사용"><span></span></label></div></div>'
-  +        '<p>동의하시면 아래와 같이 이용 기록이 Meta에 제공되고 국외로 이전됩니다.</p>'
   +        '<button type="button" class="ck-fold" id="ckFold" aria-expanded="false" aria-controls="ckTable"><span>자세히 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
   +        '<table class="ck-table" id="ckTable" hidden><tbody>'
-  +          '<tr><th>이전받는 자</th><td>Meta Platforms, Inc. (연락처: korealocalagent@support.facebook.com)</td></tr>'
+  +          '<tr><th>이전받는 자</th><td>Meta Platforms, Inc. (korealocalagent@support.facebook.com)</td></tr>'
   +          '<tr><th>이전 국가</th><td>미국</td></tr>'
-  +          '<tr><th>이전 시기 및 방법</th><td>동의 후 NE Books를 이용할 때 네트워크를 통해 전송</td></tr>'
-  +          '<tr><th>이전 항목</th><td>방문 페이지 주소, 쿠키 식별자, IP 주소, 브라우저·기기 정보, 상품 조회·장바구니 담기·구매·회원가입·이벤트 신청 기록, 구매 금액, 상품 코드</td></tr>'
-  +          '<tr><th>이용 목적</th><td>광고 성과 측정 및 최적화, 맞춤형(리타겟팅) 광고, Meta의 광고 서비스 개선</td></tr>'
-  +          '<tr><th>보유·이용 기간</th><td>수집일로부터 최대 2년(Meta 비즈니스 도구 약관에 따름). 이 정보로 만든 광고 타겟은 180일 보관</td></tr>'
-  +          '<tr><th>거부 방법 및 효과</th><td>동의하지 않거나 [쿠키 설정]에서 언제든 철회할 수 있습니다. 거부해도 NE Books 이용에는 제한이 없으나, 관심사에 맞는 광고가 표시되지 않을 수 있습니다.</td></tr>'
+  +          '<tr><th>시기 및 방법</th><td>동의 후 NE Books 이용 시 네트워크를 통해 전송</td></tr>'
+  +          '<tr><th>이전 항목</th><td>방문 페이지 주소, 쿠키 식별자, IP 주소, 브라우저·기기 정보, 상품 조회·장바구니·구매·회원가입·이벤트 신청 기록, 구매 금액, 상품 코드</td></tr>'
+  +          '<tr><th>이용 목적</th><td>광고 성과 측정 및 최적화, 맞춤형(리타겟팅) 광고, Meta 광고 서비스 개선</td></tr>'
+  +          '<tr><th>보유 기간</th><td>수집일로부터 최대 2년. 이 정보로 만든 광고 타겟(리타겟팅 대상)은 180일 보관</td></tr>'
+  +          '<tr><th>거부 방법</th><td>동의하지 않거나 [쿠키 설정]에서 언제든 철회할 수 있습니다. 거부해도 NE Books 이용에는 제한이 없으나, 관심사에 맞는 광고가 표시되지 않을 수 있습니다.</td></tr>'
   +        '</tbody></table></div>'
   +      '<p class="ck-policy">자세한 내용은 <a href="#" target="_blank" rel="noopener">개인정보 처리방침</a> 11번(쿠키 등 자동 수집 장치)과 12번(개인정보의 국외 이전)에서 확인할 수 있습니다.</p>'
   +    '</div>'
@@ -63,20 +62,19 @@
   +    '</div>'
   +  '</div>'
   +'</div>'
-  /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음(선택 강제). 버튼 '~입니다' 제거 = 프로덕트전략팀 확정(IT-8540 12/21) */
+  /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음(선택 강제). 버튼 '~입니다' 제거 = 프로덕트전략팀 확정(IT-8540 12/21)
+     버튼 순서 [만 14세 이상][만 14세 미만] = 정보전략실 제안(IT-8750 12/21 임하정B). 한쪽으로 유도하지 않게 두 버튼 같은 스타일 */
   +'<div class="ne-modal-dim" id="ckAge" aria-hidden="true">'
   +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckAgeTit" style="max-width:400px">'
   +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckAgeTit">만 14세 이상이신가요?</h2></div>'
   +    '<p class="ne-modal-body">광고 쿠키는 만 14세 이상만 허용할 수 있습니다.</p>'
-  +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn sub" data-age="under">만 14세 미만</button><button type="button" class="ne-modal-btn main" data-age="over">만 14세 이상</button></div>'
+  +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn sub" data-age="over">만 14세 이상</button><button type="button" class="ne-modal-btn sub" data-age="under">만 14세 미만</button></div>'
   +  '</div>'
   +'</div>'
-  /* ③-2 14세 미만 안내 — 생년월일상 만 14세 미만 로그인 회원이 [모두 허용] 또는 광고 쿠키 ON 시 (IT-8540 12/21)
-     ※ 문구는 임시(확정 문구 없음) → 프로덕트전략팀·정보전략실 확인 필요 */
+  /* ③-2 14세 미만 안내 — 생년월일상 만 14세 미만 로그인 회원이 [모두 허용] 또는 광고 쿠키 ON 시. 문구·[확인] 1버튼 = IT-8750 12/21 임하정B 확정 */
   +'<div class="ne-modal-dim" id="ckKid" aria-hidden="true">'
   +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckKidTit" style="max-width:400px">'
-  +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckKidTit">광고 쿠키를 허용할 수 없습니다</h2></div>'
-  +    '<p class="ne-modal-body">회원 정보상 만 14세 미만으로 확인되어 광고 쿠키(Meta Pixel)는 허용할 수 없습니다. 필수 쿠키만 사용하며, NE Books 이용에는 제한이 없습니다.</p>'
+  +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckKidTit">만 14세 미만은 광고 쿠키를 허용할 수 없습니다.</h2></div>'
   +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn main" data-kid="ok">확인</button></div>'
   +  '</div>'
   +'</div>'
@@ -111,7 +109,7 @@
       var rec={ essential:true, ad:!!adOn && !isChild(), age:ageTag(), at:new Date().toISOString() };
       localStorage.setItem(KEY, JSON.stringify(rec));
       hideBanner(); closeSet(); renderState();
-      toast(rec.ad ? '광고 쿠키를 포함해 모두 허용했습니다.' : '필수 쿠키만 허용했습니다.');
+      toast('쿠키 설정을 저장했습니다.');   // 어떤 버튼으로 저장해도 같은 문구 (IT-8750)
     }
     function allowAll(){
       if(user()==='child') return askKid(function(){ save(false); });   // 생년월일상 14세 미만 회원 → 안내 창 후 필수만 저장
@@ -145,12 +143,11 @@
     }
     function closeSet(){ set.classList.remove('on'); set.setAttribute('aria-hidden','true'); document.documentElement.style.overflow=''; }
     function syncTg(){ $('ckTgState').textContent=ad.checked?'켜짐':'꺼짐'; }
-    var NO14='만 14세 미만은 광고 쿠키를 허용할 수 없습니다.';
     ad.addEventListener('change', function(){
       if(ad.checked){
         if(user()==='child'){ ad.checked=false; askKid(null); }   // 생년월일상 14세 미만 회원 → 안내 창
-        else if(isChild()){ ad.checked=false; toast(NO14); }
-        else if(needsAge()){ askAge(function(ok){ ad.checked=ok; syncTg(); if(!ok) toast(NO14); }); }
+        else if(isChild()){ ad.checked=false; askKid(null); }
+        else if(needsAge()){ askAge(function(ok){ ad.checked=ok; syncTg(); if(!ok) askKid(null); }); }   // 토스트 대신 안내 창
       }
       syncTg();
     });

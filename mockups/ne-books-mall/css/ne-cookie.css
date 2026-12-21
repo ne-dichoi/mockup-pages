@@ -122,7 +122,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-panel-tg{ display:block; position:fixed; left:16px; top:140px; z-index:971; height:28px; padding:0 10px; border-radius:999px;
   border:1px dashed var(--ck-blue); background:#fff; color:var(--ck-blue); font-family:'Pretendard',sans-serif; font-size:12px; cursor:pointer; }
 .ck-panel.open + .ck-panel-tg{ display:none; }
-#ckKid .ne-modal-body{ word-break:keep-all; }
+#ckKid .ne-modal-title{ word-break:keep-all; }
 
 /* ---------- MO (≤767) ---------- */
 @media (max-width:767px){
