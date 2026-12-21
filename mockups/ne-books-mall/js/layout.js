@@ -943,3 +943,15 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
+
+/* ---------- 쿠키 동의 배너 (Meta 픽셀 · IT-8540 · [SB] 261218) ----------
+   전 페이지 공통: ne-modal.css + ne-cookie.css + ne-cookie.js 를 자동으로 불러온다(이미 있으면 건너뜀).
+   하단 배너 · 쿠키 설정 · 연령 확인 · 푸터 [쿠키 설정] 링크는 js/ne-cookie.js 가 만든다. */
+(function(){
+  var V='20261221b';
+  function hasRes(sel, key){ return Array.prototype.some.call(document.querySelectorAll(sel), function(el){ return ((el.getAttribute('href')||el.getAttribute('src')||'').indexOf(key)>-1); }); }
+  function css(href, key){ if(hasRes('link[rel=stylesheet]', key)) return; var l=document.createElement('link'); l.rel='stylesheet'; l.href=href; document.head.appendChild(l); }
+  css('css/ne-modal.css?v=2', 'ne-modal.css');
+  css('css/ne-cookie.css?v='+V, 'ne-cookie.css');
+  if(!hasRes('script[src]', 'ne-cookie.js')){ var s=document.createElement('script'); s.src='js/ne-cookie.js?v='+V; document.head.appendChild(s); }
+})();
