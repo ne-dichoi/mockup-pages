@@ -80,12 +80,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-tg input:checked + span{ background:var(--ck-red); }
 .ck-tg input:checked + span::after{ transform:translateX(20px); }
 .ck-tg input:focus-visible + span{ outline:2px solid var(--ck-ink); outline-offset:2px; }
-/* SB-04 안내 표 — [자세히 보기]로 접힘/펼침 (기본 접힘, 배너 '자세히 보기'로 들어오면 펼친 상태) */
-.ck-fold{ display:inline-flex; align-items:center; gap:4px; margin-top:16px; padding:0; border:0; background:none; cursor:pointer;
-  font-family:inherit; font-size:14px; font-weight:500; line-height:22px; color:var(--ck-ink); }
-.ck-fold svg{ width:16px; height:16px; transition:transform .2s; }
-.ck-fold[aria-expanded="true"] svg{ transform:rotate(180deg); }
-.ck-table[hidden]{ display:none; }
+/* SB-04 안내 표 — 항상 펼침 (IT-8750: 접기 버튼 삭제) */
 .ck-table{ width:100%; margin-top:16px; border-collapse:collapse; border-top:1px solid var(--ck-line); font-size:14px; line-height:22px; table-layout:fixed; }   /* = 사이트 공용 표 .ntable */
 .ck-table th, .ck-table td{ border-bottom:1px solid var(--ck-line); padding:16px 24px; text-align:left; vertical-align:top; word-break:keep-all; }
 .ck-table th{ width:160px; background:var(--ck-bg); color:var(--ck-ink); font-weight:700; white-space:nowrap; }
@@ -99,6 +94,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 
 /* ---------- ③ 연령 확인 · ③-2 14세 미만 안내 (ne-modal 위로) ---------- */
 #ckAge, #ckKid{ z-index:1100; }
+#ckAge .ne-modal-btn.dark{ background:#4D4E4D; border:0; color:#fff; }   /* 두 버튼 같은 무게·중립색 = [필수만 허용]과 같은 진회색 (IT-8750 하정님 요청: 빨강은 선택 강요처럼 보임) */
 
 /* ---------- 토스트 ---------- */
 .ck-toast{ position:fixed; left:50%; bottom:40px; transform:translate(-50%,8px); z-index:1300; opacity:0; pointer-events:none;
@@ -144,8 +140,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
   .ck-set-head{ padding:0 20px 24px; }   /* 아래 버튼 영역(위 24)과 같은 여백 */
   .ck-set-body{ padding:0 20px; }
   .ck-item{ padding:20px 16px; }
-  .ck-fold{ font-size:12px; line-height:18px; margin-top:12px; }
-  .ck-table{ font-size:12px; line-height:18px; }
+  .ck-table{ font-size:12px; line-height:18px; margin-top:12px; }
   .ck-table th, .ck-table td{ display:block; width:auto; padding:8px 12px; }   /* 표 reflow: 항목 위 / 내용 아래 */
   .ck-table th{ border-bottom:0; white-space:normal; font-weight:600; }
   .ck-set-foot{ padding:24px 20px calc(40px + env(safe-area-inset-bottom)); }   /* 아래 40 = 렉사일 시트 */

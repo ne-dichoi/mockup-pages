@@ -43,8 +43,7 @@
   +        '<p>로그인 유지, 장바구니, 보안 등 사이트 운영에 꼭 필요한 쿠키</p></div>'
   +      '<div class="ck-item" id="ckAdItem"><div class="ck-item-top"><h3>광고 쿠키 (Meta Pixel)<small>제3자 제공·국외 이전 동의</small></h3>'
   +        '<div class="ck-tg-wrap"><span class="ck-tg-state" id="ckTgState">꺼짐</span><label class="ck-tg"><input type="checkbox" id="ckAd" aria-label="광고 쿠키 사용"><span></span></label></div></div>'
-  +        '<button type="button" class="ck-fold" id="ckFold" aria-expanded="false" aria-controls="ckTable"><span>자세히 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
-  +        '<table class="ck-table" id="ckTable" hidden><tbody>'
+  +        '<table class="ck-table" id="ckTable"><tbody>'
   +          '<tr><th>이전받는 자</th><td>Meta Platforms, Inc. (korealocalagent@support.facebook.com)</td></tr>'
   +          '<tr><th>이전 국가</th><td>미국</td></tr>'
   +          '<tr><th>시기 및 방법</th><td>동의 후 NE Books 이용 시 네트워크를 통해 전송</td></tr>'
@@ -68,7 +67,7 @@
   +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckAgeTit" style="max-width:400px">'
   +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckAgeTit">만 14세 이상이신가요?</h2></div>'
   +    '<p class="ne-modal-body">광고 쿠키는 만 14세 이상만 허용할 수 있습니다.</p>'
-  +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn main" data-age="under">만 14세 미만</button><button type="button" class="ne-modal-btn main" data-age="over">만 14세 이상</button></div>'
+  +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn dark" data-age="under">만 14세 미만</button><button type="button" class="ne-modal-btn dark" data-age="over">만 14세 이상</button></div>'
   +  '</div>'
   +'</div>'
   /* ③-2 14세 미만 안내 — 생년월일상 만 14세 미만 로그인 회원이 [모두 허용] 또는 광고 쿠키 ON 시. 문구·[확인] 1버튼 = IT-8750 12/21 임하정B 확정 */
@@ -95,7 +94,7 @@
     var wrap=document.createElement('div'); wrap.id='ne-cookie'; wrap.innerHTML=HTML+(DEMO?PANEL:''); document.body.appendChild(wrap);
     var $=function(s){ return document.getElementById(s); };
     var banner=$('ckBanner'), set=$('ckSet'), age=$('ckAge'), ad=$('ckAd'), toastEl=$('ckToast'), spacer=$('ckSpacer');
-    var kid=$('ckKid'), fold=$('ckFold'), table=$('ckTable');
+    var kid=$('ckKid');
     var ageOK=null, ageCb=null, kidCb=null;
 
     /* 방문자 상태: 실서비스는 서버 값(로그인·생년월일)으로 대체 */
@@ -131,11 +130,9 @@
       kid.classList.remove('on'); kid.setAttribute('aria-hidden','true');
       var cb=kidCb; kidCb=null; if(cb) cb();
     });
-    function setFold(open){ table.hidden=!open; fold.setAttribute('aria-expanded', open?'true':'false'); fold.firstChild.textContent=open?'접기':'자세히 보기'; }
-    fold.addEventListener('click', function(){ setFold(table.hidden); });
 
     function openSet(toTable){
-      setFold(!!toTable);   // 배너 '자세히 보기'로 들어오면 표 펼친 상태, [설정]·푸터는 접힌 상태
+      // 안내 표는 항상 펼침 (IT-8750 하정님: 정보전략실 "펼쳐 보이게" 요청 → 접기 버튼 삭제). 배너 '자세히 보기'는 표 위치로 스크롤만
       var r=read(); ad.checked=!!(r&&r.ad); syncTg();   // 현재 선택 상태 반영
       set.classList.add('on'); set.setAttribute('aria-hidden','false'); document.documentElement.style.overflow='hidden';
       var body=set.querySelector('.ck-set-body'); body.scrollTop=0;
