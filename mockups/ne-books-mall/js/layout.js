@@ -140,7 +140,7 @@
       <div class="foot-pc only-pc">
         <div class="foot-top">
           <div class="foot-nav">
-            <a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="#">이메일무단수집거부</a><a href="#">지사안내</a>
+            <a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="#">환불 규정</a><a href="#">이메일무단수집거부</a><a href="#">지사안내</a>
           </div>
           <div class="foot-right">
             <div class="fam-wrap">
@@ -182,7 +182,7 @@
           </div>
         </div>
         <div class="fm-nav">
-          <a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="#">이메일무단수집거부</a><a href="#">지사안내</a>
+          <a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="#">환불 규정</a><a href="#">이메일무단수집거부</a><a href="#">지사안내</a>
         </div>
         <div class="fm-info">
           <p>㈜NE능률 (03925) 서울특별시 마포구 월드컵북로 396(상암동) 누리꿈스퀘어 비즈니스타워 10층</p>
@@ -948,7 +948,7 @@
    전 페이지 공통: ne-modal.css + ne-cookie.css + ne-cookie.js 를 자동으로 불러온다(이미 있으면 건너뜀).
    하단 배너 · 쿠키 설정 · 연령 확인 · 푸터 [쿠키 설정] 링크는 js/ne-cookie.js 가 만든다. */
 (function(){
-  var V='20261221b';
+  var V='20261221e';
   function hasRes(sel, key){ return Array.prototype.some.call(document.querySelectorAll(sel), function(el){ return ((el.getAttribute('href')||el.getAttribute('src')||'').indexOf(key)>-1); }); }
   function css(href, key){ if(hasRes('link[rel=stylesheet]', key)) return; var l=document.createElement('link'); l.rel='stylesheet'; l.href=href; document.head.appendChild(l); }
   css('css/ne-modal.css?v=2', 'ne-modal.css');

@@ -7,7 +7,7 @@
 :root{ --ck-ink:#1D1717; --ck-red:#E83828; --ck-txt:#666; --ck-weak:#A9A9A9; --ck-line:#E5E5E5; --ck-bg:#F3F3F3; --ck-blue:#2F74D1; --ck-h:0px; }
 
 /* ---------- ① 하단 고정 배너 (딤 없음: 사이트 이용 가능 / 닫기 없음) ---------- */
-.ck-banner{ position:fixed; left:0; right:0; bottom:0; z-index:960;
+.ck-banner{ position:fixed; left:0; right:0; bottom:var(--ck-off,0px); z-index:960;
   background:#fff; border-top:1px solid var(--ck-line); box-shadow:0 -8px 24px rgba(0,0,0,.08);
   font-family:'Pretendard','Noto Sans KR',sans-serif; transform:translateY(calc(100% + 80px)); transition:transform .3s ease; }
 .ck-banner.on{ transform:none; }
@@ -24,19 +24,15 @@
 .ck-more{ display:inline; margin-left:8px; padding:0; border:0; background:none; font:inherit; font-size:12px; color:var(--ck-ink);
   text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .ck-banner-btns{ flex:none; display:flex; gap:8px; align-items:center; }
-/* PC: 타이틀·본문은 배너 전체 폭(본문 한 줄 ≈1129px → 화면 1210px↑에서 한 줄), 회색 안내 3줄 | 버튼은 아랫줄 좌우 배치 */
+/* PC·태블릿(≥768): 화면 왼쪽 아래 카드 (개발 설계 IT-8540 12/21 · 임하정B) — 오른쪽 퀵메뉴와 겹치지 않음
+   카드 폭 480 · 화면 끝에서 40 · padding 40 · radius 16 / 제목→본문→안내 3줄→버튼 3개 한 줄 */
 @media (min-width:768px){
-  .ck-banner-in{ display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:0; column-gap:40px; align-items:end; }
-  .ck-banner-txt{ display:contents; }
-  .ck-banner-tit, .ck-banner-desc{ grid-column:1 / -1; }
-  .ck-notes{ grid-column:1; margin-top:8px; }
-  .ck-banner-btns{ grid-column:2; }
-}
-/* 태블릿(768~1199): 안내 3줄(최장 600) + 버튼(424)이 한 줄에 안 들어감 → 버튼을 아래로 내려 왼쪽 정렬 */
-@media (min-width:768px) and (max-width:1199px){
-  .ck-banner-in{ grid-template-columns:minmax(0,1fr); }
-  .ck-notes, .ck-banner-btns{ grid-column:1; }
-  .ck-banner-btns{ justify-content:flex-start; margin-top:24px; }   /* 왼쪽 정렬: 텍스트 시작선과 맞춤 */
+  .ck-banner{ left:40px; right:auto; bottom:calc(40px + var(--ck-off,0px)); width:480px; max-width:calc(100% - 80px);
+    border:0; border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,.16); transform:translateY(calc(100% + 120px)); }
+  .ck-banner.on{ transform:none; }
+  .ck-banner-in{ display:block; max-width:none; padding:40px; }   /* 레이어 팝업 가이드 40 */
+  .ck-banner-btns{ margin-top:24px; }
+  .ck-banner-btns .ck-btn{ flex:1 1 0; width:auto; padding:16px 12px; }   /* 3개 동일 폭(약 133) */
 }
 
 /* 버튼 = 디자인시스템 .btn (DESIGN_TOKENS §6): 14px · medium(500) · padding 16px 24px · radius 8
@@ -46,7 +42,6 @@
 .ck-btn.dark{ background:#4D4E4D; color:#fff; }
 .ck-btn.line{ background:#fff; border-color:var(--ck-ink); color:var(--ck-ink); }
 .ck-btn.fill{ background:var(--ck-red); color:#fff; }
-.ck-banner-btns .ck-btn{ width:136px; }   /* 3개 동일 폭 */
 
 /* 배너가 떠 있는 동안 하단 플로팅 요소를 배너 위로 올림 (겹침 방지) */
 html.ck-open .floating.is-fixed,
@@ -85,7 +80,12 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-tg input:checked + span{ background:var(--ck-red); }
 .ck-tg input:checked + span::after{ transform:translateX(20px); }
 .ck-tg input:focus-visible + span{ outline:2px solid var(--ck-ink); outline-offset:2px; }
-/* SB-04 안내 표 (펼침) */
+/* SB-04 안내 표 — [자세히 보기]로 접힘/펼침 (기본 접힘, 배너 '자세히 보기'로 들어오면 펼친 상태) */
+.ck-fold{ display:inline-flex; align-items:center; gap:4px; margin-top:16px; padding:0; border:0; background:none; cursor:pointer;
+  font-family:inherit; font-size:14px; font-weight:500; line-height:22px; color:var(--ck-ink); }
+.ck-fold svg{ width:16px; height:16px; transition:transform .2s; }
+.ck-fold[aria-expanded="true"] svg{ transform:rotate(180deg); }
+.ck-table[hidden]{ display:none; }
 .ck-table{ width:100%; margin-top:16px; border-collapse:collapse; border-top:1px solid var(--ck-line); font-size:14px; line-height:22px; table-layout:fixed; }   /* = 사이트 공용 표 .ntable */
 .ck-table th, .ck-table td{ border-bottom:1px solid var(--ck-line); padding:16px 24px; text-align:left; vertical-align:top; word-break:keep-all; }
 .ck-table th{ width:160px; background:var(--ck-bg); color:var(--ck-ink); font-weight:700; white-space:nowrap; }
@@ -97,8 +97,8 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-set-foot{ flex:none; display:flex; gap:8px; padding:24px 40px 40px; }
 .ck-set-foot .ck-btn{ flex:1; }
 
-/* ---------- ③ 연령 확인 (ne-modal 위로) ---------- */
-#ckAge{ z-index:1100; }
+/* ---------- ③ 연령 확인 · ③-2 14세 미만 안내 (ne-modal 위로) ---------- */
+#ckAge, #ckKid{ z-index:1100; }
 
 /* ---------- 토스트 ---------- */
 .ck-toast{ position:fixed; left:50%; bottom:40px; transform:translate(-50%,8px); z-index:1300; opacity:0; pointer-events:none;
@@ -109,14 +109,20 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .foot-nav a.ck-foot, .fm-nav a.ck-foot{ font-weight:700; }
 
 /* ---------- 데모 패널 (?demo=cookie 일 때만 — 실서비스 미포함) ---------- */
-.ck-panel{ position:fixed; left:16px; top:50%; transform:translateY(-50%); z-index:970; width:232px; background:#fff;
+.ck-panel{ position:fixed; left:16px; top:140px; z-index:970; width:232px; background:#fff;
   border:1px dashed var(--ck-blue); border-radius:12px; padding:16px; font-family:'Pretendard',sans-serif; font-size:12px; color:var(--ck-ink); box-shadow:0 8px 24px rgba(0,0,0,.08); }
 .ck-panel b{ display:block; color:var(--ck-blue); margin-bottom:8px; }
 .ck-panel label{ display:flex; gap:4px; align-items:flex-start; margin-bottom:4px; cursor:pointer; line-height:18px; }
 .ck-panel button{ width:100%; height:32px; margin-top:8px; border:1px solid var(--ck-line); border-radius:8px; background:#fff; cursor:pointer; font:inherit; }
 .ck-panel .st{ margin-top:8px; padding:8px; background:var(--ck-bg); border-radius:8px; line-height:18px; color:var(--ck-txt); }
 .ck-panel .st em{ font-style:normal; font-weight:700; }
-.ck-panel-tg{ display:none; }
+/* 데모 패널은 PC도 접어 둠: DEMO 버튼 → 펼침 (왼쪽 아래 카드 배너와 겹침 방지) */
+.ck-panel{ display:none; }
+.ck-panel.open{ display:block; }
+.ck-panel-tg{ display:block; position:fixed; left:16px; top:140px; z-index:971; height:28px; padding:0 10px; border-radius:999px;
+  border:1px dashed var(--ck-blue); background:#fff; color:var(--ck-blue); font-family:'Pretendard',sans-serif; font-size:12px; cursor:pointer; }
+.ck-panel.open + .ck-panel-tg{ display:none; }
+#ckKid .ne-modal-body{ word-break:keep-all; }
 
 /* ---------- MO (≤767) ---------- */
 @media (max-width:767px){
@@ -138,6 +144,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
   .ck-set-head{ padding:0 20px 24px; }   /* 아래 버튼 영역(위 24)과 같은 여백 */
   .ck-set-body{ padding:0 20px; }
   .ck-item{ padding:20px 16px; }
+  .ck-fold{ font-size:12px; line-height:18px; margin-top:12px; }
   .ck-table{ font-size:12px; line-height:18px; }
   .ck-table th, .ck-table td{ display:block; width:auto; padding:8px 12px; }   /* 표 reflow: 항목 위 / 내용 아래 */
   .ck-table th{ border-bottom:0; white-space:normal; font-weight:600; }

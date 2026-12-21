@@ -44,7 +44,8 @@
   +      '<div class="ck-item" id="ckAdItem"><div class="ck-item-top"><h3>광고 쿠키 (Meta Pixel)<small>제3자 제공·국외 이전 동의</small></h3>'
   +        '<div class="ck-tg-wrap"><span class="ck-tg-state" id="ckTgState">꺼짐</span><label class="ck-tg"><input type="checkbox" id="ckAd" aria-label="광고 쿠키 사용"><span></span></label></div></div>'
   +        '<p>동의하시면 아래와 같이 이용 기록이 Meta에 제공되고 국외로 이전됩니다.</p>'
-  +        '<table class="ck-table" id="ckTable"><tbody>'
+  +        '<button type="button" class="ck-fold" id="ckFold" aria-expanded="false" aria-controls="ckTable"><span>자세히 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+  +        '<table class="ck-table" id="ckTable" hidden><tbody>'
   +          '<tr><th>이전받는 자</th><td>Meta Platforms, Inc. (연락처: korealocalagent@support.facebook.com)</td></tr>'
   +          '<tr><th>이전 국가</th><td>미국</td></tr>'
   +          '<tr><th>이전 시기 및 방법</th><td>동의 후 NE Books를 이용할 때 네트워크를 통해 전송</td></tr>'
@@ -62,13 +63,21 @@
   +    '</div>'
   +  '</div>'
   +'</div>'
-  /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음(선택 강제)
-     ※ 버튼 문구 '~입니다' 삭제는 기획 제안(확정문구 변경) → 프로덕트전략팀 확인 필요(지라 일괄 문의 예정) */
+  /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음(선택 강제). 버튼 '~입니다' 제거 = 프로덕트전략팀 확정(IT-8540 12/21) */
   +'<div class="ne-modal-dim" id="ckAge" aria-hidden="true">'
   +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckAgeTit" style="max-width:400px">'
   +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckAgeTit">만 14세 이상이신가요?</h2></div>'
   +    '<p class="ne-modal-body">광고 쿠키는 만 14세 이상만 허용할 수 있습니다.</p>'
   +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn sub" data-age="under">만 14세 미만</button><button type="button" class="ne-modal-btn main" data-age="over">만 14세 이상</button></div>'
+  +  '</div>'
+  +'</div>'
+  /* ③-2 14세 미만 안내 — 생년월일상 만 14세 미만 로그인 회원이 [모두 허용] 또는 광고 쿠키 ON 시 (IT-8540 12/21)
+     ※ 문구는 임시(확정 문구 없음) → 프로덕트전략팀·정보전략실 확인 필요 */
+  +'<div class="ne-modal-dim" id="ckKid" aria-hidden="true">'
+  +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckKidTit" style="max-width:400px">'
+  +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckKidTit">광고 쿠키를 허용할 수 없습니다</h2></div>'
+  +    '<p class="ne-modal-body">회원 정보상 만 14세 미만으로 확인되어 광고 쿠키(Meta Pixel)는 허용할 수 없습니다. 필수 쿠키만 사용하며, NE Books 이용에는 제한이 없습니다.</p>'
+  +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn main" data-kid="ok">확인</button></div>'
   +  '</div>'
   +'</div>'
   +'<div class="ck-toast" id="ckToast" role="status" aria-live="polite"></div>'
@@ -79,7 +88,7 @@
   +  '<label><input type="radio" name="ckUser" value="guest" checked> 비로그인</label>'
   +  '<label><input type="radio" name="ckUser" value="nobirth"> 로그인 · 생년월일 없음</label>'
   +  '<label><input type="radio" name="ckUser" value="adult"> 로그인 · 만 14세 이상</label>'
-  +  '<label><input type="radio" name="ckUser" value="child"> 로그인 · 만 14세 미만</label>'
+  +  '<label><input type="radio" name="ckUser" value="child"> 로그인 · 만 14세 미만 (안내 창)</label>'
   +  '<div class="st" id="ckState"></div><button type="button" id="ckReset">선택 기록 삭제 (첫 방문 재현)</button></aside>'
   +'<button type="button" class="ck-panel-tg" id="ckPanelTg">DEMO</button>';
 
@@ -88,7 +97,8 @@
     var wrap=document.createElement('div'); wrap.id='ne-cookie'; wrap.innerHTML=HTML+(DEMO?PANEL:''); document.body.appendChild(wrap);
     var $=function(s){ return document.getElementById(s); };
     var banner=$('ckBanner'), set=$('ckSet'), age=$('ckAge'), ad=$('ckAd'), toastEl=$('ckToast'), spacer=$('ckSpacer');
-    var ageOK=null, ageCb=null;
+    var kid=$('ckKid'), fold=$('ckFold'), table=$('ckTable');
+    var ageOK=null, ageCb=null, kidCb=null;
 
     /* 방문자 상태: 실서비스는 서버 값(로그인·생년월일)으로 대체 */
     function user(){ if(!DEMO) return 'guest'; var r=document.querySelector('input[name=ckUser]:checked'); return r?r.value:'guest'; }
@@ -104,7 +114,7 @@
       toast(rec.ad ? '광고 쿠키를 포함해 모두 허용했습니다.' : '필수 쿠키만 허용했습니다.');
     }
     function allowAll(){
-      if(user()==='child') return save(false);
+      if(user()==='child') return askKid(function(){ save(false); });   // 생년월일상 14세 미만 회원 → 안내 창 후 필수만 저장
       if(needsAge()) return askAge(function(ok){ save(ok); });
       save(true);
     }
@@ -117,7 +127,17 @@
       var cb=ageCb; ageCb=null; if(cb) cb(ageOK);
     });
 
+    function askKid(cb){ kidCb=cb; kid.classList.add('on'); kid.setAttribute('aria-hidden','false'); kid.querySelector('[data-kid]').focus(); }
+    kid.addEventListener('click', function(e){
+      if(!e.target.closest('[data-kid]')) return;
+      kid.classList.remove('on'); kid.setAttribute('aria-hidden','true');
+      var cb=kidCb; kidCb=null; if(cb) cb();
+    });
+    function setFold(open){ table.hidden=!open; fold.setAttribute('aria-expanded', open?'true':'false'); fold.firstChild.textContent=open?'접기':'자세히 보기'; }
+    fold.addEventListener('click', function(){ setFold(table.hidden); });
+
     function openSet(toTable){
+      setFold(!!toTable);   // 배너 '자세히 보기'로 들어오면 표 펼친 상태, [설정]·푸터는 접힌 상태
       var r=read(); ad.checked=!!(r&&r.ad); syncTg();   // 현재 선택 상태 반영
       set.classList.add('on'); set.setAttribute('aria-hidden','false'); document.documentElement.style.overflow='hidden';
       var body=set.querySelector('.ck-set-body'); body.scrollTop=0;
@@ -128,7 +148,8 @@
     var NO14='만 14세 미만은 광고 쿠키를 허용할 수 없습니다.';
     ad.addEventListener('change', function(){
       if(ad.checked){
-        if(isChild()){ ad.checked=false; toast(NO14); }
+        if(user()==='child'){ ad.checked=false; askKid(null); }   // 생년월일상 14세 미만 회원 → 안내 창
+        else if(isChild()){ ad.checked=false; toast(NO14); }
         else if(needsAge()){ askAge(function(ok){ ad.checked=ok; syncTg(); if(!ok) toast(NO14); }); }
       }
       syncTg();
@@ -146,7 +167,7 @@
       else if(act==='save') save(ad.checked);
     });
     set.addEventListener('click', function(e){ if(e.target===set) closeSet(); });
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && set.classList.contains('on') && !age.classList.contains('on')) closeSet(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && set.classList.contains('on') && !age.classList.contains('on') && !kid.classList.contains('on')) closeSet(); });
 
     /* 하단 고정 바 위에 배너 배치 + 플로팅 요소를 배너만큼 올림 + 문서 끝 여백 */
     var raf=0;
@@ -156,11 +177,11 @@
       BOTTOM_BARS.forEach(function(s){ var el=document.querySelector(s); if(!el) return;
         var cs=getComputedStyle(el); if(cs.display==='none'||cs.position!=='fixed') return;
         var r=el.getBoundingClientRect(); if(r.height && r.top<innerHeight) off=Math.max(off, innerHeight-r.top); });
-      banner.style.bottom=off+'px'; banner.classList.toggle('at-bottom', off===0);
-      var h=on?banner.offsetHeight:0, hid=0;
+      banner.style.setProperty('--ck-off', off+'px'); banner.classList.toggle('at-bottom', off===0);
+      var mo=innerWidth<=767, h=on?banner.offsetHeight:0, hid=0;
       if(on && innerWidth<=767) HIDE_BARS.forEach(function(s){ var el=document.querySelector(s); if(el && getComputedStyle(el).display!=='none') hid=Math.max(hid, el.offsetHeight); });
-      document.documentElement.style.setProperty('--ck-h', Math.max(0,h-hid)+'px');   // 숨긴 바 높이만큼 덜 올림
-      spacer.style.height=h+'px';
+      document.documentElement.style.setProperty('--ck-h', mo?Math.max(0,h-hid)+'px':'0px');   // MO만 플로팅 올림(PC 카드는 왼쪽이라 오른쪽 퀵메뉴와 안 겹침)
+      spacer.style.height=(on?h+(mo?0:40):0)+'px';   // 문서 끝까지 스크롤하면 푸터가 배너에 안 가려지게
       document.documentElement.classList.toggle('ck-open', on);
     }
     function queue(){ if(!raf) raf=requestAnimationFrame(layout); }
