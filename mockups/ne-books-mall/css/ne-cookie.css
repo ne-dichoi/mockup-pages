@@ -4,11 +4,13 @@
    - 마크업은 js/ne-cookie.js 가 주입. 전부 .ck-* 로 격리 → layout.css 미수정
    - 토큰: ink #1D1717 / red #E83828 / text #666 / weak #A9A9A9 / line #E5E5E5 / bg #F3F3F3 / blue #2F74D1
    ============================================================ */
-:root{ --ck-ink:#1D1717; --ck-red:#E83828; --ck-txt:#666; --ck-weak:#A9A9A9; --ck-line:#E5E5E5; --ck-bg:#F3F3F3; --ck-blue:#2F74D1; --ck-h:0px; }
+:root{ --ck-ink:#1D1717; --ck-txt:#666; --ck-weak:#A9A9A9; --ck-line:#E5E5E5; --ck-bg:#F3F3F3; --ck-blue:#2F74D1; --ck-h:0px;
+  --ck-surface:#fff; --ck-pri-bg:#1D1717; --ck-pri-fg:#fff; --ck-sec-bg:#F3F3F3; --ck-sec-fg:#1D1717; --ck-tg-on:#1D1717; --ck-tg-knob:#fff; --ck-tg-off:#D4D4D4; }
+/* 공통 사용(NE 전 사이트) — 브랜드 색 없음(무채색) · 버튼 최소 크기 · 흰 바탕 (검은 바탕 시안은 너무 튀어 제외, 12/22 확정) */
 
 /* ---------- ① 하단 고정 배너 (딤 없음: 사이트 이용 가능 / 닫기 없음) ---------- */
 .ck-banner{ position:fixed; left:0; right:0; bottom:var(--ck-off,0px); z-index:960;
-  background:#fff; border-top:1px solid var(--ck-line); box-shadow:0 -8px 24px rgba(0,0,0,.08);
+  background:var(--ck-surface); border-top:1px solid var(--ck-line); box-shadow:0 -8px 24px rgba(0,0,0,.08);
   font-family:'Pretendard','Noto Sans KR',sans-serif; transform:translateY(calc(100% + 80px)); transition:transform .3s ease; }
 .ck-banner.on{ transform:none; }
 .ck-banner-in{ max-width:var(--maxw,1600px); margin:0 auto; padding:32px 40px;   /* = 사이트 .container 폭·여백(콘텐츠 1520) */
@@ -28,20 +30,22 @@
    카드 폭 480 · 화면 끝에서 40 · padding 40 · radius 16 / 제목→본문→안내 3줄→버튼 3개 한 줄 */
 @media (min-width:768px){
   .ck-banner{ left:40px; right:auto; bottom:calc(40px + var(--ck-off,0px)); width:480px; max-width:calc(100% - 80px);
-    border:0; border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,.16); transform:translateY(calc(100% + 120px)); }
+    border:1px solid var(--ck-line); border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,.16); transform:translateY(calc(100% + 120px)); }
   .ck-banner.on{ transform:none; }
   .ck-banner-in{ display:block; max-width:none; padding:40px; }   /* 레이어 팝업 가이드 40 */
   .ck-banner-btns{ margin-top:24px; }
-  .ck-banner-btns .ck-btn{ flex:1 1 0; width:auto; padding:16px 12px; }   /* 3개 동일 폭(약 133) */
 }
 
-/* 버튼 = 디자인시스템 .btn (DESIGN_TOKENS §6): 14px · medium(500) · padding 16px 24px · radius 8
-   [필수만 허용]=Dark / [설정]·[선택 저장]=Outline / [모두 허용]=Primary — 나란히 놓이면 항상 같은 크기 */
-.ck-btn{ box-sizing:border-box; padding:16px 24px; border-radius:8px; border:1px solid transparent; font-family:inherit;
-  font-size:14px; font-weight:500; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }
-.ck-btn.dark{ background:#4D4E4D; color:#fff; }
-.ck-btn.line{ background:#fff; border-color:var(--ck-ink); color:var(--ck-ink); }
-.ck-btn.fill{ background:var(--ck-red); color:#fff; }
+/* 버튼 = 최소 크기(높이 36 · 글자폭) · 무채색 2단계 — 공통 사용 위해 브랜드 색 제거
+   [필수만 허용]·[설정]·[선택 저장] = 보조(회색 채움) / [모두 허용] = 기본(검정 채움). 왼쪽 정렬 */
+.ck-banner-btns{ justify-content:flex-start; }
+.ck-set-foot{ justify-content:flex-end; }   /* 설정 창 하단 버튼 = 글자폭 · 오른쪽 정렬 (12/22 사용자) */
+.ck-banner-btns .ck-btn{ flex:1 1 0; min-width:0; }   /* 하단 배너: 버튼 3개 컨테이너 채우기(같은 폭) — 12/22 사용자 */
+.ck-btn{ box-sizing:border-box; height:36px; padding:0 16px; border-radius:8px; border:0; font-family:inherit;
+  font-size:13px; font-weight:500; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }
+.ck-btn.dark, .ck-btn.line{ background:var(--ck-sec-bg); color:var(--ck-sec-fg); }
+.ck-btn.fill{ background:var(--ck-pri-bg); color:var(--ck-pri-fg); }
+.ck-btn:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2px; }
 
 /* 배너가 떠 있는 동안 하단 플로팅 요소를 배너 위로 올림 (겹침 방지) */
 html.ck-open .floating.is-fixed,
@@ -56,7 +60,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-dim{ position:fixed; inset:0; z-index:1000; background:rgba(13,13,13,.45); display:none; align-items:center; justify-content:center;
   padding:40px 20px; font-family:'Pretendard','Noto Sans KR',sans-serif; }
 .ck-dim.on{ display:flex; }
-.ck-set{ width:100%; max-width:720px; max-height:100%; background:#fff; border-radius:16px; display:flex; flex-direction:column;
+.ck-set{ width:100%; max-width:720px; max-height:100%; background:var(--ck-surface); border:1px solid var(--ck-line); border-radius:16px; display:flex; flex-direction:column;
   box-shadow:0 16px 48px rgba(0,0,0,.18); overflow:hidden; }
 .ck-set-head{ flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:40px 40px 24px; }
 .ck-set-head h2{ margin:0; font-family:'Paperlogy','Pretendard',sans-serif; font-size:24px; font-weight:700; color:var(--ck-ink); line-height:1.2; }
@@ -68,16 +72,17 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-item h3{ margin:0; font-size:16px; font-weight:700; color:var(--ck-ink); line-height:24px; word-break:keep-all; }
 .ck-item h3 small{ display:block; font-size:13px; font-weight:500; color:var(--ck-txt); }
 .ck-item > p{ margin:8px 0 0; font-size:14px; line-height:22px; color:var(--ck-txt); word-break:keep-all; }
-.ck-always{ flex:none; padding:4px 12px; border:1px solid var(--ck-red); border-radius:9999px; background:#fff; font-size:12px; color:var(--ck-red); white-space:nowrap; }   /* 빨강 테두리 라벨 = .gubun.member (PC 12px · 4/12) */
+.ck-always{ flex:none; padding:4px 12px; border:1px solid var(--ck-line); border-radius:9999px; background:transparent; font-size:12px; color:var(--ck-txt); white-space:nowrap; }   /* 무채색 테두리 라벨 (공통 사용) */
 @media (max-width:1023px){ .ck-always{ font-size:10px; font-weight:600; padding:4px 8px; } }   /* MO·태블릿 구분 배지 규격 (10px SemiBold · 4/8) */
 /* 토글 (기본값 꺼짐) */
 .ck-tg-wrap{ flex:none; display:flex; align-items:center; gap:8px; }
 .ck-tg-state{ font-size:12px; color:var(--ck-weak); }
 .ck-tg{ position:relative; width:48px; height:28px; }
 .ck-tg input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; z-index:1; }
-.ck-tg span{ position:absolute; inset:0; border-radius:999px; background:var(--ck-weak); transition:background .2s; }
-.ck-tg span::after{ content:''; position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:transform .2s; }
-.ck-tg input:checked + span{ background:var(--ck-red); }
+.ck-tg span{ position:absolute; inset:0; border-radius:999px; background:var(--ck-tg-off); transition:background .2s; }
+.ck-tg span::after{ content:''; position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:transform .2s, background .2s; }
+.ck-tg input:checked + span{ background:var(--ck-tg-on); }
+.ck-tg input:checked + span::after{ background:var(--ck-tg-knob); }
 .ck-tg input:checked + span::after{ transform:translateX(20px); }
 .ck-tg input:focus-visible + span{ outline:2px solid var(--ck-ink); outline-offset:2px; }
 /* SB-04 안내 표 — 항상 펼침 (IT-8750: 접기 버튼 삭제) */
@@ -86,15 +91,20 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-table th{ width:160px; background:var(--ck-bg); color:var(--ck-ink); font-weight:700; white-space:nowrap; }
 .ck-table td{ color:var(--ck-txt); }
 .ck-table.flash{ animation:ckFlash 1.2s ease; }
-@keyframes ckFlash{ 0%,40%{ box-shadow:0 0 0 3px rgba(47,116,209,.35); } 100%{ box-shadow:0 0 0 0 rgba(47,116,209,0); } }
+@keyframes ckFlash{ 0%,40%{ box-shadow:0 0 0 3px rgba(140,140,140,.45); } 100%{ box-shadow:0 0 0 0 rgba(140,140,140,0); } }
 .ck-policy{ margin:8px 0 24px; font-size:13px; line-height:20px; color:var(--ck-weak); word-break:keep-all; }
 .ck-policy a{ color:var(--ck-ink); text-decoration:underline; text-underline-offset:3px; }
 .ck-set-foot{ flex:none; display:flex; gap:8px; padding:24px 40px 40px; }
-.ck-set-foot .ck-btn{ flex:1; }
 
 /* ---------- ③ 연령 확인 · ③-2 14세 미만 안내 (ne-modal 위로) ---------- */
 #ckAge, #ckKid{ z-index:1100; }
-#ckAge .ne-modal-btn.dark{ background:#4D4E4D; border:0; color:#fff; }   /* 두 버튼 같은 무게·중립색 = [필수만 허용]과 같은 진회색 (IT-8750 하정님 요청: 빨강은 선택 강요처럼 보임) */
+/* 공용 모달을 쿠키 테마에 맞춤: 바탕·글자 무채색, 버튼 높이 36 · 팝업 안에서는 컨테이너 채우기(같은 폭) */
+#ne-cookie .ne-modal{ background:var(--ck-surface); border-color:var(--ck-line); }
+#ne-cookie .ne-modal-title, #ne-cookie .ne-modal-x{ color:var(--ck-ink); }
+#ne-cookie .ne-modal-body{ color:var(--ck-txt); }
+#ne-cookie .ne-modal-btn{ flex:1 1 0; min-width:0; height:36px; padding:0 16px; border:0; font-size:13px; }
+#ne-cookie .ne-modal-btn.dark{ background:var(--ck-sec-bg); color:var(--ck-sec-fg); }   /* 연령 확인 두 버튼 = 같은 무게(보조) — 선택 강요 X (IT-8750) */
+#ne-cookie .ne-modal-btn.main{ background:var(--ck-pri-bg); color:var(--ck-pri-fg); }
 
 /* ---------- 토스트 ---------- */
 .ck-toast{ position:fixed; left:50%; bottom:40px; transform:translate(-50%,8px); z-index:1300; opacity:0; pointer-events:none;
@@ -118,7 +128,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-panel-tg{ display:block; position:fixed; left:16px; top:140px; z-index:971; height:28px; padding:0 10px; border-radius:999px;
   border:1px dashed var(--ck-blue); background:#fff; color:var(--ck-blue); font-family:'Pretendard',sans-serif; font-size:12px; cursor:pointer; }
 .ck-panel.open + .ck-panel-tg{ display:none; }
-#ckKid .ne-modal-title{ word-break:keep-all; }
+#ckKid .ne-modal-title{ word-break:keep-all; font-family:'Pretendard','Noto Sans KR',sans-serif; font-size:14px; line-height:22px; font-weight:400; color:var(--ck-txt); }   /* 안내 문구 = 연령 확인 창 본문과 같은 크기(14/22 #666) */
 
 /* ---------- MO (≤767) ---------- */
 @media (max-width:767px){
@@ -132,7 +142,6 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
   .ck-more{ font-size:11px; margin-left:4px; }
   .ck-banner-btns{ padding:12px 20px 40px; }   /* 아래 40 */
   .ck-banner.at-bottom .ck-banner-btns{ padding-bottom:calc(40px + env(safe-area-inset-bottom)); }
-  .ck-banner-btns .ck-btn{ flex:1 1 0; width:auto; padding:16px 12px; }   /* 3개 한 줄·동일 폭·높이 48. 350폭에서 좌우24면 글자 넘침 → 모바일만 12 (주문내역 버튼 모바일 축소와 같은 방식) */
 
   .ck-dim{ align-items:flex-end; padding:0; }
   .ck-set{ max-width:none; max-height:92vh; max-height:92dvh; border-radius:16px 16px 0 0; }   /* 바텀시트 */
@@ -144,7 +153,6 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
   .ck-table th, .ck-table td{ display:block; width:auto; padding:8px 12px; }   /* 표 reflow: 항목 위 / 내용 아래 */
   .ck-table th{ border-bottom:0; white-space:normal; font-weight:600; }
   .ck-set-foot{ padding:24px 20px calc(40px + env(safe-area-inset-bottom)); }   /* 아래 40 = 렉사일 시트 */
-  .ck-set-foot .ck-btn{ padding:16px 12px; }
   .ck-toast{ bottom:96px; }
 
   .ck-panel{ left:8px; top:84px; transform:none; width:200px; display:none; }

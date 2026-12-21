@@ -62,7 +62,7 @@
   +  '</div>'
   +'</div>'
   /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음(선택 강제). 버튼 '~입니다' 제거 = 프로덕트전략팀 확정(IT-8540 12/21)
-     버튼 순서 [만 14세 미만][만 14세 이상] = 진행 버튼 오른쪽 관례(기획자 결정, IT-8750에 임하정B 확인 요청 예정 — 정보전략실 제안은 [이상][미만]). 두 버튼 모두 빨간 기본 버튼(같은 무게 · 기획자 확정) */
+     버튼 순서 [만 14세 미만][만 14세 이상] = 진행 버튼 오른쪽 관례(기획자 결정, IT-8750에 임하정B 확인 요청 예정 — 정보전략실 제안은 [이상][미만]). 두 버튼 같은 무게(보조 버튼) — IT-8750 하정님: 빨강은 선택 강요처럼 보임. 공통 사용 위해 무채색 */
   +'<div class="ne-modal-dim" id="ckAge" aria-hidden="true">'
   +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckAgeTit" style="max-width:400px">'
   +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckAgeTit">만 14세 이상이신가요?</h2></div>'
