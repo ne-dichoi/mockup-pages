@@ -63,12 +63,12 @@
   +  '</div>'
   +'</div>'
   /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음(선택 강제). 버튼 '~입니다' 제거 = 프로덕트전략팀 확정(IT-8540 12/21)
-     버튼 순서 [만 14세 이상][만 14세 미만] = 정보전략실 제안(IT-8750 12/21 임하정B). 한쪽으로 유도하지 않게 두 버튼 같은 스타일 */
+     버튼 순서 [만 14세 미만][만 14세 이상] = 진행 버튼 오른쪽 관례(기획자 결정, IT-8750에 임하정B 확인 요청 예정 — 정보전략실 제안은 [이상][미만]). 두 버튼 모두 빨간 기본 버튼(같은 무게 · 기획자 확정) */
   +'<div class="ne-modal-dim" id="ckAge" aria-hidden="true">'
   +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckAgeTit" style="max-width:400px">'
   +    '<div class="ne-modal-head"><h2 class="ne-modal-title" id="ckAgeTit">만 14세 이상이신가요?</h2></div>'
   +    '<p class="ne-modal-body">광고 쿠키는 만 14세 이상만 허용할 수 있습니다.</p>'
-  +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn sub" data-age="over">만 14세 이상</button><button type="button" class="ne-modal-btn sub" data-age="under">만 14세 미만</button></div>'
+  +    '<div class="ne-modal-btns"><button type="button" class="ne-modal-btn main" data-age="under">만 14세 미만</button><button type="button" class="ne-modal-btn main" data-age="over">만 14세 이상</button></div>'
   +  '</div>'
   +'</div>'
   /* ③-2 14세 미만 안내 — 생년월일상 만 14세 미만 로그인 회원이 [모두 허용] 또는 광고 쿠키 ON 시. 문구·[확인] 1버튼 = IT-8750 12/21 임하정B 확정 */
