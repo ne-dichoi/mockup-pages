@@ -16,14 +16,14 @@
 .ck-banner-in{ max-width:var(--maxw,1600px); margin:0 auto; padding:32px 40px;   /* = 사이트 .container 폭·여백(콘텐츠 1520) */
   display:flex; gap:40px; align-items:flex-end; }
 .ck-banner-txt{ flex:1; min-width:0; }
-.ck-banner-tit{ margin:0 0 16px; font-family:'Paperlogy','Pretendard','Noto Sans KR',sans-serif; font-size:24px; font-weight:700; color:var(--ck-ink); line-height:1.2; }   /* PC: 설정 화면 제목과 통일 */
-.ck-banner-desc{ margin:0; font-size:14px; line-height:22px; color:var(--ck-txt); word-break:keep-all; }
+.ck-banner-tit{ margin:0 0 16px; font-family:'Paperlogy','Pretendard','Noto Sans KR',sans-serif; font-size:18px; font-weight:700; color:var(--ck-ink); line-height:1.2; }   /* PC 18 (12/22 사용자) */
+.ck-banner-desc{ margin:0; font-size:12px; line-height:18px; color:var(--ck-txt); word-break:keep-all; }
 .ck-banner-desc b{ color:var(--ck-ink); font-weight:600; }
 .ck-notes{ margin:8px 0 0; padding:0; list-style:none; }
-.ck-notes li{ position:relative; padding-left:8px; font-size:12px; line-height:18px; color:var(--ck-weak); word-break:keep-all; }
-.ck-notes li::before{ content:''; position:absolute; left:0; top:8px; width:3px; height:3px; border-radius:50%; background:currentColor; }
+.ck-notes li{ position:relative; padding-left:8px; font-size:11px; line-height:16px; color:var(--ck-weak); word-break:keep-all; }
+.ck-notes li::before{ content:''; position:absolute; left:0; top:7px; width:3px; height:3px; border-radius:50%; background:currentColor; }
 .ck-notes li.key{ color:var(--ck-txt); }   /* 전송 항목/보유 기간: 버튼 누르기 전 반드시 보이게 — 한 톤 진하게 */
-.ck-more{ display:inline; margin-left:8px; padding:0; border:0; background:none; font:inherit; font-size:12px; color:var(--ck-ink);
+.ck-more{ display:inline; margin-left:8px; padding:0; border:0; background:none; font:inherit; font-size:11px; color:var(--ck-ink);
   text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .ck-banner-btns{ flex:none; display:flex; gap:8px; align-items:center; }
 /* PC·태블릿(≥768): 화면 왼쪽 아래 카드 (개발 설계 IT-8540 12/21 · 임하정B) — 오른쪽 퀵메뉴와 겹치지 않음
@@ -63,15 +63,15 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-set{ width:100%; max-width:720px; max-height:100%; background:var(--ck-surface); border:1px solid var(--ck-line); border-radius:16px; display:flex; flex-direction:column;
   box-shadow:0 16px 48px rgba(0,0,0,.18); overflow:hidden; }
 .ck-set-head{ flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:40px 40px 24px; }
-.ck-set-head h2{ margin:0; font-family:'Paperlogy','Pretendard',sans-serif; font-size:24px; font-weight:700; color:var(--ck-ink); line-height:1.2; }
+.ck-set-head h2{ margin:0; font-family:'Paperlogy','Pretendard',sans-serif; font-size:18px; font-weight:700; color:var(--ck-ink); line-height:1.2; }
 .ck-set-head p{ margin:8px 0 0; font-size:14px; color:var(--ck-txt); }
 /* 닫기(X) = 공용 모달 .ne-modal-x 그대로 사용 (ne-modal.css) */
 .ck-set-body{ flex:1; overflow-y:auto; padding:0 40px; overscroll-behavior:contain; }
 .ck-item{ border:1px solid var(--ck-line); border-radius:12px; padding:24px; margin-bottom:16px; }
 .ck-item-top{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
-.ck-item h3{ margin:0; font-size:16px; font-weight:700; color:var(--ck-ink); line-height:24px; word-break:keep-all; }
-.ck-item h3 small{ display:block; font-size:13px; font-weight:500; color:var(--ck-txt); }
-.ck-item > p{ margin:8px 0 0; font-size:14px; line-height:22px; color:var(--ck-txt); word-break:keep-all; }
+.ck-item h3{ margin:0; font-size:14px; font-weight:700; color:var(--ck-ink); line-height:22px; word-break:keep-all; }
+.ck-item h3 small{ display:block; font-size:12px; line-height:18px; font-weight:500; color:var(--ck-txt); }
+.ck-item > p{ margin:8px 0 0; font-size:12px; line-height:18px; color:var(--ck-txt); word-break:keep-all; }
 .ck-always{ flex:none; padding:4px 12px; border:1px solid var(--ck-line); border-radius:9999px; background:transparent; font-size:12px; color:var(--ck-txt); white-space:nowrap; }   /* 무채색 테두리 라벨 (공통 사용) */
 @media (max-width:1023px){ .ck-always{ font-size:10px; font-weight:600; padding:4px 8px; } }   /* MO·태블릿 구분 배지 규격 (10px SemiBold · 4/8) */
 /* 토글 (기본값 꺼짐) */
@@ -86,13 +86,13 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-tg input:checked + span::after{ transform:translateX(20px); }
 .ck-tg input:focus-visible + span{ outline:2px solid var(--ck-ink); outline-offset:2px; }
 /* SB-04 안내 표 — 항상 펼침 (IT-8750: 접기 버튼 삭제) */
-.ck-table{ width:100%; margin-top:16px; border-collapse:collapse; border-top:1px solid var(--ck-line); font-size:14px; line-height:22px; table-layout:fixed; }   /* = 사이트 공용 표 .ntable */
+.ck-table{ width:100%; margin-top:16px; border-collapse:collapse; border-top:1px solid var(--ck-line); font-size:12px; line-height:18px; table-layout:fixed; }   /* = 사이트 공용 표 .ntable */
 .ck-table th, .ck-table td{ border-bottom:1px solid var(--ck-line); padding:16px 24px; text-align:left; vertical-align:top; word-break:keep-all; }
 .ck-table th{ width:160px; background:var(--ck-bg); color:var(--ck-ink); font-weight:700; white-space:nowrap; }
 .ck-table td{ color:var(--ck-txt); }
 .ck-table.flash{ animation:ckFlash 1.2s ease; }
 @keyframes ckFlash{ 0%,40%{ box-shadow:0 0 0 3px rgba(140,140,140,.45); } 100%{ box-shadow:0 0 0 0 rgba(140,140,140,0); } }
-.ck-policy{ margin:8px 0 24px; font-size:13px; line-height:20px; color:var(--ck-weak); word-break:keep-all; }
+.ck-policy{ margin:8px 0 24px; font-size:11px; line-height:16px; color:var(--ck-weak); word-break:keep-all; }
 .ck-policy a{ color:var(--ck-ink); text-decoration:underline; text-underline-offset:3px; }
 .ck-set-foot{ flex:none; display:flex; gap:8px; padding:24px 40px 40px; }
 
