@@ -60,7 +60,7 @@
   +    '</div>'
   +  '</div>'
   +'</div>'
-  /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음(선택 강제). 버튼 '~입니다' 제거 = 프로덕트전략팀 확정(IT-8540 12/21)
+  /* ③ 연령 확인 SB-05 — 공용 모달 규격, X 없음. 바깥 클릭·뒤로가기·ESC로 닫힘(저장 안 함) = 개발 요청서 212729954 (IT-8750 12/22 임하정B). 버튼 '~입니다' 제거 = 프로덕트전략팀 확정(IT-8540 12/21)
      버튼 순서 [만 14세 미만][만 14세 이상] = 진행 버튼 오른쪽 관례(기획자 결정, IT-8750에 임하정B 확인 요청 예정 — 정보전략실 제안은 [이상][미만]). 두 버튼 같은 무게(보조 버튼) — IT-8750 하정님: 빨강은 선택 강요처럼 보임. 공통 사용 위해 무채색 */
   +'<div class="ne-modal-dim" id="ckAge" aria-hidden="true">'
   +  '<div class="ne-modal" role="alertdialog" aria-modal="true" aria-labelledby="ckAgeTit" style="max-width:400px">'
@@ -115,13 +115,28 @@
       save(true);
     }
 
-    function askAge(cb){ ageCb=cb; age.classList.add('on'); age.setAttribute('aria-hidden','false'); age.querySelector('[data-age=over]').focus(); }
+    var ageCancel=null;
+    function askAge(cb, onCancel){
+      ageCb=cb; ageCancel=onCancel||null; age.classList.add('on'); age.setAttribute('aria-hidden','false'); age.querySelector('[data-age=over]').focus();
+      try{ history.pushState({ckAge:1}, ''); }catch(e){}   // 뒤로가기로 닫기
+    }
+    function hideAge(fromPop){
+      age.classList.remove('on'); age.setAttribute('aria-hidden','true');
+      if(!fromPop && history.state && history.state.ckAge){ try{ history.back(); }catch(e){} }
+    }
+    function dismissAge(fromPop){   // 바깥 클릭·뒤로가기·ESC = 선택 없이 닫기, 저장 안 함
+      if(!age.classList.contains('on')) return;
+      hideAge(fromPop);
+      var c=ageCancel; ageCb=null; ageCancel=null; if(c) c();
+    }
     age.addEventListener('click', function(e){
+      if(e.target===age) return dismissAge(false);
       var b=e.target.closest('[data-age]'); if(!b) return;
       ageOK=(b.getAttribute('data-age')==='over');
-      age.classList.remove('on'); age.setAttribute('aria-hidden','true');
-      var cb=ageCb; ageCb=null; if(cb) cb(ageOK);
+      hideAge(false);
+      var cb=ageCb; ageCb=null; ageCancel=null; if(cb) cb(ageOK);
     });
+    addEventListener('popstate', function(){ dismissAge(true); });
 
     function askKid(cb){ kidCb=cb; kid.classList.add('on'); kid.setAttribute('aria-hidden','false'); kid.querySelector('[data-kid]').focus(); }
     kid.addEventListener('click', function(e){
@@ -143,7 +158,7 @@
       if(ad.checked){
         if(user()==='child'){ ad.checked=false; askKid(null); }   // 생년월일상 14세 미만 회원 → 안내 창
         else if(isChild()){ ad.checked=false; askKid(null); }
-        else if(needsAge()){ askAge(function(ok){ ad.checked=ok; syncTg(); if(!ok) askKid(null); }); }   // 토스트 대신 안내 창
+        else if(needsAge()){ askAge(function(ok){ ad.checked=ok; syncTg(); if(!ok) askKid(null); }, function(){ ad.checked=false; syncTg(); }); }   // 토스트 대신 안내 창
       }
       syncTg();
     });
@@ -160,7 +175,7 @@
       else if(act==='save') save(ad.checked);
     });
     set.addEventListener('click', function(e){ if(e.target===set) closeSet(); });
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && set.classList.contains('on') && !age.classList.contains('on') && !kid.classList.contains('on')) closeSet(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && age.classList.contains('on')){ dismissAge(false); return; } if(e.key==='Escape' && set.classList.contains('on') && !age.classList.contains('on') && !kid.classList.contains('on')) closeSet(); });
 
     /* 하단 고정 바 위에 배너 배치 + 플로팅 요소를 배너만큼 올림 + 문서 끝 여백 */
     var raf=0;
