@@ -42,7 +42,7 @@
 .ck-set-foot{ justify-content:flex-end; }   /* 설정 창 하단 버튼 = 글자폭 · 오른쪽 정렬 (12/22 사용자) */
 .ck-banner-btns .ck-btn{ flex:1 1 0; min-width:0; }   /* 하단 배너: 버튼 3개 컨테이너 채우기(같은 폭) — 12/22 사용자 */
 .ck-btn{ box-sizing:border-box; height:36px; padding:0 16px; border-radius:8px; border:0; font-family:inherit;
-  font-size:13px; font-weight:500; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }
+  font-size:12px; font-weight:500; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }
 .ck-btn.dark, .ck-btn.line{ background:var(--ck-sec-bg); color:var(--ck-sec-fg); }
 .ck-btn.fill{ background:var(--ck-pri-bg); color:var(--ck-pri-fg); }
 .ck-btn:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2px; }
@@ -102,7 +102,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 #ne-cookie .ne-modal{ background:var(--ck-surface); border-color:var(--ck-line); }
 #ne-cookie .ne-modal-title, #ne-cookie .ne-modal-x{ color:var(--ck-ink); }
 #ne-cookie .ne-modal-body{ color:var(--ck-txt); }
-#ne-cookie .ne-modal-btn{ flex:1 1 0; min-width:0; height:36px; padding:0 16px; border:0; font-size:13px; }
+#ne-cookie .ne-modal-btn{ flex:1 1 0; min-width:0; height:36px; padding:0 16px; border:0; font-size:12px; }
 #ne-cookie .ne-modal-btn.dark{ background:var(--ck-sec-bg); color:var(--ck-sec-fg); }   /* 연령 확인 두 버튼 = 같은 무게(보조) — 선택 강요 X (IT-8750) */
 #ne-cookie .ne-modal-btn.main{ background:var(--ck-pri-bg); color:var(--ck-pri-fg); }
 
