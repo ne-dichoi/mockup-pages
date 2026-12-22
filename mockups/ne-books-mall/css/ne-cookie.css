@@ -70,7 +70,7 @@ html.ck-open #subFloat .qfloat{ transform:translateY(calc(-1 * var(--ck-h))) !im
 .ck-item{ border:1px solid var(--ck-line); border-radius:12px; padding:24px; margin-bottom:16px; }
 .ck-item-top{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .ck-item h3{ margin:0; font-size:14px; font-weight:700; color:var(--ck-ink); line-height:22px; word-break:keep-all; }
-.ck-item h3 small{ display:block; font-size:12px; line-height:18px; font-weight:500; color:var(--ck-txt); }
+.ck-item h3 small{ display:block; margin-top:4px; font-size:12px; line-height:18px; font-weight:400; color:var(--ck-txt); }   /* 항목 제목↔설명 4px — 필수·광고 쿠키 같은 구조 */
 .ck-item > p{ margin:8px 0 0; font-size:12px; line-height:18px; color:var(--ck-txt); word-break:keep-all; }
 .ck-always{ flex:none; padding:4px 12px; border:1px solid var(--ck-line); border-radius:9999px; background:transparent; font-size:12px; color:var(--ck-txt); white-space:nowrap; }   /* 무채색 테두리 라벨 (공통 사용) */
 @media (max-width:1023px){ .ck-always{ font-size:10px; font-weight:600; padding:4px 8px; } }   /* MO·태블릿 구분 배지 규격 (10px SemiBold · 4/8) */
